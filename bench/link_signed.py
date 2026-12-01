@@ -49,6 +49,7 @@ NORAD = 39444
 DEFAULT_OBS = 14932721
 MASTER = Path("keys/private/master.key")
 FRAMES_CSV = Path("data/tables/frames.csv")
+SAMPLE_FRAMES_CSV = ROOT / "data/sample/14932721/frames.csv"  # committed fallback (fresh clone), obs 14932721 only
 VERDICTS = ("ok", "ok_after_gap", "replay", "gap", "bad_tag", "wrong_session", "chain", "timestamp", "malformed",
             "rollback", "phy_crc")
 
@@ -59,6 +60,10 @@ def load_frames(obs_id: int = DEFAULT_OBS, demod_dir: Path | None = None, table:
     if demod_dir is not None:
         files = sorted(p for p in Path(demod_dir).iterdir() if p.is_file())
         return [(i, p.read_bytes()) for i, p in enumerate(files)]
+    table = Path(table)
+    if not table.exists() and table == FRAMES_CSV and SAMPLE_FRAMES_CSV.exists():
+        table = SAMPLE_FRAMES_CSV
+    print(f"load_frames: obs {obs_id} from {table}", file=sys.stderr)
     out = []
     with open(table, newline="", encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
