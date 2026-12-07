@@ -39,6 +39,45 @@ def configure_tx(sdr, cfg: dict, gain_db: float) -> None:
     sdr.tx_hardwaregain_chan0 = float(gain_db)
 
 
+def configure_tx_software_limited(sdr, cfg: dict, gain_db: float) -> float:
+    """tx_mode software_limited: gain to the minimum first, then RF settings, then the requested gain, read back.
+
+    Call only after bench.safety.check_tx_software_limited accepted gain_db, and before any tx() call.
+    Returns the read-back gain; raises SafetyError if it differs from gain_db by more than the tolerance or
+    exceeds the hard cap. The caller resets the gain in a finally block (tx_off).
+    """
+    from bench.safety import (PLUTO_TX_GAIN_MIN_DB, SW_LIMITED_GAIN_CAP_DB, SW_LIMITED_READBACK_TOL_DB,
+                              SafetyError)
+    if float(gain_db) > SW_LIMITED_GAIN_CAP_DB:
+        raise SafetyError(f"tx gain {gain_db} dB above the software_limited cap {SW_LIMITED_GAIN_CAP_DB} dB")
+    sdr.tx_hardwaregain_chan0 = PLUTO_TX_GAIN_MIN_DB         # lowest gain before the LO / rate are touched
+    rf = cfg["rf"]
+    sdr.sample_rate = int(rf["sample_rate"])
+    sdr.tx_lo = int(rf["center_hz"])
+    sdr.tx_rf_bandwidth = int(rf["rf_bandwidth"])
+    sdr.tx_hardwaregain_chan0 = float(gain_db)
+    readback = float(sdr.tx_hardwaregain_chan0)
+    if abs(readback - float(gain_db)) > SW_LIMITED_READBACK_TOL_DB or readback > SW_LIMITED_GAIN_CAP_DB:
+        raise SafetyError(f"tx gain read back {readback:g} dB, requested {gain_db:g} dB "
+                          f"(tolerance {SW_LIMITED_READBACK_TOL_DB} dB, cap {SW_LIMITED_GAIN_CAP_DB:g} dB): abort")
+    return readback
+
+
+def tx_off(sdr) -> float | None:
+    """Destroy the TX buffer and set the TX gain to its minimum; both are attempted even if one fails.
+
+    Returns the gain read back afterwards (None if it cannot be read). Re-raises the first failure."""
+    from bench.safety import PLUTO_TX_GAIN_MIN_DB
+    try:
+        sdr.tx_destroy_buffer()
+    finally:
+        sdr.tx_hardwaregain_chan0 = PLUTO_TX_GAIN_MIN_DB
+    try:
+        return float(sdr.tx_hardwaregain_chan0)
+    except Exception:
+        return None
+
+
 def describe(sdr) -> dict:
     out = {}
     for k in ("sample_rate", "rx_lo", "tx_lo", "rx_hardwaregain_chan0", "tx_hardwaregain_chan0"):
