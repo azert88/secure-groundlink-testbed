@@ -22,6 +22,10 @@ safety:
   rx_abs_max_dbm: 2.5           # ADALM-Pluto RX absolute maximum input (ADI)
   tx_max_dbm: 7.0               # ADALM-Pluto max TX output (ADI product page)
   declared_attenuation_db: 0    # EDIT after wiring: total fixed attenuation actually installed (dB); 0 = not wired yet
+  tx_mode: attenuated           # attenuated (preferred, rules above) | software_limited (no attenuators, P2-42):
+                                #   declared_attenuation_db stays the truth (0), TX gain hard-capped at -40 dB in code,
+                                #   tx_play needs --transmit --no-attenuator-ack; see bench/README.md
+  no_antenna: false             # software_limited only: set true after checking that NO Pluto port has an antenna
 
 rx:
   hardware_gain_db: 30          # manual gain; start low, raise until the pilot SNR is comfortable

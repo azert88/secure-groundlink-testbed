@@ -15,6 +15,19 @@ Three ADALM-Pluto, two Raspberry Pi, one Kali VM. **Conducted links only, no ant
 - Terminate unused SMA ports with 50 Ω. Never connect an antenna. Never leave a TX running unattended.
 - Transmissions are started by a person, never by an assistant or a scheduled job.
 
+### TX mode `software_limited` (no attenuators; decision P2-42)
+The 30 dB attenuator mode (`safety.tx_mode: attenuated`, shipped default) stays the preferred mode. Without attenuators, the team decided on 2026-12-07, on the advice of the RF professor, to allow a software-limited mode:
+- `bench/config.yaml`: `tx_mode: software_limited`, `no_antenna: true`, and `declared_attenuation_db` set to the attenuation actually wired (0 with a bare cable; never declare 30 dB you do not have). Declaring >= 30 dB is refused: use `attenuated` then.
+- TX hardware gain hard-capped at **−40 dB** (`SW_LIMITED_GAIN_CAP_DB` in `bench/safety.py`; no config key or option raises it), valid range −89.75 … −40 dB. Expected RX input with a bare cable: about 7 − 40 = −33 dBm [UNVERIFIED: nominal +7 dBm TX maximum, cable loss neglected], below the +2.5 dBm RX maximum. Start the station RX gain low.
+- `tx_play` needs both `--transmit` and `--no-attenuator-ack`; `--i-have-30db-attenuation` is refused in this mode.
+- Order: TX gain set to −89.75 dB, then rate / LO / bandwidth, then the requested gain, **read back**; abort if it differs by more than 0.5 dB or exceeds −40 dB. No buffer is pushed before. In `finally` (also on errors and Ctrl-C): TX buffer destroyed, gain reset to −89.75 dB.
+- One JSON line per session in `out/bench/sessions.jsonl` (UTC start / end, mode, device, frequency, requested / read-back / final gain, declared attenuation, flags, status). Still log the session in `docs/BENCH_LOG.md`.
+- Limit: the protection is software only. A gain written by another program (iio_attr, GNU Radio) is not caught; never run another TX tool on the same Pluto in this mode.
+
+```
+python -m bench.tx_play --device satellite --iq out/bench/tx_14932721 --transmit --no-attenuator-ack
+```
+
 ## Frequency plan (baseband, at 528 kS/s = 11 × 48 kHz, centre 433.92 MHz)
 | Zone | Frequencies | Why |
 | --- | --- | --- |
