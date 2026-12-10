@@ -197,3 +197,93 @@ def test_present_mode_single_screen_layout():
                    "body.present #journal-box { flex:1; min-height:0; max-height:none; }",
                    "#journal thead th { position:sticky;", 'QS.get("scen")'):
         assert needle in html, needle
+
+
+# ------------------------------------------------------------------------------------------- P2-51 network link session
+from demo import record_link_net as RN  # noqa: E402
+
+LOGS = ROOT / "out" / "bench_link"
+
+
+@pytest.fixture(scope="module")
+def net_logs(tmp_path_factory):
+    """A real bench.link_net run of the 5 scenarios on 127.0.0.1 (no external network, no radio)."""
+    from tests.test_link_net import run_passes
+    d = tmp_path_factory.mktemp("net")
+    run_passes(d, ["none", "replay", "modify", "drop", "oldpass"])
+    logs = d / "logs"
+    logs.mkdir()
+    (logs / "pia_rx.jsonl").write_bytes((d / "pia" / "pia_rx.jsonl").read_bytes())
+    for p in (d / "pc").glob("pc_relay_*.jsonl"):
+        (logs / p.name).write_bytes(p.read_bytes())
+    return logs
+
+
+def test_convert_localhost_run(net_logs):
+    s = RN.convert(net_logs)
+    assert s["mode"] == "NETWORK LINK (no radio)" and s["network"]["relay_source_ips_seen_by_pia"] == ["127.0.0.1"]
+    sc = {x["net_scenario"]: x for x in s["scenarios"]}
+    assert [x["net_scenario"] for x in s["scenarios"]] == ["none", "replay", "modify", "drop", "oldpass"]
+    assert all(x["as_expected"] for x in s["scenarios"])
+    assert sc["replay"]["rejected"] == {"replay": 3} and sc["modify"]["rejected"] == {"bad_tag": 1}
+    assert sc["drop"]["missing"] == 2 and sc["drop"]["dropped_by_relay"] == 2
+    assert sc["oldpass"]["rejected"] == {"rollback": 16} and sc["oldpass"]["sources"].count("attacker") == 16
+    assert [x["epochs"] for x in s["scenarios"]] == [[0], [1], [2], [3], [3, 4]]
+    v = M.link_view(s)
+    assert v["mode"] == "NETWORK LINK (no radio)" and v["scenarios"][3]["explanation"] == "frames 6 and 7 not forwarded"
+    assert v["scenarios"][0]["metrics"]["air_s"] is None and v["scenarios"][0]["metrics"]["network_s"] is not None
+
+
+def test_convert_refuses_mismatch(net_logs, tmp_path):
+    for p in net_logs.iterdir():
+        if "pc_relay_modify" not in p.name:
+            (tmp_path / p.name).write_bytes(p.read_bytes())
+    with pytest.raises(SystemExit):
+        RN.convert(tmp_path)                          # 4 relay logs for 5 passes
+
+
+@pytest.mark.skipif(not (LOGS / "pia_rx.jsonl").exists(), reason="2026-12-10 bench logs not present")
+def test_convert_real_logs_2026_12_10():
+    s = RN.convert(LOGS)
+    assert [x["net_scenario"] for x in s["scenarios"]] == ["none", "replay", "modify", "drop", "oldpass"]
+    assert all(x["as_expected"] for x in s["scenarios"])
+    assert [x["epochs"] for x in s["scenarios"]] == [[0], [1], [2], [3], [3, 4]]
+    assert [x["received"] for x in s["scenarios"]] == [16, 19, 17, 14, 32]
+
+
+def test_default_session_stays_simulation(tmp_path):
+    for name, utc, mode in (("link_sim_A.json", "2026-12-10T10:26:12Z", None),
+                            ("link_net_B.json", "2026-12-10T15:48:43Z", "NETWORK LINK (no radio)")):
+        (tmp_path / name).write_text(json.dumps({"recorded_utc": utc, "substitute_frames": False, "mode": mode}),
+                                     encoding="utf-8")
+    meta = M.session_meta(tmp_path)
+    assert M.default_session(meta) == "link_sim_A.json"
+    assert M.default_session([m for m in meta if m["mode"] != "SIMULATION"]) == "link_net_B.json"
+
+
+def test_page_network_mode():
+    html = _html()
+    for needle in ('mode.startsWith("NETWORK") ? "net"', "#banner.net", 'QS.get("session")', "network (UDP), no radio",
+                   "x.net_scenario ?"):
+        assert needle in html, needle
+
+
+def test_receiver_chip_reads_rx_meta_only(tmp_path):
+    import os
+    assert S.receiver_status(tmp_path)["last_capture"] is None
+    (tmp_path / "rx_old.sigmf-meta").write_text("{}", encoding="utf-8")
+    os.utime(tmp_path / "rx_old.sigmf-meta", (1_000_000, 1_000_000))
+    for name in ("tx_new.sigmf-meta", "noise_001.sigmf-meta", "atk_rec_1.sigmf-meta"):
+        (tmp_path / name).write_text("{}", encoding="utf-8")         # newer, but not reception captures
+    st = S.receiver_status(tmp_path)
+    assert st["last_capture"].endswith("rx_old.sigmf-meta") and st["utc"] == "1970-01-12T13:46:40Z"
+    (tmp_path / "tx_only").mkdir()
+    (tmp_path / "tx_only" / "tx_a.sigmf-meta").write_text("{}", encoding="utf-8")
+    assert S.receiver_status(tmp_path / "tx_only")["last_capture"] is None
+
+
+def test_radio_chips_hidden_in_network_mode():
+    html = _html()
+    assert 'const netMode = VIEW && VIEW.mode && VIEW.mode.startsWith("NETWORK");' in html
+    assert 'pill("st-emitter", e.state && !netMode' in html
+    assert 'pill("st-receiver", r.last_capture && !netMode' in html

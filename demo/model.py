@@ -56,13 +56,16 @@ def session_meta(d: Path | None = None) -> list[dict]:
     out = []
     for name in list_sessions(d):
         j = _read_json(Path(d) / name) or {}
-        out.append({"name": name, "recorded_utc": j.get("recorded_utc"), "substitute_frames": bool(j.get("substitute_frames"))})
+        out.append({"name": name, "recorded_utc": j.get("recorded_utc"), "substitute_frames": bool(j.get("substitute_frames")),
+                    "mode": j.get("mode") or "SIMULATION"})
     return out
 
 
 def default_session(meta: list[dict]) -> str | None:
-    """Most recent session recorded with the real frames; a substitute-frames session only if there is no other."""
-    real = [m for m in meta if not m["substitute_frames"]] or meta
+    """Most recent simulation session recorded with the real frames (P2-48); else the most recent session with real
+    frames (e.g. a network link session); a substitute-frames session only if there is no other."""
+    real = ([m for m in meta if not m["substitute_frames"] and m.get("mode", "SIMULATION") == "SIMULATION"]
+            or [m for m in meta if not m["substitute_frames"]] or meta)
     real = sorted(real, key=lambda m: (m["recorded_utc"] or "", m["name"]))
     return real[-1]["name"] if real else None
 
@@ -127,8 +130,12 @@ def link_card(sc: dict) -> dict:
     return {"verdict": "ACCEPT", "reason": reason}
 
 
+NETWORK_MODE = "NETWORK LINK (no radio)"
+
+
 def link_view(sess: dict, texts: dict | None = None) -> dict:
     texts = scenario_texts() if texts is None else texts
+    mode = sess.get("mode") or "SIMULATION"
     scen = []
     for sc in sess.get("scenarios", []):
         rows = sc.get("rows", [])
@@ -145,17 +152,20 @@ def link_view(sess: dict, texts: dict | None = None) -> dict:
                     "counter": j["counter"], "rx_s": j["rx_s"]} for j in journal if j["missing"]]
         t = [j["t_ms"] for j in journal if j["accepted"] and j["t_ms"] is not None]
         rx = [j["rx_s"] for j in journal if j["rx_s"] is not None]
-        tx = texts.get(sc.get("attack")) or {}
-        scen.append({"attack": sc.get("attack"), "title": sc.get("title"), "explanation": tx.get("explanation"),
+        tx = ({"explanation": sc.get("explanation"), "expected": sc.get("expected_text")} if sc.get("explanation")
+              else texts.get(sc.get("attack")) or {})       # network sessions carry their own (bench/link_net.py)
+        scen.append({"attack": sc.get("attack"), "net_scenario": sc.get("net_scenario"), "title": sc.get("title"),
+                     "explanation": tx.get("explanation"),
                      "expected_text": tx.get("expected"), "expected_rejections": sc.get("expected_rejections"),
                      "sent": sc.get("sent"),
                      "received": sc.get("received"), "accepted": sc.get("accepted"), "missing": sc.get("missing"),
                      "rejected": sc.get("rejected"), "as_expected": sc.get("as_expected"),
                      "card": link_card(sc), "journal": journal, "alerts": alerts,
                      "metrics": {"pass_span_s": round((max(t) - min(t)) / 1000, 1) if len(t) > 1 else None,
-                                 "air_s": max(rx) if rx else None,
+                                 "air_s": (max(rx) if rx else None) if mode == "SIMULATION" else None,
+                                 "network_s": sc.get("network_s"), "pia_receive_us_median": sc.get("pia_receive_us_median"),
                                  "runtime_s": sc.get("runtime_s"), "peak_mb": sc.get("peak_traced_mb")}})
-    return {"kind": "link", "mode": "SIMULATION", "recorded_utc": sess.get("recorded_utc"), "tool": sess.get("tool"),
+    return {"kind": "link", "mode": mode, "network": sess.get("network"), "recorded_utc": sess.get("recorded_utc"), "tool": sess.get("tool"),
             "channel": sess.get("channel"), "frames_source": sess.get("frames_source"),
             "substitute_frames": bool(sess.get("substitute_frames")), "scenarios": scen}
 

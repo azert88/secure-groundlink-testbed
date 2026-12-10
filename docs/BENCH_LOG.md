@@ -53,6 +53,45 @@ Station Raspberry Pi (above), 2026-12-01, `/usr/bin/time -v`, one run each; time
 
 The demo_link difference comes from the PHY simulation, not from the envelope check.
 
+### 2026-12-10 - Security overhead on Raspberry Pi 4 (pia and pib, Python 3.13.5, no RF)
+
+Values reported by the operator. Per-frame timings for a 256-byte FUNCUBE-1 frame (`data/sample/14932721`), 5000 frames after 200 warm-up frames, median / p95 in microseconds. No transmission, no Pluto opened. Decision P2-50.
+
+| Measure | pia (station) | pib (satellite) |
+|---|---|---|
+| Seal (HMAC + counter + timestamp + chain) | 22.7 / 28.2 us | 22.85 / 28.63 us |
+| Verify (`trust/envelope.Verifier.verify`) | 26.31 / 26.78 us | 26.33 / 26.80 us |
+| Full reception (`bench/link_signed.Receiver.receive`) | 33.41 / 34.15 us | 32.96 / 33.56 us |
+| HKDF session key (once per pass) | 69.6 us | 70.4 us |
+| ru_maxrss (whole process, numpy included) | 96984 kB | 97104 kB |
+
+- Envelope: +102 bytes per frame = +36.6 % airtime on the bench 2-FSK link.
+- Share of seal + verify (medians) in the airtime of one frame (0.3175 s): 0.0154 % (pia), 0.0155 % (pib).
+- Script: `bench/overhead_pf.py`, copied unchanged from `out/bench/overhead_pf.py` (the inline procedure with tracemalloc removed, because it inflated seal and verify 2-3 times).
+- Results (git-ignored): `out/bench/overhead_pf_medayouba.json` (pia), `out/bench/overhead_pf_medayoubb.json` (pib), and the averages-only reference of `trust/envelope.py bench` in `out/bench/envelope_bench_medayouba.json` and `out/bench/envelope_bench_medayoubb.json`.
+- pib needed `python3-scipy` installed with apt. `/usr/bin/time` is absent on pib: no `time -v` Max RSS for pib, only ru_maxrss from the script.
+
 ## Sessions
 
-(none yet)
+### 2026-12-10 - Signed link over the network (pib -> PC -> pia), no radio
+
+Trust-layer test only: the mode B envelope (per-frame HMAC, counter, hash chain, timestamp, per-pass HKDF key, epoch anti-rollback, resync gap policy) carried by UDP datagrams instead of the 2-FSK radio PHY. **No transmission, no Pluto opened**: this does not test the radio link (CFO, noise, PHY CRC, jamming). Decision P2-51.
+
+- Path: pib (satellite, sender) -> PC 192.168.32.41 (relay and attacker, UDP 5600) -> pia (station, receiver, UDP 5601).
+- Code: inline procedure B (written 2026-12-10, run by the operator), now `bench/link_net.py` (same logic, addresses / ports / key as options).
+- Key: dedicated HMAC master key `keys/private/link_bench.key` (32 bytes, git-ignored), created on pib and copied to pia by the operator; not the repository's signing key.
+- Frames: 16 frames of the sample pass 14932721 (`data/sample/14932721/frames.csv` on pib), one per second.
+- Epochs: one new pass per pib run, epochs 0 to 4; pia's epoch state persistent across the 5 passes.
+
+| Pass (relay log, local time) | Relay scenario | Epoch(s) seen by pia | Received / accepted | Missing | Rejected | Expected |
+|---|---|---|---|---|---|---|
+| 16:48:21 | none | 0 | 16 / 16 | 0 | - | yes |
+| 16:50:32 | replay (frames 4, 5, 6 re-sent after frame 9) | 1 | 19 / 16 | 0 | replay 3 | yes |
+| 16:51:28 | modify (one copy of frame 8 with a body byte changed, tag kept) | 2 | 17 / 16 | 0 | bad_tag 1 | yes |
+| 16:52:13 | drop (frames 6 and 7 not forwarded) | 3 | 14 / 14 | 2 | - | yes |
+| 16:53:06 | oldpass (live pass, then the previous pass replayed) | 4 live, 3 replayed | 32 / 16 | 0 | rollback 16 | yes |
+
+- pia `Receiver.receive` time per envelope in this loop, median per pass: 268.4-272.8 us (oldpass 1014.7 us: each replayed envelope of the older session goes through key derivation and the epoch check). The offline benchmark of the same call gave 33.41 us (entry above); the difference is not explained by these measurements [cause not measured].
+- Clocks: pia minus PC, median -0.9 s (pia timestamps at 1 s resolution).
+- Logs (git-ignored): `out/bench_link/pia_rx.jsonl`, `pia_rx.log`, `pib_send.log`, `pc_relay_<scenario>_<local time>.jsonl`, `pc_pass_last.bin`. Demo session converted from them: `demo/sessions/link_net_2026-12-10T154843Z.json` (`python -m demo.record_link_net --log-dir out/bench_link`).
+- Limit: trust level only. UDP on a LAN replaces the radio; losses, CFO and jamming of the real link are not exercised.

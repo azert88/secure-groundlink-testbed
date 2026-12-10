@@ -1,0 +1,1147 @@
+{
+ "recorded_utc": "2026-12-10T15:48:43Z",
+ "mode": "NETWORK LINK (no radio)",
+ "tool": "bench signed link over UDP, pib -> PC relay -> pia, no radio; converted by demo/record_link_net.py",
+ "network": {
+  "transport": "UDP",
+  "relay_source_ips_seen_by_pia": [
+   "192.168.32.41"
+  ],
+  "pia_clock_minus_pc_clock_s_median": -0.9
+ },
+ "channel": null,
+ "substitute_frames": false,
+ "frames_source": "obs 14932721 from /home/pib/gl/data/sample/14932721/frames.csv (on pib)",
+ "log_dir": "out/bench_link",
+ "scenarios": [
+  {
+   "attack": "clean",
+   "net_scenario": "none",
+   "title": "Network relay, scenario 'none' (same attack as simulated scenario clean)",
+   "explanation": "forward unchanged",
+   "expected_text": "16 accepted",
+   "sent": 16,
+   "dropped_by_relay": 0,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.0,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788501671000,
+     "epoch": 0,
+     "verify_us": 3310.0
+    },
+    {
+     "rx_s": 0.985,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788501716000,
+     "epoch": 0,
+     "verify_us": 355.2
+    },
+    {
+     "rx_s": 1.984,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788501736000,
+     "epoch": 0,
+     "verify_us": 280.1
+    },
+    {
+     "rx_s": 2.978,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788501751000,
+     "epoch": 0,
+     "verify_us": 286.8
+    },
+    {
+     "rx_s": 3.998,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788501756000,
+     "epoch": 0,
+     "verify_us": 275.5
+    },
+    {
+     "rx_s": 4.985,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788501761000,
+     "epoch": 0,
+     "verify_us": 274.7
+    },
+    {
+     "rx_s": 5.985,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 6,
+     "t_ms": 1788501766000,
+     "epoch": 0,
+     "verify_us": 270.8
+    },
+    {
+     "rx_s": 7.052,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 7,
+     "t_ms": 1788501771000,
+     "epoch": 0,
+     "verify_us": 265.7
+    },
+    {
+     "rx_s": 8.072,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 8,
+     "t_ms": 1788501776000,
+     "epoch": 0,
+     "verify_us": 266.6
+    },
+    {
+     "rx_s": 9.095,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788501781000,
+     "epoch": 0,
+     "verify_us": 283.3
+    },
+    {
+     "rx_s": 9.988,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788501786000,
+     "epoch": 0,
+     "verify_us": 251.1
+    },
+    {
+     "rx_s": 10.981,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788501791000,
+     "epoch": 0,
+     "verify_us": 278.8
+    },
+    {
+     "rx_s": 11.997,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788501796000,
+     "epoch": 0,
+     "verify_us": 257.9
+    },
+    {
+     "rx_s": 12.989,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788501801000,
+     "epoch": 0,
+     "verify_us": 257.4
+    },
+    {
+     "rx_s": 13.992,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788501806000,
+     "epoch": 0,
+     "verify_us": 268.2
+    },
+    {
+     "rx_s": 14.99,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 15,
+     "t_ms": 1788501816000,
+     "epoch": 0,
+     "verify_us": 266.1
+    }
+   ],
+   "received": 16,
+   "accepted": 16,
+   "missing": 0,
+   "rejected": {},
+   "expected_rejections": {},
+   "as_expected": true,
+   "network_s": 14.99,
+   "pia_receive_us_median": 272.8,
+   "epochs": [
+    0
+   ],
+   "pia_utc_first": "2026-12-10T15:48:43Z",
+   "relay_log_local_time": "20261210T164821"
+  },
+  {
+   "attack": "b",
+   "net_scenario": "replay",
+   "title": "Network relay, scenario 'replay' (same attack as simulated scenario b)",
+   "explanation": "after frame 9, re-send frames 4, 5, 6",
+   "expected_text": "replay 3",
+   "sent": 19,
+   "dropped_by_relay": 0,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "attacker",
+    "attacker",
+    "attacker",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.0,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788501671000,
+     "epoch": 1,
+     "verify_us": 2746.4
+    },
+    {
+     "rx_s": 0.001,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788501716000,
+     "epoch": 1,
+     "verify_us": 253.2
+    },
+    {
+     "rx_s": 0.965,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788501736000,
+     "epoch": 1,
+     "verify_us": 279.6
+    },
+    {
+     "rx_s": 1.575,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788501751000,
+     "epoch": 1,
+     "verify_us": 263.9
+    },
+    {
+     "rx_s": 2.577,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788501756000,
+     "epoch": 1,
+     "verify_us": 269.3
+    },
+    {
+     "rx_s": 3.576,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788501761000,
+     "epoch": 1,
+     "verify_us": 251.7
+    },
+    {
+     "rx_s": 4.574,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 6,
+     "t_ms": 1788501766000,
+     "epoch": 1,
+     "verify_us": 282.4
+    },
+    {
+     "rx_s": 5.582,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 7,
+     "t_ms": 1788501771000,
+     "epoch": 1,
+     "verify_us": 288.5
+    },
+    {
+     "rx_s": 6.696,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 8,
+     "t_ms": 1788501776000,
+     "epoch": 1,
+     "verify_us": 263.8
+    },
+    {
+     "rx_s": 7.586,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788501781000,
+     "epoch": 1,
+     "verify_us": 268.4
+    },
+    {
+     "rx_s": 7.631,
+     "verdict": "replay",
+     "accepted": false,
+     "counter": 4,
+     "t_ms": 1788501756000,
+     "epoch": 1,
+     "verify_us": 200.3
+    },
+    {
+     "rx_s": 7.632,
+     "verdict": "replay",
+     "accepted": false,
+     "counter": 5,
+     "t_ms": 1788501761000,
+     "epoch": 1,
+     "verify_us": 133.3
+    },
+    {
+     "rx_s": 7.632,
+     "verdict": "replay",
+     "accepted": false,
+     "counter": 6,
+     "t_ms": 1788501766000,
+     "epoch": 1,
+     "verify_us": 132.2
+    },
+    {
+     "rx_s": 8.582,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788501786000,
+     "epoch": 1,
+     "verify_us": 260.7
+    },
+    {
+     "rx_s": 9.577,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788501791000,
+     "epoch": 1,
+     "verify_us": 299.4
+    },
+    {
+     "rx_s": 10.582,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788501796000,
+     "epoch": 1,
+     "verify_us": 275.0
+    },
+    {
+     "rx_s": 11.581,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788501801000,
+     "epoch": 1,
+     "verify_us": 270.8
+    },
+    {
+     "rx_s": 12.578,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788501806000,
+     "epoch": 1,
+     "verify_us": 262.6
+    },
+    {
+     "rx_s": 13.582,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 15,
+     "t_ms": 1788501816000,
+     "epoch": 1,
+     "verify_us": 270.9
+    }
+   ],
+   "received": 19,
+   "accepted": 16,
+   "missing": 0,
+   "rejected": {
+    "replay": 3
+   },
+   "expected_rejections": {
+    "replay": 3
+   },
+   "as_expected": true,
+   "network_s": 13.582,
+   "pia_receive_us_median": 268.4,
+   "epochs": [
+    1
+   ],
+   "pia_utc_first": "2026-12-10T15:50:47Z",
+   "relay_log_local_time": "20261210T165032"
+  },
+  {
+   "attack": "c",
+   "net_scenario": "modify",
+   "title": "Network relay, scenario 'modify' (same attack as simulated scenario c)",
+   "explanation": "before frame 8, one copy with a body byte changed, tag kept",
+   "expected_text": "bad_tag 1, 16 accepted",
+   "sent": 17,
+   "dropped_by_relay": 0,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "attacker",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.0,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788501671000,
+     "epoch": 2,
+     "verify_us": 2664.3
+    },
+    {
+     "rx_s": 0.953,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788501716000,
+     "epoch": 2,
+     "verify_us": 329.5
+    },
+    {
+     "rx_s": 1.953,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788501736000,
+     "epoch": 2,
+     "verify_us": 328.5
+    },
+    {
+     "rx_s": 2.952,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788501751000,
+     "epoch": 2,
+     "verify_us": 271.5
+    },
+    {
+     "rx_s": 3.954,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788501756000,
+     "epoch": 2,
+     "verify_us": 276.1
+    },
+    {
+     "rx_s": 4.954,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788501761000,
+     "epoch": 2,
+     "verify_us": 254.3
+    },
+    {
+     "rx_s": 5.949,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 6,
+     "t_ms": 1788501766000,
+     "epoch": 2,
+     "verify_us": 265.0
+    },
+    {
+     "rx_s": 6.959,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 7,
+     "t_ms": 1788501771000,
+     "epoch": 2,
+     "verify_us": 281.3
+    },
+    {
+     "rx_s": 7.956,
+     "verdict": "bad_tag",
+     "accepted": false,
+     "counter": 8,
+     "t_ms": 1788501776000,
+     "epoch": 2,
+     "verify_us": 245.3
+    },
+    {
+     "rx_s": 7.962,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 8,
+     "t_ms": 1788501776000,
+     "epoch": 2,
+     "verify_us": 207.0
+    },
+    {
+     "rx_s": 8.974,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788501781000,
+     "epoch": 2,
+     "verify_us": 273.6
+    },
+    {
+     "rx_s": 9.957,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788501786000,
+     "epoch": 2,
+     "verify_us": 265.9
+    },
+    {
+     "rx_s": 10.955,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788501791000,
+     "epoch": 2,
+     "verify_us": 251.9
+    },
+    {
+     "rx_s": 11.957,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788501796000,
+     "epoch": 2,
+     "verify_us": 270.4
+    },
+    {
+     "rx_s": 12.958,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788501801000,
+     "epoch": 2,
+     "verify_us": 278.0
+    },
+    {
+     "rx_s": 13.953,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788501806000,
+     "epoch": 2,
+     "verify_us": 270.6
+    },
+    {
+     "rx_s": 14.96,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 15,
+     "t_ms": 1788501816000,
+     "epoch": 2,
+     "verify_us": 254.8
+    }
+   ],
+   "received": 17,
+   "accepted": 16,
+   "missing": 0,
+   "rejected": {
+    "bad_tag": 1
+   },
+   "expected_rejections": {
+    "bad_tag": 1
+   },
+   "as_expected": true,
+   "network_s": 14.96,
+   "pia_receive_us_median": 270.6,
+   "epochs": [
+    2
+   ],
+   "pia_utc_first": "2026-12-10T15:51:33Z",
+   "relay_log_local_time": "20261210T165128"
+  },
+  {
+   "attack": "d",
+   "net_scenario": "drop",
+   "title": "Network relay, scenario 'drop' (same attack as simulated scenario d)",
+   "explanation": "frames 6 and 7 not forwarded",
+   "expected_text": "0 rejections, 2 missing (resync)",
+   "sent": 14,
+   "dropped_by_relay": 2,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.0,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788501671000,
+     "epoch": 3,
+     "verify_us": 2582.5
+    },
+    {
+     "rx_s": 0.654,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788501716000,
+     "epoch": 3,
+     "verify_us": 269.8
+    },
+    {
+     "rx_s": 1.646,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788501736000,
+     "epoch": 3,
+     "verify_us": 271.5
+    },
+    {
+     "rx_s": 2.928,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788501751000,
+     "epoch": 3,
+     "verify_us": 258.6
+    },
+    {
+     "rx_s": 3.89,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788501756000,
+     "epoch": 3,
+     "verify_us": 281.7
+    },
+    {
+     "rx_s": 4.664,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788501761000,
+     "epoch": 3,
+     "verify_us": 255.5
+    },
+    {
+     "rx_s": 8.19,
+     "verdict": "ok_after_gap",
+     "accepted": true,
+     "counter": 8,
+     "t_ms": 1788501776000,
+     "epoch": 3,
+     "missing": 2,
+     "verify_us": 384.6
+    },
+    {
+     "rx_s": 8.663,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788501781000,
+     "epoch": 3,
+     "verify_us": 290.3
+    },
+    {
+     "rx_s": 9.656,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788501786000,
+     "epoch": 3,
+     "verify_us": 265.1
+    },
+    {
+     "rx_s": 10.668,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788501791000,
+     "epoch": 3,
+     "verify_us": 279.3
+    },
+    {
+     "rx_s": 11.67,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788501796000,
+     "epoch": 3,
+     "verify_us": 268.0
+    },
+    {
+     "rx_s": 12.667,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788501801000,
+     "epoch": 3,
+     "verify_us": 271.5
+    },
+    {
+     "rx_s": 13.657,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788501806000,
+     "epoch": 3,
+     "verify_us": 268.7
+    },
+    {
+     "rx_s": 14.702,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 15,
+     "t_ms": 1788501816000,
+     "epoch": 3,
+     "verify_us": 260.4
+    }
+   ],
+   "received": 14,
+   "accepted": 14,
+   "missing": 2,
+   "rejected": {},
+   "expected_rejections": {},
+   "as_expected": true,
+   "network_s": 14.702,
+   "pia_receive_us_median": 270.6,
+   "epochs": [
+    3
+   ],
+   "pia_utc_first": "2026-12-10T15:52:18Z",
+   "relay_log_local_time": "20261210T165213"
+  },
+  {
+   "attack": "a",
+   "net_scenario": "oldpass",
+   "title": "Network relay, scenario 'oldpass' (same attack as simulated scenario a)",
+   "explanation": "live pass, then the previous pass (pc_pass_last.bin)",
+   "expected_text": "rollback 16",
+   "sent": 32,
+   "dropped_by_relay": 0,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.0,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788501671000,
+     "epoch": 4,
+     "verify_us": 2601.9
+    },
+    {
+     "rx_s": 0.042,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788501716000,
+     "epoch": 4,
+     "verify_us": 257.9
+    },
+    {
+     "rx_s": 0.931,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788501736000,
+     "epoch": 4,
+     "verify_us": 241.3
+    },
+    {
+     "rx_s": 1.946,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788501751000,
+     "epoch": 4,
+     "verify_us": 274.1
+    },
+    {
+     "rx_s": 2.912,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788501756000,
+     "epoch": 4,
+     "verify_us": 274.5
+    },
+    {
+     "rx_s": 3.932,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788501761000,
+     "epoch": 4,
+     "verify_us": 257.3
+    },
+    {
+     "rx_s": 4.92,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 6,
+     "t_ms": 1788501766000,
+     "epoch": 4,
+     "verify_us": 257.2
+    },
+    {
+     "rx_s": 6.057,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 7,
+     "t_ms": 1788501771000,
+     "epoch": 4,
+     "verify_us": 263.5
+    },
+    {
+     "rx_s": 6.92,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 8,
+     "t_ms": 1788501776000,
+     "epoch": 4,
+     "verify_us": 265.6
+    },
+    {
+     "rx_s": 7.941,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788501781000,
+     "epoch": 4,
+     "verify_us": 274.1
+    },
+    {
+     "rx_s": 8.916,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788501786000,
+     "epoch": 4,
+     "verify_us": 263.8
+    },
+    {
+     "rx_s": 9.92,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788501791000,
+     "epoch": 4,
+     "verify_us": 263.1
+    },
+    {
+     "rx_s": 10.921,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788501796000,
+     "epoch": 4,
+     "verify_us": 267.5
+    },
+    {
+     "rx_s": 11.918,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788501801000,
+     "epoch": 4,
+     "verify_us": 262.0
+    },
+    {
+     "rx_s": 12.918,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788501806000,
+     "epoch": 4,
+     "verify_us": 264.1
+    },
+    {
+     "rx_s": 13.924,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 15,
+     "t_ms": 1788501816000,
+     "epoch": 4,
+     "verify_us": 246.7
+    },
+    {
+     "rx_s": 14.937,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 0,
+     "t_ms": 1788501671000,
+     "epoch": 3,
+     "verify_us": 1386.2
+    },
+    {
+     "rx_s": 14.939,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 1,
+     "t_ms": 1788501716000,
+     "epoch": 3,
+     "verify_us": 1174.2
+    },
+    {
+     "rx_s": 14.94,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 2,
+     "t_ms": 1788501736000,
+     "epoch": 3,
+     "verify_us": 1155.8
+    },
+    {
+     "rx_s": 14.942,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 3,
+     "t_ms": 1788501751000,
+     "epoch": 3,
+     "verify_us": 1060.0
+    },
+    {
+     "rx_s": 14.943,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 4,
+     "t_ms": 1788501756000,
+     "epoch": 3,
+     "verify_us": 1059.4
+    },
+    {
+     "rx_s": 14.945,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 5,
+     "t_ms": 1788501761000,
+     "epoch": 3,
+     "verify_us": 1094.5
+    },
+    {
+     "rx_s": 14.946,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 6,
+     "t_ms": 1788501766000,
+     "epoch": 3,
+     "verify_us": 1007.6
+    },
+    {
+     "rx_s": 14.947,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 7,
+     "t_ms": 1788501771000,
+     "epoch": 3,
+     "verify_us": 1035.8
+    },
+    {
+     "rx_s": 14.95,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 8,
+     "t_ms": 1788501776000,
+     "epoch": 3,
+     "verify_us": 1130.8
+    },
+    {
+     "rx_s": 14.951,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 9,
+     "t_ms": 1788501781000,
+     "epoch": 3,
+     "verify_us": 1070.3
+    },
+    {
+     "rx_s": 14.953,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 10,
+     "t_ms": 1788501786000,
+     "epoch": 3,
+     "verify_us": 1090.8
+    },
+    {
+     "rx_s": 14.954,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 11,
+     "t_ms": 1788501791000,
+     "epoch": 3,
+     "verify_us": 1028.7
+    },
+    {
+     "rx_s": 14.956,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 12,
+     "t_ms": 1788501796000,
+     "epoch": 3,
+     "verify_us": 1044.7
+    },
+    {
+     "rx_s": 14.957,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 13,
+     "t_ms": 1788501801000,
+     "epoch": 3,
+     "verify_us": 1021.7
+    },
+    {
+     "rx_s": 14.958,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 14,
+     "t_ms": 1788501806000,
+     "epoch": 3,
+     "verify_us": 1057.8
+    },
+    {
+     "rx_s": 14.96,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 15,
+     "t_ms": 1788501816000,
+     "epoch": 3,
+     "verify_us": 1082.7
+    }
+   ],
+   "received": 32,
+   "accepted": 16,
+   "missing": 0,
+   "rejected": {
+    "rollback": 16
+   },
+   "expected_rejections": {
+    "rollback": 16
+   },
+   "as_expected": true,
+   "network_s": 14.96,
+   "pia_receive_us_median": 1014.7,
+   "epochs": [
+    3,
+    4
+   ],
+   "pia_utc_first": "2026-12-10T15:53:14Z",
+   "relay_log_local_time": "20261210T165306"
+  }
+ ]
+}
