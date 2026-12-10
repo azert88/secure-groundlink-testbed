@@ -177,7 +177,7 @@ sentence an operator can read.
 | Laptop, no hardware | signed link: 7 attack scenarios and 4 protections, about 15 s | `python -m bench.demo_link --sim` |
 | Laptop, no hardware | attack a real recording, then detect, 1 to 2 minutes | `python scripts/demo.py` |
 | Laptop | presentation interface with recorded sessions | `python -m demo.server` |
-| Two Raspberry Pi 4 and a PC attacker, network | clean, replay inside pass, forged frame, dropped frames, old pass: **all 5 as expected** | `docs/BENCH_LOG.md`, 2026-12-10 |
+| Two Raspberry Pi 4 and a PC attacker, network | clean, replay inside pass, forged frame, dropped frames, old pass: **all 5 as expected**; a clean pass also through a phone hotspot (16/16) | `docs/BENCH_LOG.md`, 2026-12-10 |
 | Two Raspberry Pi 4, two ADALM-PLUTO, wired cable | a recording sent by radio and judged on the received signal | operator-reported, see below |
 
 **Radio bench** (operator-reported; **not yet entered in `docs/BENCH_LOG.md`**): 433.92 MHz, wired, no antenna;
