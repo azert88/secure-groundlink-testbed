@@ -95,3 +95,12 @@ Trust-layer test only: the mode B envelope (per-frame HMAC, counter, hash chain,
 - Clocks: pia minus PC, median -0.9 s (pia timestamps at 1 s resolution).
 - Logs (git-ignored): `out/bench_link/pia_rx.jsonl`, `pia_rx.log`, `pib_send.log`, `pc_relay_<scenario>_<local time>.jsonl`, `pc_pass_last.bin`. Demo session converted from them: `demo/sessions/link_net_2026-12-10T154843Z.json` (`python -m demo.record_link_net --log-dir out/bench_link`).
 - Limit: trust level only. UDP on a LAN replaces the radio; losses, CFO and jamming of the real link are not exercised.
+
+### 2026-12-10 - Clean pass through a phone's Wi-Fi hotspot (pib -> PC -> pia), no radio
+
+Rehearsal of the demo-day network (`docs/DEMO_DAY_NETWORK.md`): the same signed link, now with `bench/link_net.py` (send on pib, relay `--scenario none` on the PC, recv on pia), all three machines on the phone's hotspot instead of the bench LAN. No transmission, no Pluto opened. Decision P2-51.
+
+- Result on pia, verified on `pia_rx.jsonl`: 16 envelopes, 16 accepted (all `ok`), 0 missing, 0 rejected, epoch 5, counters 0 to 15 in order, received 16:33:36Z-16:33:51Z from the relay at 172.21.241.193 (hotspot address); pass summary {received 16, accepted 16, missing 0, rejected {}}.
+- Checked from the PC logs: the relay received 16 envelopes from pib and forwarded all 16 (`pc_relay_none_20261210T173328257.jsonl`, 17:33 local); `pc_pass_last.bin` holds 16 envelopes, counters 0 to 15, all of **epoch 5** (the pass after epochs 0 to 4 of the LAN test above, state kept on both Pis).
+- Logs (git-ignored): `out/bench_link_hotspot/` (`pia_rx.jsonl` copied from pia, `pc_relay_none_20261210T173328257.jsonl`, `pc_pass_last.bin`). The send command writes no log in this folder, so there is no pib log.
+- Limit: one clean pass only (no attack scenario through the hotspot); trust layer only, no radio.
