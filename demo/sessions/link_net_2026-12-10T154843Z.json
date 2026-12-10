@@ -9,6 +9,12 @@
   ],
   "pia_clock_minus_pc_clock_s_median": -0.9
  },
+ "offline_benchmark": {
+  "pia_receive_median_us": 33.41,
+  "host": "medayouba",
+  "source_json": "out/bench/overhead_pf_medayouba.json",
+  "documented_in": "docs/BENCH_LOG.md (2026-12-10)"
+ },
  "channel": null,
  "substitute_frames": false,
  "frames_source": "obs 14932721 from /home/pib/gl/data/sample/14932721/frames.csv (on pib)",
@@ -17,7 +23,8 @@
   {
    "attack": "clean",
    "net_scenario": "none",
-   "title": "Network relay, scenario 'none' (same attack as simulated scenario clean)",
+   "title": "Network relay: clean pass",
+   "short_name": "clean pass",
    "explanation": "forward unchanged",
    "expected_text": "16 accepted",
    "sent": 16,
@@ -204,7 +211,8 @@
   {
    "attack": "b",
    "net_scenario": "replay",
-   "title": "Network relay, scenario 'replay' (same attack as simulated scenario b)",
+   "title": "Network relay: in-pass replay",
+   "short_name": "in-pass replay",
    "explanation": "after frame 9, re-send frames 4, 5, 6",
    "expected_text": "replay 3",
    "sent": 19,
@@ -425,7 +433,8 @@
   {
    "attack": "c",
    "net_scenario": "modify",
-   "title": "Network relay, scenario 'modify' (same attack as simulated scenario c)",
+   "title": "Network relay: forged frame",
+   "short_name": "forged frame",
    "explanation": "before frame 8, one copy with a body byte changed, tag kept",
    "expected_text": "bad_tag 1, 16 accepted",
    "sent": 17,
@@ -626,7 +635,8 @@
   {
    "attack": "d",
    "net_scenario": "drop",
-   "title": "Network relay, scenario 'drop' (same attack as simulated scenario d)",
+   "title": "Network relay: frames dropped",
+   "short_name": "frames dropped",
    "explanation": "frames 6 and 7 not forwarded",
    "expected_text": "0 rejections, 2 missing (resync)",
    "sent": 14,
@@ -794,7 +804,8 @@
   {
    "attack": "a",
    "net_scenario": "oldpass",
-   "title": "Network relay, scenario 'oldpass' (same attack as simulated scenario a)",
+   "title": "Network relay: earlier pass replay",
+   "short_name": "earlier pass replay",
    "explanation": "live pass, then the previous pass (pc_pass_last.bin)",
    "expected_text": "rollback 16",
    "sent": 32,

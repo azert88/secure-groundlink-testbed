@@ -220,7 +220,12 @@ def net_logs(tmp_path_factory):
 
 
 def test_convert_localhost_run(net_logs):
-    s = RN.convert(net_logs)
+    s = RN.convert(net_logs, bench=None)
+    assert s["offline_benchmark"] is None
+    assert [x["short_name"] for x in s["scenarios"]] == ["clean pass", "in-pass replay", "forged frame", "frames dropped",
+                                                        "earlier pass replay"]
+    assert all(x["title"] == "Network relay: " + x["short_name"] for x in s["scenarios"])
+    assert not any("same attack" in x["title"] for x in s["scenarios"])
     assert s["mode"] == "NETWORK LINK (no radio)" and s["network"]["relay_source_ips_seen_by_pia"] == ["127.0.0.1"]
     sc = {x["net_scenario"]: x for x in s["scenarios"]}
     assert [x["net_scenario"] for x in s["scenarios"]] == ["none", "replay", "modify", "drop", "oldpass"]
@@ -239,7 +244,7 @@ def test_convert_refuses_mismatch(net_logs, tmp_path):
         if "pc_relay_modify" not in p.name:
             (tmp_path / p.name).write_bytes(p.read_bytes())
     with pytest.raises(SystemExit):
-        RN.convert(tmp_path)                          # 4 relay logs for 5 passes
+        RN.convert(tmp_path, bench=None)             # 4 relay logs for 5 passes
 
 
 @pytest.mark.skipif(not (LOGS / "pia_rx.jsonl").exists(), reason="2026-12-10 bench logs not present")
@@ -249,6 +254,16 @@ def test_convert_real_logs_2026_12_10():
     assert all(x["as_expected"] for x in s["scenarios"])
     assert [x["epochs"] for x in s["scenarios"]] == [[0], [1], [2], [3], [3, 4]]
     assert [x["received"] for x in s["scenarios"]] == [16, 19, 17, 14, 32]
+    if (ROOT / RN.OFFLINE_BENCH).exists():
+        assert s["offline_benchmark"]["pia_receive_median_us"] == 33.41 and s["offline_benchmark"]["host"] == "medayouba"
+
+
+def test_offline_benchmark_read_or_absent(tmp_path):
+    p = tmp_path / "b.json"
+    p.write_text(json.dumps({"host": "h", "receiver_receive": {"median_us": 12.5}}), encoding="utf-8")
+    assert RN.offline_benchmark(p)["pia_receive_median_us"] == 12.5
+    assert RN.offline_benchmark(tmp_path / "missing.json") is None
+    assert M.link_view({"offline_benchmark": {"pia_receive_median_us": 1.0}})["offline_benchmark"] == {"pia_receive_median_us": 1.0}
 
 
 def test_default_session_stays_simulation(tmp_path):
@@ -264,7 +279,10 @@ def test_default_session_stays_simulation(tmp_path):
 def test_page_network_mode():
     html = _html()
     for needle in ('mode.startsWith("NETWORK") ? "net"', "#banner.net", 'QS.get("session")', "network (UDP), no radio",
-                   "x.net_scenario ?"):
+                   "x.short_name ?", '"span of the SatNOGS frame timestamps"', '"pass duration on the network (pia clock)"',
+                   '"pia, per-frame time in the network loop (includes CPU wake-up and logging; not the compute cost)", [m.pia_receive_us_median, "µs median"], "tech"]',
+                   '"offline benchmark on the Pi 4"', "µs median (docs/BENCH_LOG.md)",
+                   '$("strip").classList.toggle("dense", sq.length > 24)', "body.present #strip.dense .sq"):
         assert needle in html, needle
 
 

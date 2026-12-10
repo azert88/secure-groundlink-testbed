@@ -92,6 +92,9 @@ body.present section { padding:8px 14px; }
 body.present section h2 { margin-bottom:6px; }
 body.present #strip { min-height:0; }
 body.present .legend { margin-top:6px; }
+body.present #strip.dense { gap:4px; }
+body.present #strip.dense .sq { width:70px; min-height:40px; padding:2px 1px; font-size:15px; line-height:1.05; }
+body.present #strip.dense .sq small { font-size:10.5px; line-height:1.05; }
 body.present ul.alerts { max-height:190px; }
 body.present #page-demo > section:nth-of-type(n+4) { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
 body.present #journal-box { flex:1; min-height:0; max-height:none; }
@@ -249,7 +252,7 @@ function renderAlerts(alerts) {
 }
 function renderMetrics(kv) {
   const shown = kv.filter(([, v]) => !missing(v[0]));
-  $("metrics").innerHTML = shown.length ? shown.map(([k, [v, u]]) => `<span>${esc(k)}</span><span>${esc(v)}${u ? " " + esc(u) : ""}</span>`).join("")
+  $("metrics").innerHTML = shown.length ? shown.map(([k, [v, u], cls]) => `<span class="${cls || ""}">${esc(k)}</span><span class="${cls || ""}">${esc(v)}${u ? " " + esc(u) : ""}</span>`).join("")
     : '<span class="na">n/a</span><span></span>';
 }
 const hmac = (h) => h === true ? '<span class="ok">valid</span>' : h === false ? '<span class="bad">invalid</span>' : '<span class="na">not checked</span>';
@@ -277,6 +280,7 @@ function strip(rows) {
       : `<div class="sq rej" title="${esc(tip)}">${missing(j.counter) ? "–" : esc(j.counter)}<small>${esc(j.verdict)}</small>${src}</div>`);
   });
   $("strip").innerHTML = sq.join("") || '<span class="na">n/a</span>';
+  $("strip").classList.toggle("dense", sq.length > 24);       // presentation CSS shrinks tiles above 24
 }
 function scrollJournal(replaying) {
   const box = $("journal-box");
@@ -289,7 +293,7 @@ function showLinkScenario(i, upto) {
   const s = VIEW.scenarios[i];
   if (!s) return;
   $("scenbar").hidden = false;
-  $("scenbar").innerHTML = VIEW.scenarios.map((x, k) => `<button class="${k === i ? "on" : ""}" data-k="${k}">${x.net_scenario ? esc(x.net_scenario) : esc(x.attack) + (shortName(x) ? " · " + esc(shortName(x)) : "")}</button>`).join("") +
+  $("scenbar").innerHTML = VIEW.scenarios.map((x, k) => `<button class="${k === i ? "on" : ""}" data-k="${k}">${x.short_name ? esc(x.short_name) : esc(x.attack) + (shortName(x) ? " · " + esc(shortName(x)) : "")}</button>`).join("") +
     `<button class="play" id="btn-replay">${TIMER ? "■ Stop" : "▶ Replay"}</button>`;
   $("scenbar").querySelectorAll("button[data-k]").forEach((b) => b.onclick = () => { stopReplay(); SCEN = +b.dataset.k; showLinkScenario(SCEN); });
   $("btn-replay").onclick = replay;
@@ -310,8 +314,12 @@ function showLinkScenario(i, upto) {
   else setCard(s.card, `Signed link, receiver decision per frame · sent ${na(s.sent)}, received ${na(s.received)}, accepted ${na(s.accepted)}, missing ${na(s.missing)}` + (exp ? " · " + exp : ""));
   scrollJournal(upto !== undefined && n < s.journal.length);
   const m = s.metrics;
-  renderMetrics([["pass duration (frame timestamps)", [m.pass_span_s, "s"]], ["simulated air time", [m.air_s, "s"]],
-    ["pass duration on the network (pia clock)", [m.network_s, "s"]], ["pia Receiver.receive, median", [m.pia_receive_us_median, "us"]],
+  const net = VIEW.mode && VIEW.mode.startsWith("NETWORK"), ob = VIEW.offline_benchmark;
+  renderMetrics([[net ? "span of the SatNOGS frame timestamps" : "pass duration (frame timestamps)", [m.pass_span_s, "s"]],
+    ["simulated air time", [m.air_s, "s"]],
+    ["pass duration on the network (pia clock)", [m.network_s, "s"]],
+    ["pia, per-frame time in the network loop (includes CPU wake-up and logging; not the compute cost)", [m.pia_receive_us_median, "µs median"], "tech"],
+    ["offline benchmark on the Pi 4", [net && ob && !missing(ob.pia_receive_median_us) ? `${Number(ob.pia_receive_median_us).toFixed(1)} µs median (docs/BENCH_LOG.md)` : null]],
     ["simulation run time", [m.runtime_s, "s"]], ["peak memory (tracemalloc)", [m.peak_mb, "MB"]],
     ["channel", [VIEW.channel && !missing(VIEW.channel.snr_db) ? `CFO sat ${VIEW.channel.cfo_sat_hz} Hz, attacker ${VIEW.channel.cfo_attacker_hz} Hz, SNR ${VIEW.channel.snr_db} dB` : null]]]);
 }

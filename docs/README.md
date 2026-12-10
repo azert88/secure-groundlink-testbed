@@ -6,6 +6,7 @@
 |---|---|
 | [`PHASE2_REPORT.md`](PHASE2_REPORT.md) | the report: threat model, architecture, processing, detection, adversarial validation, metrics, limits |
 | [`PITCH.md`](PITCH.md) | 7-minute script, live demo, likely questions |
+| [`DEMO_DAY_NETWORK.md`](DEMO_DAY_NETWORK.md) | running the live link on two Raspberry Pi over a phone hotspot |
 
 ## Security
 

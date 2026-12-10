@@ -7,7 +7,7 @@ Numbers come from [`PHASE2_REPORT.md`](PHASE2_REPORT.md). Say nothing that is no
 - [ ] `python -m bench.demo_link --sim` runs on the presenting laptop (last line of each block says as expected / BLOCKED).
 - [ ] `python -m demo.server` is open at http://127.0.0.1:8765/?present=1 in a second tab (backup if anything fails).
 - [ ] Terminal font large. Window already in the repository folder.
-- [ ] If showing the Pis: update both, run the receiver once with `--init-state`, check both clocks.
+- [ ] If showing the Pis: follow [`DEMO_DAY_NETWORK.md`](DEMO_DAY_NETWORK.md), **section 0 first**.
       **Rehearse: the new protections have not run on the Pis yet.**
 
 ## Slides and script

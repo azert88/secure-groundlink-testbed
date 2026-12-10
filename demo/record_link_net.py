@@ -28,6 +28,11 @@ from bench import link_net as N  # noqa: E402  (constants only; no socket is ope
 from bench.link_signed import summary  # noqa: E402
 
 MODE = "NETWORK LINK (no radio)"
+# Readable names, the same words as the simulated scenarios' buttons (equivalent attack, bench.link_net.SIM_EQUIVALENT).
+NET_NAMES = {"none": "clean pass", "replay": "in-pass replay", "modify": "forged frame", "drop": "frames dropped",
+             "oldpass": "earlier pass replay"}
+# Offline per-frame benchmark of the same Receiver.receive call on pia (hostname medayouba, docs/BENCH_LOG.md 2026-12-10).
+OFFLINE_BENCH = Path("out/bench/overhead_pf_medayouba.json")
 RELAY_RE = re.compile(r"^pc_relay_([a-z]+)_(\d{8}T\d{6}\d{0,3})\.jsonl$")   # inline: seconds; bench.link_net: + ms
 
 
@@ -93,7 +98,7 @@ def scenario(sc: str, rows: list[dict], pia_sum: dict, recs: list[dict]) -> dict
     attack = N.SIM_EQUIVALENT[sc]
     tx = NET_TEXTS.get(sc, {})
     return {"attack": attack, "net_scenario": sc,
-            "title": f"Network relay, scenario '{sc}' (same attack as simulated scenario {attack})",
+            "title": f"Network relay: {NET_NAMES[sc]}", "short_name": NET_NAMES[sc],
             "explanation": tx.get("explanation"), "expected_text": tx.get("expected"), "sent": len(sent),
             "dropped_by_relay": sum(r["action"] == "ATTACK dropped" for r in recs),
             "sources": ["satellite" if r["action"] == "forwarded" else "attacker" for r in sent],
@@ -105,7 +110,17 @@ def scenario(sc: str, rows: list[dict], pia_sum: dict, recs: list[dict]) -> dict
             "pia_utc_first": rows[0].get("utc"), "relay_log_local_time": None}
 
 
-def convert(log_dir: Path) -> dict:
+def offline_benchmark(path: Path = OFFLINE_BENCH) -> dict | None:
+    """Median of Receiver.receive in the offline Pi benchmark (bench/overhead_pf.py output), if the file is present."""
+    try:
+        d = json.loads(Path(path).read_text(encoding="utf-8"))
+        return {"pia_receive_median_us": d["receiver_receive"]["median_us"], "host": d.get("host"),
+                "source_json": Path(path).as_posix(), "documented_in": "docs/BENCH_LOG.md (2026-12-10)"}
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def convert(log_dir: Path, bench: Path | None = OFFLINE_BENCH) -> dict:
     log_dir = Path(log_dir)
     pia, relay = pia_passes(log_dir), relay_passes(log_dir)
     if len(pia) != len(relay):
@@ -127,6 +142,7 @@ def convert(log_dir: Path) -> dict:
             "tool": "bench signed link over UDP, pib -> PC relay -> pia, no radio; converted by demo/record_link_net.py",
             "network": {"transport": "UDP", "relay_source_ips_seen_by_pia": froms,
                         "pia_clock_minus_pc_clock_s_median": round(statistics.median(offsets), 1) if offsets else None},
+            "offline_benchmark": offline_benchmark(bench) if bench else None,
             "channel": None, "substitute_frames": False, "frames_source": src, "log_dir": log_dir.as_posix(),
             "scenarios": scen}
 
@@ -139,9 +155,10 @@ def _utc(s: str):
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--log-dir", default="out/bench_link")
+    ap.add_argument("--offline-bench", default=str(OFFLINE_BENCH), help="bench/overhead_pf.py JSON of pia ('' to omit)")
     ap.add_argument("--out", default=None, help="default demo/sessions/link_net_<first pia UTC>.json")
     a = ap.parse_args(argv)
-    s = convert(Path(a.log_dir))
+    s = convert(Path(a.log_dir), Path(a.offline_bench) if a.offline_bench else None)
     out = Path(a.out) if a.out else ROOT / "demo" / "sessions" / f"link_net_{(s['recorded_utc'] or 'unknown').replace(':', '')}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(s, indent=1) + "\n", encoding="utf-8")
