@@ -13,6 +13,8 @@ transmitter at -18 kHz, in-band SNR 15 dB. Fresh random master key and epoch sta
   d_strict  same with the Phase 1 strict rule (--gap-policy strict)             -> gap for every later frame
   e      attacker key guess: 3 frames sealed with the live session id and a random key -> bad_tag
 
+Frames: data/tables when present, else the committed sample pass data/sample/14932721 (load_passes).
+
   python -m bench.link_attacks --all --sim
   python -m bench.link_attacks --attack b --sim --verbose
 """
@@ -48,7 +50,16 @@ def forge(env: bytes) -> bytes:
     return env[:i] + bytes([env[i] ^ 0x5A]) + env[i + 1:]
 
 
+def load_passes() -> tuple[list, list]:
+    """(earlier, live) frames. Without data/tables (fresh clone) the committed sample pass stands in for both."""
+    if LS.FRAMES_CSV.exists():
+        return LS.load_frames(EARLIER_OBS), LS.load_frames(LIVE_OBS)
+    sample = LS.load_frames(LS.DEFAULT_OBS, table=LS.SAMPLE_FRAMES_CSV)
+    return sample, sample[:15]                 # 15 = length of the live pass, so every expected count still holds
+
+
 def run(attack: str, seed: int = 0, snr_db: float = SNR_DB) -> dict:
+    earlier_frames, live_frames = load_passes()
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         master = os.urandom(32)
@@ -56,9 +67,9 @@ def run(attack: str, seed: int = 0, snr_db: float = SNR_DB) -> dict:
         rx = LS.Receiver(master, EpochState(d / "receiver.json"), gap_policy="strict" if attack == "d_strict" else "resync")
         setup = []
         if attack == "a":
-            earlier = sender.seal_pass(LS.load_frames(EARLIER_OBS))            # epoch 0, received normally earlier
+            earlier = sender.seal_pass(earlier_frames)                         # epoch 0, received normally earlier
             setup = LS.receive_iq(rx, PHY.demodulate(LS.bursts_iq([(e, CFO_SAT) for e in earlier], snr_db, seed + 100)))
-        live = sender.seal_pass(LS.load_frames(LIVE_OBS))
+        live = sender.seal_pass(live_frames)
         sat = [(e, CFO_SAT) for e in live]
         if attack == "a":
             bursts = sat + [(e, CFO_ATK) for e in earlier]           # replayed once the live session runs

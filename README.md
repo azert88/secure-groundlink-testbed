@@ -1,10 +1,53 @@
 # Secure Ground-Link Testbed — TSYP14 Track 1 ("Ground Truth Under Attack")
 
-Detection of **replay**, **sequence anomalies** and **narrowband interference** on real SatNOGS satellite recordings
-(FUNCUBE-1 BPSK 1k2 and TECHSAT 1B FSK 9k6), with a per-frame HMAC envelope and Ed25519-signed model manifests.
-Classical, explainable methods (frame hashes, counter-time consistency, natural-statistics tests, a gradient-boosted
-window model, a narrowband line screen) fused into one verdict per recording: **accept / flag / quarantine**, every alert
-with a plain-language reason and a calibrated confidence. CPU only.
+*Can a stored signal or sequence be authenticated?* **Signed at the source: yes. Not signed: we look for evidence of
+attack, and measure how often we find it.**
+
+A defence for the satellite-to-ground link, on real SatNOGS recordings (FUNcube-1, TechSat-1B): signed frames that the
+station verifies, detectors for replay, sequence anomalies and interference on unsigned recordings, and one verdict
+with a plain-language reason: **accept / flag / quarantine**. CPU only, runs on a laptop or a Raspberry Pi 4.
+
+**Report: [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md)**
+
+## See it work (no hardware)
+
+```bash
+./setup.sh                          # once; Windows: see section 1
+make link-demo                      # 15 s: forged, replayed, late and cut passes, junk packet, edited log: all blocked
+make demo                           # 1-2 min: attack two real recordings, then detect
+make ui                             # presentation interface: http://127.0.0.1:8765/
+```
+
+Windows (PowerShell): `.venv\Scripts\python -m bench.demo_link --sim`, `.venv\Scripts\python scripts\demo.py`,
+`.venv\Scripts\python -m demo.server`.
+
+## Held-out results (145 observations, detectors locked beforehand, run once)
+
+| | |
+|---|---|
+| Replay inside a pass detected | **97.9 %** (95/97) |
+| Replay changed by one byte, detected (v2.1) | **92.3 %** (430/466) |
+| Standard combined attack raises an alarm | **100 %** (183/183) |
+| Interference detected | 51.5 % (139/270); 0 % just below threshold |
+| False alarms on clean and benign recordings | 19.4 % (73/376) |
+
+Intervals, per-station figures and every miss: [`eval/out/holdout_p2/report.md`](eval/out/holdout_p2/report.md).
+
+## Where each scoring criterion is answered
+
+| Phase 2 criterion (points) | Run | Read (report section) |
+|---|---|---|
+| End-to-end functional prototype (20) | `make link-demo`, `make demo`, `make ui` | 8; [`bench/README.md`](bench/README.md) |
+| Provenance / security control (15) | `make link-demo`, `make verify` | 3; [`docs/SECURITY.md`](docs/SECURITY.md) |
+| Processing & local detection (15) | `make detect OBS=<folder>` | 4, 5 |
+| Held-out standard attack & evasion (20) | `make attack OBS=<folder>` | 6; [`docs/ADVERSARIAL_ANALYSIS.md`](docs/ADVERSARIAL_ANALYSIS.md) |
+| Metrics, efficiency & accessibility (10) | `python trust/envelope.py bench` | 7; [`eval/results_p2.md`](eval/results_p2.md) |
+| Documentation & reproducibility (10) | `make test` | 10; [`docs/README.md`](docs/README.md) |
+| Pitch & technical questions (10) | | [`docs/PITCH.md`](docs/PITCH.md) |
+
+---
+
+# Details
 
 **Quick start** (from the unzipped repository folder, Python 3.11–3.14; demo about 1-2 minutes):
 - Linux (Ubuntu / Kali): `./setup.sh && make demo`
@@ -144,8 +187,11 @@ frame detectors only (the report says which detectors were unavailable). Then:
 ```bash
 make detect OBS=path/to/my_obs
 # or
-.venv/bin/python detect/run.py --obs-dir path/to/my_obs --out out/my_obs.json --md out/my_obs.md
+.venv/bin/python detect/run_p2.py --replay-version v2.1 --obs-dir path/to/my_obs --out out/my_obs.json --md out/my_obs.md
 ```
+
+Use **replay v2.1** (above): on the held-out set it detects a replay with one byte changed in 92.3 % of cases against
+28.8 % for v1, at the same false-alarm rate. `detect/run.py` is the frozen Phase 1 pipeline (v1).
 
 Output: verdict (`accept` / `flag` / `quarantine`), alerts with names (`replay`, `replay_cross_pass`, `duplicate`,
 `forged`, `swap`, `deletion`, `timing`, `counter_jump`, `interference`), reasons, calibrated confidences, per-frame and

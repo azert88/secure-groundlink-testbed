@@ -57,6 +57,7 @@ HMAC-SHA256. 102 bytes per frame; about 23 us to seal and 26 us to verify on a R
 | Source signature (Ed25519, optional) | a stolen station key closing a forged pass | `bad_signature` | `trust/pass_end.py` |
 | Missing counters reported | silent deletion | `ok_after_gap`, `missing: n` | `link_signed.py` |
 | Per-packet error handling, bounded memory | crash or exhaustion by junk packets | packet dropped | `link_net.py` |
+| Chained decision log (HMAC over the previous line) | editing, deleting or reordering log lines | `python -m trust.provlog <log> --key <key>` | `trust/provlog.py` |
 
 Signing **at the station** (Phase 1 file mode) only proves what the station received. To prove the satellite sent it,
 the sealing must happen at the source, as in the network demo.
@@ -169,6 +170,8 @@ Read this before claiming anything.
 8. An attacker who **adapts** to our thresholds has not been tested (weakness W12).
 9. False alarms are high on some stations (19 % of clean or benign held-out recordings), which trains operators to
    ignore alerts.
+10. The decision log does not show lines removed from its **end** unless the head value was noted elsewhere, and
+    anyone holding the link key can rewrite it.
 
 ## 10. How this is verified
 

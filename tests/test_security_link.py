@@ -14,6 +14,7 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from bench import demo_link
+from trust import provlog
 from bench import link_net as N
 from bench import link_signed as LS
 from trust.envelope import HEADER, MAGIC, Sealer
@@ -60,8 +61,9 @@ def udp_station(tmp_path, packets, **kw):
 
 def test_station_survives_junk_then_receives_the_pass(tmp_path):
     envs = LS.Sender(KEY, EpochState(tmp_path / "s.json")).seal_pass(FRAMES)
-    s, _ = udp_station(tmp_path, [junk_packet(), *envs, N.END])
+    s, log = udp_station(tmp_path, [junk_packet(), *envs, N.END])
     assert s["accepted"] == 8 and s["rejected"] == {"bad_tag": 1}
+    assert provlog.verify(tmp_path / "pia" / "pia_rx.jsonl", KEY)[:2] == (len(log), None)    # the log is chained
 
 
 # ------------------------------------------------------------------ 2: a recorded, never-delivered pass goes stale
@@ -214,3 +216,10 @@ def test_demo_server_refuses_cross_site_post(headers):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_jury_demo_shows_every_network_protection(capsys):
+    assert demo_link.protections(demo_link.C(False)) == {"late": True, "cut": True, "junk": True, "log": True}
+    out = capsys.readouterr().out
+    for word in ("stale", "INCOMPLETE", "bad_tag", "line 3"):
+        assert word in out, word
