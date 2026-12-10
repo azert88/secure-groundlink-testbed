@@ -39,6 +39,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from bench.link_signed import (NORAD, SAMPLE_FRAMES_CSV, Receiver, Sender, fmt_row, load_frames,  # noqa: E402
                                parse, summary)
+from trust import provlog  # noqa: E402
 from trust import pass_end  # noqa: E402
 from trust.envelope import HEADER, TAG_LEN, read_stream, write_stream  # noqa: E402
 from trust.manifest import read_secret, write_secret  # noqa: E402
@@ -167,7 +168,16 @@ def recv(key: bytes, state_dir: Path, sock: socket.socket, out_dir: Path = OUT, 
     rx = Receiver(key, EpochState(Path(state_dir) / "receiver_epoch.json"), NORAD, gap_policy,
                   max_age_s=max_age_s, source_pub=source_pub)
     rows, done, t0 = [], [], time.time()
-    with open(Path(out_dir) / "pia_rx.jsonl", "a", encoding="utf-8") as log:
+    path = Path(out_dir) / "pia_rx.jsonl"
+    head = provlog.head(path)
+    with open(path, "a", encoding="utf-8") as log:
+        def record(rec: dict) -> None:                 # every line is chained: python -m trust.provlog
+            nonlocal head
+            rec = provlog.chain(key, head, rec)
+            head = rec["mac"]
+            log.write(json.dumps(rec) + "\n")
+            log.flush()
+
         out(f"pia: listening on UDP {sock.getsockname()[1]}")
         while not passes or len(done) < passes:
             b, src = sock.recvfrom(MAX_DATAGRAM)
@@ -178,8 +188,7 @@ def recv(key: bytes, state_dir: Path, sock: socket.socket, out_dir: Path = OUT, 
                 end = next((x for x in rows if x["verdict"] == "end"), None)
                 line = {"pass_summary": s, "complete": bool(end and end["complete"]),
                         "source_signature": end["source_signature"] if end else None}
-                log.write(json.dumps(line) + "\n")
-                log.flush()
+                record(line)
                 out(json.dumps(line))
                 done.append(s)
                 rows = []
@@ -194,8 +203,7 @@ def recv(key: bytes, state_dir: Path, sock: socket.socket, out_dir: Path = OUT, 
             us = (time.perf_counter_ns() - a) / 1000
             r = {"rx_s": round(time.time() - t0, 3), **r, "verify_us": round(us, 1), "from": src[0]}
             rows.append(r)
-            log.write(json.dumps({"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **r}) + "\n")
-            log.flush()
+            record({"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **r})
             out(fmt_row(r))
     return done
 
