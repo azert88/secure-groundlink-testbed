@@ -30,7 +30,8 @@ detect:           ## run the detectors (replay v2.1) on one raw recording folder
 attack:           ## standard attack on one folder: make attack OBS=path/to/folder
 	$(PY) attacks/run_attack.py standard --obs-dir $(OBS) --out out/$(notdir $(OBS))_standard
 
-report:           ## docs/PHASE2_REPORT.md -> PDF (needs markdown-it-py and Chromium)
+report:           ## redraw the charts, then docs/PHASE2_REPORT.md -> PDF (needs markdown-it-py and Chromium)
+	$(PY) scripts/report_figures.py
 	$(PY) scripts/export_report.py
 
 results:          ## print the results table (eval/results.md)

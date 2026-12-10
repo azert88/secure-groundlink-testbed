@@ -40,12 +40,12 @@ method, on development data only (not independent, not part of the numbers above
 
 | Phase 2 criterion (points) | Run | Read (report section) |
 |---|---|---|
-| End-to-end functional prototype (20) | `make link-demo`, `make demo`, `make ui` | 8; [`bench/README.md`](bench/README.md) |
+| End-to-end functional prototype (20) | `make link-demo`, `make demo`, `make ui` | 7; [`bench/README.md`](bench/README.md) |
 | Provenance / security control (15) | `make link-demo`, `make verify` | 3; [`docs/SECURITY.md`](docs/SECURITY.md) |
-| Processing & local detection (15) | `make detect OBS=<folder>` | 4, 5 |
-| Held-out standard attack & evasion (20) | `make attack OBS=<folder>` | 6; [`docs/ADVERSARIAL_ANALYSIS.md`](docs/ADVERSARIAL_ANALYSIS.md) |
-| Metrics, efficiency & accessibility (10) | `python trust/envelope.py bench` | 7; [`eval/results_p2.md`](eval/results_p2.md) |
-| Documentation & reproducibility (10) | `make test` | 10; [`docs/README.md`](docs/README.md) |
+| Processing & local detection (15) | `make detect OBS=<folder>` | 4 |
+| Held-out standard attack & evasion (20) | `make attack OBS=<folder>` | 5, 6; [`docs/ADVERSARIAL_ANALYSIS.md`](docs/ADVERSARIAL_ANALYSIS.md) |
+| Metrics, efficiency & accessibility (10) | `python trust/envelope.py bench` | 8; [`eval/results_p2.md`](eval/results_p2.md) |
+| Documentation & reproducibility (10) | `make test` | 11; [`docs/README.md`](docs/README.md) |
 | Pitch & technical questions (10) | | [`docs/PITCH.md`](docs/PITCH.md) |
 
 ---
