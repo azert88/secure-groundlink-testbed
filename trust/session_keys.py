@@ -70,7 +70,10 @@ class EpochState:
 
     def _store(self, epoch: int) -> None:
         tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"last_epoch": epoch}), encoding="utf-8")
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps({"last_epoch": epoch}))
+            fh.flush()
+            os.fsync(fh.fileno())                       # a power cut must not roll the epoch back
         os.replace(tmp, self.path)
 
     def next_session(self, master: bytes, norad: int) -> tuple[bytes, bytes]:

@@ -156,6 +156,10 @@ Scope: models, thresholds and natural statistics were learned for **FUNCUBE-1 (3
 satellites are not supported. The replay archive holds the frames of the dataset passes, so a cross-pass replay is found
 against those passes.
 
+For a recording you do **not** trust, use the hardened entry point, which also checks the folder and its metadata and
+refuses to run on changed models: `python -m detect.run_secure --obs-dir path/to/my_obs --strict`. Security design,
+guarantees and limits: [`docs/SECURITY.md`](docs/SECURITY.md).
+
 ## 4. Attack scripts
 
 `attacks/run_attack.py` applies one attack to a raw folder and writes an attacked folder, a separate truth file

@@ -81,6 +81,11 @@ One command, no hardware, no network, no new dependency:
 ```
 then open http://127.0.0.1:8765/. It shows recorded link sessions (`demo/sessions/`), detect.run results (`demo/out/`), `out/bench/sessions.jsonl` and the held-out numbers of `eval/out/holdout_p2/report.md`; missing values are shown as "n/a". Buttons: run detect.run on a capture already on disk (`data/sample/`, `out/bench/`; held-out paths refused) and replay a recorded session. It never imports `bench.tx_play` or `bench.pluto`. New session: `python -m demo.record_link_sim` (the scenarios of `bench.demo_link --sim`; needs `data/tables`, else `--substitute-sample-frames`, labelled in the UI). Decision P2-47.
 
+## Signed network link: security options (docs/SECURITY.md)
+
+`link_net recv` now rejects envelopes more than 300 s from its clock and refuses to start without its replay state:
+add `--init-state` on the first run, keep both Pi clocks synchronised, and update both Pis together.
+
 ## Known limits
 - The frame decoder in the loop is gr-satellites on the station's audio. `--frames-from` (simulation) copies the source frames instead, and is labelled as such.
 - gr-satellites needs `--throttle` (real time) to timestamp the frames of an audio file. On the live bench, the frames get real reception times.
