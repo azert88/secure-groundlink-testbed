@@ -44,11 +44,13 @@ def lock_status() -> tuple[bool, str] | None:
 
 
 def receiver_status(root: Path = ROOT / "out" / "bench") -> dict:
-    metas = sorted(root.glob("**/*.sigmf-meta"), key=lambda p: p.stat().st_mtime) if root.is_dir() else []
+    """Latest reception capture (bench.rx_capture, rx_*.sigmf-meta) only; TX files (tx_*) and others are never shown."""
+    metas = sorted((p for p in root.glob("**/rx_*.sigmf-meta") if p.name.startswith("rx_")),
+                   key=lambda p: p.stat().st_mtime) if root.is_dir() else []
     if not metas:
         return {"last_capture": None, "utc": None}
     p = metas[-1]
-    return {"last_capture": p.relative_to(ROOT).as_posix(),
+    return {"last_capture": (p.relative_to(ROOT) if ROOT in p.parents else p).as_posix(),
             "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(p.stat().st_mtime))}
 
 

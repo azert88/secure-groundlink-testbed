@@ -16,6 +16,7 @@ header h1 { font-size:17px; margin:0 8px 0 0; font-weight:600; }
 #banner { font-size:20px; font-weight:800; letter-spacing:.12em; padding:6px 18px; border-radius:6px; border:2px solid var(--org); color:var(--org); }
 #banner.live { border-color:var(--red); color:var(--red); }
 #banner.rec { border-color:var(--acc); color:var(--acc); }
+#banner.net { border-color:var(--acc); color:var(--acc); background:rgba(60,201,190,.10); }
 #banner[hidden] { display:none; }
 nav.pages { margin-left:auto; display:flex; gap:6px; }
 nav.pages button { font-size:18px; color:var(--fg); border-color:var(--line); }
@@ -200,18 +201,20 @@ function fillSelect(sel, items, label) {
 function pill(id, html) { const p = $(id); p.hidden = !html; if (html) p.querySelector("span").innerHTML = html; }
 
 function renderStatus(st) {
+  const netMode = VIEW && VIEW.mode && VIEW.mode.startsWith("NETWORK");     // network session: no radio chip at all
   const e = st.emitter || {};
-  pill("st-emitter", e.state ? `<span class="${e.state === "completed" ? "ok" : "warn"}">${esc(e.state)}</span>` +
+  pill("st-emitter", e.state && !netMode ? `<span class="${e.state === "completed" ? "ok" : "warn"}">${esc(e.state)}</span>` +
     (missing(e.utc) ? "" : ` ${esc(e.utc)}`) + (missing(e.gain_db) ? "" : ` · gain ${esc(e.gain_db)} dB`) : "");
-  pill("st-link", VIEW && VIEW.kind === "link" ? `<span class="ok">${VIEW.substitute_frames ? "simulated, substitute frames" : "simulated"}</span>` +
+  const linkTxt = VIEW && VIEW.mode && VIEW.mode.startsWith("NETWORK") ? "network (UDP), no radio" : VIEW && VIEW.substitute_frames ? "simulated, substitute frames" : "simulated";
+  pill("st-link", VIEW && VIEW.kind === "link" ? `<span class="ok">${linkTxt}</span>` +
     (missing(VIEW.recorded_utc) ? "" : ` · recorded ${esc(VIEW.recorded_utc)}`) : "");
   const r = st.receiver || {};
-  pill("st-receiver", r.last_capture ? esc(r.last_capture) + (missing(r.utc) ? "" : ` · ${esc(r.utc)}`) : "");
+  pill("st-receiver", r.last_capture && !netMode ? esc(r.last_capture) + (missing(r.utc) ? "" : ` · ${esc(r.utc)}`) : "");
   const d = st.detector;
   pill("st-detector", d ? `<span class="${d.lock_ok ? "ok" : "bad"}">${d.lock_ok ? "signed models verified" : "lock: " + esc(d.message)}</span>` : "");
   const b = $("banner"), mode = VIEW && VIEW.mode;
   b.hidden = !mode; b.textContent = mode || "";
-  b.className = !mode ? "" : mode.startsWith("LIVE") ? "live" : mode.startsWith("RECORDING") ? "rec" : "";
+  b.className = !mode ? "" : mode.startsWith("LIVE") ? "live" : mode.startsWith("RECORDING") ? "rec" : mode.startsWith("NETWORK") ? "net" : "";
 }
 
 function renderResults(h) {
@@ -286,17 +289,17 @@ function showLinkScenario(i, upto) {
   const s = VIEW.scenarios[i];
   if (!s) return;
   $("scenbar").hidden = false;
-  $("scenbar").innerHTML = VIEW.scenarios.map((x, k) => `<button class="${k === i ? "on" : ""}" data-k="${k}">${esc(x.attack)}${shortName(x) ? " · " + esc(shortName(x)) : ""}</button>`).join("") +
+  $("scenbar").innerHTML = VIEW.scenarios.map((x, k) => `<button class="${k === i ? "on" : ""}" data-k="${k}">${x.net_scenario ? esc(x.net_scenario) : esc(x.attack) + (shortName(x) ? " · " + esc(shortName(x)) : "")}</button>`).join("") +
     `<button class="play" id="btn-replay">${TIMER ? "■ Stop" : "▶ Replay"}</button>`;
   $("scenbar").querySelectorAll("button[data-k]").forEach((b) => b.onclick = () => { stopReplay(); SCEN = +b.dataset.k; showLinkScenario(SCEN); });
   $("btn-replay").onclick = replay;
   const ex = $("scen-explain"); ex.hidden = false;
   ex.innerHTML = `<div class="h">${na(s.title)}</div>` +
-    (s.explanation ? `<div class="e">Simulated attack: ${esc(s.explanation)} · expected: ${na(s.expected_text)}</div>` : "");
+    (s.explanation ? `<div class="e">${VIEW.mode && VIEW.mode.startsWith("NETWORK") ? "Relay (PC) action" : "Simulated attack"}: ${esc(s.explanation)} · expected: ${na(s.expected_text)}</div>` : "");
   const n = upto === undefined ? s.journal.length : upto;
   const rows = s.journal.slice(0, n);
   $("journal").querySelector("tbody").innerHTML = journalRows(rows) || `<tr><td class="na" colspan="7">…</td></tr>`;
-  $("journal-note").innerHTML = `<span class="tech">frames from ${na(VIEW.frames_source)}</span>` +
+  $("journal-note").innerHTML = `<span class="tech">frames: ${na(VIEW.frames_source)}${VIEW.network ? " · relay IP seen by pia: " + esc((VIEW.network.relay_source_ips_seen_by_pia || []).join(", ")) : ""}</span>` +
     (VIEW.substitute_frames ? ' · <span class="warn">substitute frames: scenarios differ from bench.demo_link</span>' : "");
   $("vis-title").textContent = "Frames, in reception order";
   $("strip-box").hidden = false; $("spec-box").hidden = true;
@@ -308,6 +311,7 @@ function showLinkScenario(i, upto) {
   scrollJournal(upto !== undefined && n < s.journal.length);
   const m = s.metrics;
   renderMetrics([["pass duration (frame timestamps)", [m.pass_span_s, "s"]], ["simulated air time", [m.air_s, "s"]],
+    ["pass duration on the network (pia clock)", [m.network_s, "s"]], ["pia Receiver.receive, median", [m.pia_receive_us_median, "us"]],
     ["simulation run time", [m.runtime_s, "s"]], ["peak memory (tracemalloc)", [m.peak_mb, "MB"]],
     ["channel", [VIEW.channel && !missing(VIEW.channel.snr_db) ? `CFO sat ${VIEW.channel.cfo_sat_hz} Hz, attacker ${VIEW.channel.cfo_attacker_hz} Hz, SNR ${VIEW.channel.snr_db} dB` : null]]]);
 }
@@ -381,12 +385,13 @@ async function loadDetect(name) { if (name) showDetect(await getJSON("/api/detec
 
 async function refresh(keep) {
   IDX = await getJSON("/api/index");
-  fillSelect($("sel-session"), (IDX.session_meta || []).map((s) => ({v: s.name, t: s.name + (s.substitute_frames ? " (substitute frames)" : "")})), "n/a (none in demo/sessions/)");
+  fillSelect($("sel-session"), (IDX.session_meta || []).map((s) => ({v: s.name, t: `${s.name} · ${s.mode || "SIMULATION"}` + (s.substitute_frames ? " (substitute frames)" : "")})), "n/a (none in demo/sessions/)");
   fillSelect($("sel-capture"), IDX.captures.map((c) => ({v: c.id, t: `${c.id} (${[c.audio && "audio", c.frames && "frames"].filter(Boolean).join(" + ")})`})), "n/a (no capture on disk)");
   fillSelect($("sel-detect"), IDX.detect.map((s) => ({v: s, t: s})), "n/a (none in demo/out/)");
   $("btn-detect").disabled = !IDX.captures.length;
   renderStatus(IDX.status); renderResults(IDX.holdout); renderTx(IDX.tx_sessions);
   if (keep) { $("sel-detect").value = keep; await loadDetect(keep); }
+  else if (QS.get("session") && IDX.sessions.includes(QS.get("session"))) await loadSession(QS.get("session"));
   else if (IDX.default_session) await loadSession(IDX.default_session);
 }
 
