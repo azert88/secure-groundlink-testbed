@@ -7,6 +7,7 @@ Numbers come from [`PHASE2_REPORT.md`](PHASE2_REPORT.md). Say nothing that is no
 - [ ] `python -m bench.demo_link --sim` runs on the presenting laptop (last line of each block says as expected / BLOCKED).
 - [ ] `python -m demo.server` is open at http://127.0.0.1:8765/?present=1 in a second tab (backup if anything fails).
 - [ ] Terminal font large. Window already in the repository folder.
+- [ ] **Do not demo v5** (`detect/run_v5.py`): it flags one of the clean sample recordings.
 - [ ] If showing the Pis: follow [`DEMO_DAY_NETWORK.md`](DEMO_DAY_NETWORK.md), **section 0 first**.
       **Rehearse: the new protections have not run on the Pis yet.**
 
@@ -44,9 +45,10 @@ If the terminal fails, stay in the browser: it replays recorded sessions with no
 Two stations we had never seen produce 35 of the 73. On stations we had seen it is 10 %. The fix is a clean template
 per station; our attempt failed its own pass criterion, so we did not ship it.
 
-**Why not deep learning?**
-The deployed detectors are small, run on a Raspberry Pi and explain each alert. We experimented with a neural network
-on development data only; it has not passed an independent test, so none of our numbers use it.
+**Did you try deep learning?**
+Yes. A small network averaged with our gradient boosting found 78 % of jamming recordings on development data, against
+37 % without it. We don't claim it: we chose how to combine them on that same data, and it has not been tested on new
+data. Every held-out number uses the simpler detector.
 
 **Did you tune on the test set?**
 No. Rules, script and attack recipes were signed before the run, and it ran once.
@@ -75,7 +77,8 @@ The challenge allows it. It protects against changed models and forged data, not
 station's operating system.
 
 **What would you do next?**
-Per-station enrollment to cut false alarms, signing on real flight hardware, and a secure element for the keys.
+Test the new network once on recordings it has never seen, per-station enrollment to cut false alarms, and a secure
+element for the keys.
 
 **Is the radio transmission legal and safe?**
 Cable only, no antenna, transmit gain limited in software and reset after each use.

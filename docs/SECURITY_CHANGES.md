@@ -70,7 +70,10 @@ Python 3.14.7, packages already on this machine (not the pinned set).
   pass complete, source signature ok; replayed old pass 16 / 16 `rollback`.
 - One smoke run of the false-alarm script on one sample recording: nothing flagged. This is not a result.
 
-**Not verified:** anything involving audio; the tests that need `soundfile` (including the bench dry run); the Pis; radio.
+**Later the same day**, in an environment with `soundfile`: the whole suite passed (388 passed, 4 skipped), and
+`run_secure --strict` accepted both clean sample recordings.
+
+**Not verified:** the Pis; radio.
 
 ## 5. To do on your PC (PowerShell)
 

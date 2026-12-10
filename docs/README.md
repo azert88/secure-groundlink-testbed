@@ -4,7 +4,8 @@
 
 | File | What it is |
 |---|---|
-| [`PHASE2_REPORT.md`](PHASE2_REPORT.md) | the report: threat model, architecture, processing, detection, adversarial validation, metrics, limits |
+| [`PHASE2_REPORT.md`](PHASE2_REPORT.md) ([PDF](PHASE2_REPORT.pdf)) | the report: threat model, architecture, processing, detection, adversarial validation, metrics, limits |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | code map: which folder does what, which command to use |
 | [`PITCH.md`](PITCH.md) | 7-minute script, live demo, likely questions |
 | [`DEMO_DAY_NETWORK.md`](DEMO_DAY_NETWORK.md) | running the live link on two Raspberry Pi over a phone hotspot |
 

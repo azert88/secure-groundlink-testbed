@@ -79,6 +79,8 @@ the sealing must happen at the source, as in the network demo.
   to run if anything changed.
 - The interference model is a Python pickle, which can run code when loaded. `run_secure.py` only loads the locked one.
   Never pass `--model` to `detect/run.py` with a file you did not build.
+- The v5 candidate (`detect/run_v5.py`) is **not signed** and loads a pickle: only run it with the model files from this
+  repository. `run_secure.py` does not use it.
 - Rule-based evidence (hashes, counters) sits beside the machine-learned model, so fooling the model alone is not enough.
 - No machine-learned part is a trust boundary: authentication is cryptographic.
 

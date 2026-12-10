@@ -2,7 +2,7 @@
 PY ?= .venv/bin/python
 OBS ?= data/sample/14932721
 
-.PHONY: setup demo link-demo ui test detect attack results verify
+.PHONY: setup demo link-demo ui test detect attack results verify report
 
 setup:            ## create .venv with the pinned dependencies
 	./setup.sh
@@ -29,6 +29,9 @@ detect:           ## run the detectors (replay v2.1) on one raw recording folder
 
 attack:           ## standard attack on one folder: make attack OBS=path/to/folder
 	$(PY) attacks/run_attack.py standard --obs-dir $(OBS) --out out/$(notdir $(OBS))_standard
+
+report:           ## docs/PHASE2_REPORT.md -> PDF (needs markdown-it-py and Chromium)
+	$(PY) scripts/export_report.py
 
 results:          ## print the results table (eval/results.md)
 	cat eval/results.md
