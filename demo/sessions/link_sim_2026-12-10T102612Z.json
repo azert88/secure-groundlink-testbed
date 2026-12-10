@@ -1,0 +1,1281 @@
+{
+ "recorded_utc": "2026-12-10T10:26:12Z",
+ "tool": "bench.link_attacks.run (scenarios of bench.demo_link --sim), simulation only, nothing transmitted",
+ "channel": {
+  "cfo_sat_hz": 15000.0,
+  "cfo_attacker_hz": -18000.0,
+  "snr_db": 15.0
+ },
+ "substitute_frames": false,
+ "frames_source": "live obs 14934136, earlier obs 14932721 (data/tables)",
+ "scenarios": [
+  {
+   "attack": "clean",
+   "sent": 15,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.02,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788549354000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.3675,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788549364000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.715,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788549374000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.0625,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788549379000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.41,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.7575,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.105,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 6,
+     "t_ms": 1788549399000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.4525,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 7,
+     "t_ms": 1788549404000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.8,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 8,
+     "t_ms": 1788549434000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.1475,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788549439000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.495,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788549444000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.8425,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788549448000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.19,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788549454000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.5375,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.885,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    }
+   ],
+   "received": 15,
+   "accepted": 15,
+   "missing": 0,
+   "rejected": {},
+   "expected_rejections": {},
+   "as_expected": true,
+   "runtime_s": 1.48,
+   "peak_traced_mb": 191.3,
+   "title": "Clean pass: the satellite's frames, no attack"
+  },
+  {
+   "attack": "a",
+   "sent": 31,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker",
+    "attacker"
+   ],
+   "setup": {
+    "received": 16,
+    "accepted": 16,
+    "missing": 0,
+    "rejected": {}
+   },
+   "rows": [
+    {
+     "rx_s": 0.02,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788549354000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 0.3675,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788549364000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 0.715,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788549374000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 1.0625,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788549379000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 1.41,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788549384000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 1.7575,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788549384000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 2.105,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 6,
+     "t_ms": 1788549399000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 2.4525,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 7,
+     "t_ms": 1788549404000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 2.8,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 8,
+     "t_ms": 1788549434000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 3.1475,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788549439000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 3.495,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788549444000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 3.8425,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788549448000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 4.19,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788549454000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 4.5375,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788549459000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 4.885,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788549459000,
+     "epoch": 1
+    },
+    {
+     "rx_s": 5.1808,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 0,
+     "t_ms": 1788501671000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 5.5283,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 1,
+     "t_ms": 1788501716000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 5.8758,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 2,
+     "t_ms": 1788501736000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 6.2233,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 3,
+     "t_ms": 1788501751000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 6.5708,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 4,
+     "t_ms": 1788501756000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 6.9183,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 5,
+     "t_ms": 1788501761000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 7.2658,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 6,
+     "t_ms": 1788501766000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 7.6133,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 7,
+     "t_ms": 1788501771000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 7.9608,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 8,
+     "t_ms": 1788501776000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 8.3083,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 9,
+     "t_ms": 1788501781000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 8.6558,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 10,
+     "t_ms": 1788501786000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 9.0033,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 11,
+     "t_ms": 1788501791000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 9.3508,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 12,
+     "t_ms": 1788501796000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 9.6983,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 13,
+     "t_ms": 1788501801000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 10.0458,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 14,
+     "t_ms": 1788501806000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 10.3933,
+     "verdict": "rollback",
+     "accepted": false,
+     "counter": 15,
+     "t_ms": 1788501816000,
+     "epoch": 0
+    }
+   ],
+   "received": 31,
+   "accepted": 15,
+   "missing": 0,
+   "rejected": {
+    "rollback": 16
+   },
+   "expected_rejections": {
+    "rollback": 16
+   },
+   "as_expected": true,
+   "runtime_s": 18.53,
+   "peak_traced_mb": 387.1,
+   "title": "(a) Replay of a recorded EARLIER pass, after the live pass"
+  },
+  {
+   "attack": "b",
+   "sent": 18,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "attacker",
+    "attacker",
+    "attacker",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.02,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788549354000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.3675,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788549364000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.715,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788549374000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.0625,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788549379000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.41,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.7575,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.105,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 6,
+     "t_ms": 1788549399000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.4525,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 7,
+     "t_ms": 1788549404000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.8,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 8,
+     "t_ms": 1788549434000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.1475,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788549439000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.495,
+     "verdict": "replay",
+     "accepted": false,
+     "counter": 4,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.8425,
+     "verdict": "replay",
+     "accepted": false,
+     "counter": 5,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.19,
+     "verdict": "replay",
+     "accepted": false,
+     "counter": 6,
+     "t_ms": 1788549399000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.5375,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788549444000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.885,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788549448000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 5.2325,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788549454000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 5.58,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 5.9275,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    }
+   ],
+   "received": 18,
+   "accepted": 15,
+   "missing": 0,
+   "rejected": {
+    "replay": 3
+   },
+   "expected_rejections": {
+    "replay": 3
+   },
+   "as_expected": true,
+   "runtime_s": 1.59,
+   "peak_traced_mb": 229.4,
+   "title": "(b) Replay of 3 frames INSIDE the live pass"
+  },
+  {
+   "attack": "c",
+   "sent": 16,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "attacker",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.02,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788549354000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.3675,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788549364000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.715,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788549374000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.0625,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788549379000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.41,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.7575,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.105,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 6,
+     "t_ms": 1788549399000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.4525,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 7,
+     "t_ms": 1788549404000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.8,
+     "verdict": "bad_tag",
+     "accepted": false,
+     "counter": 8,
+     "t_ms": 1788549434000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.1475,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 8,
+     "t_ms": 1788549434000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.495,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788549439000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.8425,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788549444000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.19,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788549448000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.5375,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788549454000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.885,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 5.2325,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    }
+   ],
+   "received": 16,
+   "accepted": 15,
+   "missing": 0,
+   "rejected": {
+    "bad_tag": 1
+   },
+   "expected_rejections": {
+    "bad_tag": 1
+   },
+   "as_expected": true,
+   "runtime_s": 1.4,
+   "peak_traced_mb": 203.8,
+   "title": "(c) Forged frame: bytes changed, original tag kept"
+  },
+  {
+   "attack": "d",
+   "sent": 13,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.02,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788549354000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.3675,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788549364000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.715,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788549374000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.0625,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788549379000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.41,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.7575,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.105,
+     "verdict": "ok_after_gap",
+     "accepted": true,
+     "missing": 2,
+     "counter": 8,
+     "t_ms": 1788549434000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.4525,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788549439000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.8,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788549444000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.1475,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788549448000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.495,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788549454000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.8425,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.19,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    }
+   ],
+   "received": 13,
+   "accepted": 13,
+   "missing": 2,
+   "rejected": {},
+   "expected_rejections": {},
+   "as_expected": true,
+   "runtime_s": 1.18,
+   "peak_traced_mb": 165.5,
+   "title": "(d) 2 frames dropped (jammed) - radio policy resync: missing frames reported"
+  },
+  {
+   "attack": "d_strict",
+   "sent": 13,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.02,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788549354000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.3675,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788549364000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.715,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788549374000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.0625,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788549379000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.41,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.7575,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.105,
+     "verdict": "gap",
+     "accepted": false,
+     "counter": 8,
+     "t_ms": 1788549434000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.4525,
+     "verdict": "gap",
+     "accepted": false,
+     "counter": 9,
+     "t_ms": 1788549439000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.8,
+     "verdict": "gap",
+     "accepted": false,
+     "counter": 10,
+     "t_ms": 1788549444000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.1475,
+     "verdict": "gap",
+     "accepted": false,
+     "counter": 11,
+     "t_ms": 1788549448000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.495,
+     "verdict": "gap",
+     "accepted": false,
+     "counter": 12,
+     "t_ms": 1788549454000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.8425,
+     "verdict": "gap",
+     "accepted": false,
+     "counter": 13,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.19,
+     "verdict": "gap",
+     "accepted": false,
+     "counter": 14,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    }
+   ],
+   "received": 13,
+   "accepted": 6,
+   "missing": 0,
+   "rejected": {
+    "gap": 7
+   },
+   "expected_rejections": {
+    "gap": 7
+   },
+   "as_expected": true,
+   "runtime_s": 1.16,
+   "peak_traced_mb": 165.5,
+   "title": "(d') same drop under the strict Phase 1 file rule: the rest of the pass is lost (denial of service)"
+  },
+  {
+   "attack": "e",
+   "sent": 18,
+   "sources": [
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "attacker",
+    "attacker",
+    "attacker",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite",
+    "satellite"
+   ],
+   "setup": null,
+   "rows": [
+    {
+     "rx_s": 0.02,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 0,
+     "t_ms": 1788549354000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.3675,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 1,
+     "t_ms": 1788549364000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 0.715,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 2,
+     "t_ms": 1788549374000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.0625,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 3,
+     "t_ms": 1788549379000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.41,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 4,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 1.7575,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 5,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.105,
+     "verdict": "bad_tag",
+     "accepted": false,
+     "counter": 6,
+     "t_ms": 1788549384000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.4525,
+     "verdict": "bad_tag",
+     "accepted": false,
+     "counter": 7,
+     "t_ms": 1788549384001,
+     "epoch": 0
+    },
+    {
+     "rx_s": 2.8,
+     "verdict": "bad_tag",
+     "accepted": false,
+     "counter": 8,
+     "t_ms": 1788549384002,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.1475,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 6,
+     "t_ms": 1788549399000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.495,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 7,
+     "t_ms": 1788549404000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 3.8425,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 8,
+     "t_ms": 1788549434000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.19,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 9,
+     "t_ms": 1788549439000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.5375,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 10,
+     "t_ms": 1788549444000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 4.885,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 11,
+     "t_ms": 1788549448000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 5.2325,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 12,
+     "t_ms": 1788549454000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 5.58,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 13,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    },
+    {
+     "rx_s": 5.9275,
+     "verdict": "ok",
+     "accepted": true,
+     "counter": 14,
+     "t_ms": 1788549459000,
+     "epoch": 0
+    }
+   ],
+   "received": 18,
+   "accepted": 15,
+   "missing": 0,
+   "rejected": {
+    "bad_tag": 3
+   },
+   "expected_rejections": {
+    "bad_tag": 3
+   },
+   "as_expected": true,
+   "runtime_s": 1.58,
+   "peak_traced_mb": 229.4,
+   "title": "(e) Attacker guesses the key: 3 frames sealed with a random key"
+  }
+ ]
+}
