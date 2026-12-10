@@ -154,7 +154,8 @@ def link_view(sess: dict, texts: dict | None = None) -> dict:
         rx = [j["rx_s"] for j in journal if j["rx_s"] is not None]
         tx = ({"explanation": sc.get("explanation"), "expected": sc.get("expected_text")} if sc.get("explanation")
               else texts.get(sc.get("attack")) or {})       # network sessions carry their own (bench/link_net.py)
-        scen.append({"attack": sc.get("attack"), "net_scenario": sc.get("net_scenario"), "title": sc.get("title"),
+        scen.append({"attack": sc.get("attack"), "net_scenario": sc.get("net_scenario"), "short_name": sc.get("short_name"),
+                     "title": sc.get("title"),
                      "explanation": tx.get("explanation"),
                      "expected_text": tx.get("expected"), "expected_rejections": sc.get("expected_rejections"),
                      "sent": sc.get("sent"),
@@ -165,7 +166,8 @@ def link_view(sess: dict, texts: dict | None = None) -> dict:
                                  "air_s": (max(rx) if rx else None) if mode == "SIMULATION" else None,
                                  "network_s": sc.get("network_s"), "pia_receive_us_median": sc.get("pia_receive_us_median"),
                                  "runtime_s": sc.get("runtime_s"), "peak_mb": sc.get("peak_traced_mb")}})
-    return {"kind": "link", "mode": mode, "network": sess.get("network"), "recorded_utc": sess.get("recorded_utc"), "tool": sess.get("tool"),
+    return {"kind": "link", "mode": mode, "network": sess.get("network"), "offline_benchmark": sess.get("offline_benchmark"),
+            "recorded_utc": sess.get("recorded_utc"), "tool": sess.get("tool"),
             "channel": sess.get("channel"), "frames_source": sess.get("frames_source"),
             "substitute_frames": bool(sess.get("substitute_frames")), "scenarios": scen}
 
