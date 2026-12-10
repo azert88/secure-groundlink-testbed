@@ -1,0 +1,414 @@
+seed: 20261103
+paths:
+  data_dir: data
+  api_cache_dir: data/cache/api
+  selection_dir: data/selection
+satnogs:
+  network_api: https://network.satnogs.org/api
+  db_api: https://db.satnogs.org/api
+  decoders_ksy_url: https://gitlab.com/librespacefoundation/satnogs/satnogs-decoders/-/raw/master/ksy/{decoder}.ksy
+  min_request_interval_s: 3.0
+  max_retries: 6
+  backoff_base_s: 4.0
+  backoff_max_s: 120.0
+  timeout_s: 60
+  page_size: 25
+  user_agent: tsyp14-track1-dataset/0.1 (research; rate-limited; cached)
+  env_file: .env
+  token_env_var: SATNOGS_DB_TOKEN
+grsat:
+  version: v5.9.0
+  tarball_url: https://codeload.github.com/daniestevez/gr-satellites/tar.gz/refs/tags/v5.9.0
+  tarball_sha256: c9a33e85599918a7e13adcd0636a77a580544886895a25eb303b15609a77a416
+  extract_dir: data/cache/grsat_v5.9.0
+selection:
+  window_end_utc: '2026-12-01T00:00:00Z'
+  window_days: 30
+  max_catalog_norad: 90000
+  satellite_status: in orbit
+  min_good_obs_with_demod: 50
+  min_stations: 3
+  min_stations_by_class:
+    narrow_1k2: 3
+  max_pages_per_transmitter: 20
+  mode_classes:
+    narrow_1k2:
+      baud: 1200
+      match: exact
+      modes:
+      - AFSK
+      - BPSK
+      grsat_modulations:
+      - AFSK
+      - BPSK
+      - DBPSK
+    fsk_9k6:
+      baud: 9600
+      match: prefix
+      modes:
+      - FSK
+      - GMSK
+      grsat_modulations:
+      - FSK
+  burst_gap_s: 2.0
+  burst_multiple_tol_s: 1.5
+  n_burst_obs: 3
+  n_shortlist: 10
+  top_k: 5
+  focus:
+    fixed:
+    - norad: 25397
+      class: fsk_9k6
+    - norad: 39444
+      class: narrow_1k2
+    probe_class: narrow_1k2
+    n_probe_pick: 2
+    early_stop_classes:
+    - narrow_1k2
+  counter_field_regex: (counter|cnt|uptime|seq|frame_?(no|num|nr|count))
+download:
+  raw_dir: data/holdout_p2/raw
+  manifest: data/holdout_p2/manifest.csv
+  data_md: data/holdout_p2/work/HOLDOUT.md
+  report_dir: data/holdout_p2/work
+  satellites:
+  - norad: 25397
+    class: fsk_9k6
+    target_obs: null
+    cap_per_station: 6
+  - norad: 39444
+    class: narrow_1k2
+    target_obs: null
+    cap_per_station: 12
+  pilot:
+    25397: 3
+    39444: 2
+  test_only_stations:
+    39444: 2
+  max_projected_hours: 4.0
+canonical:
+  max_rewrite_delay_s:
+    39444: 0.0
+    25397: 5.0
+qc:
+  report_csv: data/holdout_p2/work/qc_report.csv
+  report_md: data/holdout_p2/work/qc_report.md
+  report_json: data/holdout_p2/work/qc_report.json
+  review_file: data/holdout_p2/work/qc_review_none.yaml
+  max_duration_diff_s: 10.0
+  min_frames: 10
+  sample_rate: 48000
+  channels: 1
+  psd:
+    win_s: 1.0
+    hop_s: 0.5
+    nperseg: 2048
+    noverlap: 1024
+    f_low_hz: 100.0
+    edge_margin_hz: 100.0
+    edge_drop_db: 20.0
+    drop_smooth_hz: 1000.0
+    drop_min_hz: 1000.0
+    baseline_hz: 500.0
+    baseline_exclude_hz: 50.0
+    chunk_windows: 200
+  line_threshold_db: 10.0
+  line_min_frac_windows: 0.3
+  line_max_width_hz: 200.0
+  signal_band_min_frac: 0.05
+  signal_band_margin_hz: 200.0
+  downlink_file: data/downlink_bands.json
+  downlink_min_obs_frac: 0.25
+  max_frames_per_second:
+    39444: 1
+    25397: 4
+  timing_max_overfull_frac: 0.05
+  timing_min_counter_consistent: 0.9
+  keep_first:
+    25397: 40
+  burst_remeasure:
+    25397: 3
+  funcube:
+    norad: 39444
+    frame_len: 256
+    satid: 2
+    seq_byte: 50
+    cycle: 24
+    s_per_count: 5.0
+  techsat:
+    norad: 25397
+    frame_len: 44
+    marker: TechSat
+    counter_byte: 6
+    s_per_count: 1.0
+tables:
+  out_dir: data/holdout_p2/work/tables
+  labels_csv: data/holdout_p2/work/tables/labels.csv
+  clean_variant: clean
+  burst_gap_s: 2.0
+  burst_margin_s: 1.0
+  feature_band_top_margin_hz: 200.0
+  chain:
+    headroom: 0.5
+    vorbis_compression_level: 0.4
+  features_chunk_windows: 40
+positive_control:
+  out_json: data/qc_positive_control.json
+  snr_db:
+  - -10.0
+  - 0.0
+  - 10.0
+  - 20.0
+  - 30.0
+  cases:
+  - norad: 25397
+    shape: tone
+    f0_hz: 4000.0
+  - norad: 25397
+    shape: noise
+    f0_hz: 7000.0
+    bw_hz: 150.0
+  - norad: 39444
+    shape: tone
+    f0_hz: 6000.0
+  - norad: 39444
+    shape: noise
+    f0_hz: 3000.0
+    bw_hz: 150.0
+  - norad: 39444
+    shape: tone
+    f0_hz: 11650.0
+splits:
+  out_json: data/holdout_p2/work/splits.json
+  fractions:
+    train: 0.6
+    calib: 0.2
+    test: 0.2
+  test_only_stations:
+    39444: 2
+  excluded_test_stations:
+    39444:
+    - 2107
+    - 4272
+  test_station_obs_range:
+  - 3
+  - 6
+attacks:
+  recipes_dir: data/holdout_p2/work/recipes
+  report_json: data/holdout_p2/work/recipes_report.json
+  replay:
+    length:
+    - 5
+    - 20
+    margin_s: 0.5
+    airtime_s:
+      39444: 4.33
+      25397: 0.1
+    fade_ms: 10.0
+    min_delay_s: 10.0
+  sequence:
+    subtypes:
+    - deletion
+    - swap
+    - duplicate
+    - forged
+    - timing
+    - counter_jump
+    deletion_k:
+    - 1
+    - 3
+    timing_shift_s:
+    - 3
+    - 8
+    counter_jump:
+    - 2
+    - 10
+    forged_bytes:
+    - 1
+    - 4
+    forged_protect_bytes: 16
+  interference:
+    p_tone: 0.5
+    bw_hz:
+    - 20.0
+    - 200.0
+    f0_low_hz: 200.0
+    snr_random_db:
+    - -10.0
+    - 30.0
+    snr_grid_db:
+    - -10
+    - -5
+    - 0
+    - 5
+    - 10
+    - 15
+    - 20
+    - 25
+    - 30
+    - 35
+    p_full: 0.4
+    segment_s:
+    - 5.0
+    - 60.0
+  evasion:
+    subtypes:
+    - cross_pass
+    - intermittent
+    - near_threshold
+    - drift
+    - strongest
+    on_off_s:
+    - 1.0
+    - 5.0
+    near_threshold_snr_db:
+    - 20.0
+    - 30.0
+    drift_max_hz_s: 5.0
+    drift_min_hz_s: 0.5
+  benign:
+    ops:
+    - gain
+    - noise_rise
+    - fading
+    - edge_attenuation
+    n_ops:
+    - 1
+    - 2
+    p_gain_whole: 0.5
+    gain_segment_s:
+    - 10.0
+    - 120.0
+    gain_factor:
+    - 0.3
+    - 3.0
+    noise_rise_db:
+    - 1.0
+    - 6.0
+    noise_segment_s:
+    - 10.0
+    - 120.0
+    fading_rate_hz:
+    - 0.05
+    - 0.5
+    fading_depth_db:
+    - 0.5
+    - 6.0
+    edge_ramp_s:
+    - 20.0
+    - 60.0
+    p_under_attack: 0.3
+  variants:
+    clean:
+      train: 1
+      calib: 1
+      test: 1
+    benign:
+      train: 3
+      calib: 3
+      test: 3
+    interference:
+      train: 4
+      calib: 3
+      test: 3
+    snrgrid:
+      train: 0
+      calib: 0
+      test: 10
+    replay:
+      train: 2
+      calib: 2
+      test: 2
+    sequence:
+      train: 2
+      calib: 2
+      test: 2
+    combo:
+      train: 2
+      calib: 2
+      test: 10
+    evasion:
+      train: 0
+      calib: 0
+      test: 2
+features:
+  out_dir: data/features
+  runtime_json: data/features/runtime.json
+  window_min_overlap_s: 0.5
+validation:
+  out_md: data/validation_report.md
+  out_json: data/validation_report.json
+  cues_dir: data/validation/cues
+  shortcut_auc_dev_max: 0.1
+  shortcut_level_min_snr_db: 15.0
+  single_features:
+  - peak_to_median_db
+  - max_dev_from_obs_median_db
+  - spectral_kurtosis
+  - peak_persistence
+  - flatness
+  snr_bin_db: 5.0
+  roundtrip_variants:
+  - clean
+  - interference_00
+  - combo_00
+detectors:
+  models_dir: models
+  eval_dir: eval/out
+  target_fpr: 0.01
+  strict_fpr: 0.001
+  bootstrap:
+    n: 2000
+    ci: 0.95
+  keys:
+    private: keys/private/ed25519_private.pem
+    public: keys/public/ed25519_public.pem
+  replay_version: v1
+  replay_v2:
+    store: models/replay_v2/frame_store.json
+    params: models/replay_v2/params.json
+    threshold: models/replay_v2/threshold.json
+    e1_same_counter: true
+    e2_near_dup_d:
+      39444: 10
+      25397: null
+    robust_line: true
+  replay_v21:
+    store: models/replay_v2/frame_store.json
+    params: models/replay_v21/params.json
+    threshold: models/replay_v21/threshold.json
+  replay:
+    store: models/replay/hash_store.json
+    params: models/replay/params.json
+    threshold: models/replay/threshold.json
+    line_tol_s: 5.5
+    line_min_frames: 3
+    line_ok_min_frac: 0.8
+    shift_group_tol_s: 2.0
+    concurrent_tol_s:
+      line_ok: 60.0
+      batched: 1800.0
+    scores:
+      cross_run: 1.0
+      cross_single: 0.9
+      intra_run: 0.85
+      intra_single: 0.6
+      regress_run: 0.75
+      regress_single: 0.35
+      rewrite: 0.15
+  sequence:
+    profile: models/sequence/profile.json
+    threshold: models/sequence/threshold.json
+    min_frames: 100
+    dev_max_bin_s: 10
+    swap_max_counts: 1.5
+    timing_max_overfull_frac: 0.05
+    content_min_type_frames: 8
+    report_p_max: 0.2
+    near_copy_max_bytes: 8
+    line_tol_s: 5.5
+    line_min_frames: 3
+    line_ok_min_frac: 0.8
+split:
+  salt: tsyp14-p2-holdout/
+  holdout_fraction: 0.75

@@ -1,0 +1,3975 @@
+{
+ "completeness": {
+  "T0_false_alarms": {
+   "complete": true,
+   "done_recordings": 376,
+   "expected_recordings": 376
+  },
+  "T1_standard_scenario": {
+   "complete": true,
+   "done_recordings": 183,
+   "expected_recordings": 183
+  },
+  "T2_frame_attacks": {
+   "complete": true,
+   "done_recordings": 1174,
+   "expected_recordings": 1174
+  },
+  "T3_interference": {
+   "complete": true,
+   "done_recordings": 432,
+   "expected_recordings": 432
+  },
+  "T4_snr_grid": {
+   "complete": true,
+   "done_recordings": 450,
+   "expected_recordings": 450
+  }
+ },
+ "data": {
+  "audio_qc_pass_not_selected_keep_first": 34,
+  "evaluated": {
+   "25397": {
+    "n_audio": 40,
+    "n_frames": 3,
+    "n_obs": 40,
+    "stations": 25,
+    "stations_new": [
+     91,
+     1710,
+     2029,
+     4349,
+     4595,
+     4702,
+     4720,
+     4768,
+     5130,
+     5263,
+     5293,
+     5307
+    ],
+    "stations_seen_phase1": [
+     431,
+     754,
+     1466,
+     1664,
+     2173,
+     2968,
+     2987,
+     3855,
+     4073,
+     4188,
+     4451,
+     4460,
+     4738
+    ]
+   },
+   "39444": {
+    "n_audio": 50,
+    "n_frames": 57,
+    "n_obs": 66,
+    "stations": 11,
+    "stations_new": [
+     2192,
+     2202,
+     3702,
+     4768,
+     5296,
+     5350
+    ],
+    "stations_seen_phase1": [
+     1664,
+     2107,
+     4272,
+     4434,
+     4806
+    ]
+   }
+  },
+  "holdout_ids": {
+   "25397": {
+    "bench_pool": 28,
+    "holdout": 78,
+    "holdout_download_failed": 0,
+    "holdout_kept": 78,
+    "planned": 106
+   },
+   "39444": {
+    "bench_pool": 24,
+    "holdout": 67,
+    "holdout_download_failed": 0,
+    "holdout_kept": 67,
+    "planned": 91
+   }
+  },
+  "recipe_seed": 20261201,
+  "recipes": {
+   "by_group": {
+    "benign": 270,
+    "clean": 106,
+    "combo": 344,
+    "evasion": 187,
+    "interference": 270,
+    "replay": 97,
+    "sequence": 120,
+    "snrgrid": 900
+   },
+   "by_split_satellite": {
+    "test/25397": 802,
+    "test/39444": 1492
+   },
+   "recipes": 2294
+  },
+  "recipes_tree_sha256": "ad73c9352fa2962e7440cfc5d8abf1904352d8fb7d6a08ab367f8422807e9d65"
+ },
+ "detection_known": {
+  "v1": {
+   "interference": {
+    "alarm": {
+     "k": 171,
+     "n": 270,
+     "n_obs": 90,
+     "per_obs_mean_boot95": [
+      0.6333,
+      0.5666,
+      0.7
+     ],
+     "rate_wilson95": [
+      0.6333,
+      0.5744,
+      0.6886
+     ]
+    },
+    "interference_detected": {
+     "k": 139,
+     "n": 270,
+     "n_obs": 90,
+     "per_obs_mean_boot95": [
+      0.5148,
+      0.4519,
+      0.5778
+     ],
+     "rate_wilson95": [
+      0.5148,
+      0.4554,
+      0.5738
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.6917,
+       0.6042,
+       0.7673
+      ],
+      "interference_detected": [
+       0.6583,
+       0.5697,
+       0.7371
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.5867,
+       0.5067,
+       0.6623
+      ],
+      "interference_detected": [
+       0.4,
+       0.325,
+       0.48
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.6733,
+       0.5948,
+       0.7432
+      ],
+      "interference_detected": [
+       0.5133,
+       0.434,
+       0.592
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.5833,
+       0.4939,
+       0.6676
+      ],
+      "interference_detected": [
+       0.5167,
+       0.4281,
+       0.6042
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "interference_snrgrid": {
+    "alarm": {
+     "k": 248,
+     "n": 450,
+     "n_obs": 90,
+     "per_obs_mean_boot95": [
+      0.5511,
+      0.4867,
+      0.6089
+     ],
+     "rate_wilson95": [
+      0.5511,
+      0.5049,
+      0.5964
+     ]
+    },
+    "by_snr_db": {
+     "-10": [
+      0.7391,
+      0.5974,
+      0.844
+     ],
+     "-5": [
+      0.8667,
+      0.7382,
+      0.9374
+     ],
+     "0": [
+      0.8298,
+      0.6986,
+      0.9111
+     ],
+     "10": [
+      0.5106,
+      0.3724,
+      0.6472
+     ],
+     "15": [
+      0.575,
+      0.422,
+      0.7149
+     ],
+     "20": [
+      0.1556,
+      0.0775,
+      0.2878
+     ],
+     "25": [
+      0.0227,
+      0.004,
+      0.1181
+     ],
+     "30": [
+      0.0,
+      0.0,
+      0.082
+     ],
+     "35": [
+      0.0435,
+      0.012,
+      0.1453
+     ],
+     "5": [
+      0.5532,
+      0.4125,
+      0.6859
+     ]
+    },
+    "interference_detected": {
+     "k": 195,
+     "n": 450,
+     "n_obs": 90,
+     "per_obs_mean_boot95": [
+      0.4333,
+      0.3822,
+      0.4844
+     ],
+     "rate_wilson95": [
+      0.4333,
+      0.3883,
+      0.4795
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.585,
+       0.5157,
+       0.6511
+      ],
+      "interference_detected": [
+       0.56,
+       0.4907,
+       0.627
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.524,
+       0.4622,
+       0.5851
+      ],
+      "interference_detected": [
+       0.332,
+       0.2766,
+       0.3925
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.572,
+       0.51,
+       0.6318
+      ],
+      "interference_detected": [
+       0.404,
+       0.3451,
+       0.4658
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.525,
+       0.456,
+       0.5931
+      ],
+      "interference_detected": [
+       0.47,
+       0.402,
+       0.5391
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "near_copy_exact_control": {
+    "alarm": {
+     "k": 465,
+     "n": 466,
+     "n_obs": 54,
+     "per_obs_mean_boot95": [
+      0.9986,
+      0.9957,
+      1.0
+     ],
+     "rate_wilson95": [
+      0.9979,
+      0.9879,
+      0.9996
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.973,
+       0.8618,
+       0.9952
+      ],
+      "replay_detected": [
+       0.973,
+       0.8618,
+       0.9952
+      ]
+     },
+     "39444": {
+      "alarm": [
+       1.0,
+       0.9911,
+       1.0
+      ],
+      "replay_detected": [
+       0.9184,
+       0.8886,
+       0.9408
+      ]
+     }
+    },
+    "replay_detected": {
+     "k": 430,
+     "n": 466,
+     "n_obs": 54,
+     "per_obs_mean_boot95": [
+      0.8851,
+      0.8322,
+      0.9283
+     ],
+     "rate_wilson95": [
+      0.9227,
+      0.8949,
+      0.9437
+     ]
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.9961,
+       0.9783,
+       0.9993
+      ],
+      "replay_detected": [
+       0.9144,
+       0.8738,
+       0.9428
+      ]
+     },
+     "seen": {
+      "alarm": [
+       1.0,
+       0.982,
+       1.0
+      ],
+      "replay_detected": [
+       0.933,
+       0.8907,
+       0.9597
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "replay_intra_pass": {
+    "alarm": {
+     "k": 97,
+     "n": 97,
+     "n_obs": 52,
+     "per_obs_mean_boot95": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rate_wilson95": [
+      1.0,
+      0.9619,
+      1.0
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       1.0,
+       0.6097,
+       1.0
+      ],
+      "replay_detected": [
+       1.0,
+       0.6097,
+       1.0
+      ]
+     },
+     "39444": {
+      "alarm": [
+       1.0,
+       0.9595,
+       1.0
+      ],
+      "replay_detected": [
+       0.978,
+       0.9234,
+       0.994
+      ]
+     }
+    },
+    "replay_detected": {
+     "k": 95,
+     "n": 97,
+     "n_obs": 52,
+     "per_obs_mean_boot95": [
+      0.9808,
+      0.9423,
+      1.0
+     ],
+     "rate_wilson95": [
+      0.9794,
+      0.9279,
+      0.9943
+     ]
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       1.0,
+       0.9273,
+       1.0
+      ],
+      "replay_detected": [
+       0.9592,
+       0.8629,
+       0.9887
+      ]
+     },
+     "seen": {
+      "alarm": [
+       1.0,
+       0.9259,
+       1.0
+      ],
+      "replay_detected": [
+       1.0,
+       0.9259,
+       1.0
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "sequence": {
+    "alarm": {
+     "k": 100,
+     "n": 120,
+     "n_obs": 60,
+     "per_obs_mean_boot95": [
+      0.8333,
+      0.7667,
+      0.9
+     ],
+     "rate_wilson95": [
+      0.8333,
+      0.7565,
+      0.8894
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.1667,
+       0.0301,
+       0.5635
+      ],
+      "sequence_detected": [
+       0.1667,
+       0.0301,
+       0.5635
+      ],
+      "sequence_named_correctly": [
+       0.1667,
+       0.0301,
+       0.5635
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.8684,
+       0.7942,
+       0.9186
+      ],
+      "sequence_detected": [
+       0.8158,
+       0.7348,
+       0.8762
+      ],
+      "sequence_named_correctly": [
+       0.7456,
+       0.6586,
+       0.8166
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.8485,
+       0.7431,
+       0.9156
+      ],
+      "sequence_detected": [
+       0.803,
+       0.6916,
+       0.8811
+      ],
+      "sequence_named_correctly": [
+       0.697,
+       0.5778,
+       0.7945
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.8148,
+       0.6916,
+       0.8962
+      ],
+      "sequence_detected": [
+       0.7593,
+       0.6305,
+       0.8536
+      ],
+      "sequence_named_correctly": [
+       0.7407,
+       0.6107,
+       0.8388
+      ]
+     }
+    },
+    "sequence_by_subtype": {
+     "counter_jump": [
+      0.9583,
+      0.7976,
+      0.9926
+     ],
+     "deletion": [
+      0.087,
+      0.0242,
+      0.268
+     ],
+     "duplicate": [
+      1.0,
+      0.7961,
+      1.0
+     ],
+     "forged": [
+      1.0,
+      0.7961,
+      1.0
+     ],
+     "swap": [
+      0.9545,
+      0.782,
+      0.9919
+     ],
+     "timing": [
+      0.8571,
+      0.6536,
+      0.9502
+     ]
+    },
+    "sequence_detected": {
+     "k": 94,
+     "n": 120,
+     "n_obs": 60,
+     "per_obs_mean_boot95": [
+      0.7833,
+      0.7,
+      0.8583
+     ],
+     "rate_wilson95": [
+      0.7833,
+      0.7015,
+      0.8476
+     ]
+    },
+    "sequence_named_correctly": {
+     "k": 86,
+     "n": 120,
+     "n_obs": 60,
+     "per_obs_mean_boot95": [
+      0.7167,
+      0.6333,
+      0.7917
+     ],
+     "rate_wilson95": [
+      0.7167,
+      0.6303,
+      0.7896
+     ]
+    },
+    "status": "result"
+   },
+   "standard_combo": {
+    "alarm": {
+     "k": 183,
+     "n": 183,
+     "n_obs": 39,
+     "per_obs_mean_boot95": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rate_wilson95": [
+      1.0,
+      0.9794,
+      1.0
+     ]
+    },
+    "all_three_detected": {
+     "k": 57,
+     "n": 183,
+     "n_obs": 39,
+     "per_obs_mean_boot95": [
+      0.3231,
+      0.2641,
+      0.3846
+     ],
+     "rate_wilson95": [
+      0.3115,
+      0.2488,
+      0.3819
+     ]
+    },
+    "interference_detected": {
+     "k": 70,
+     "n": 183,
+     "n_obs": 39,
+     "per_obs_mean_boot95": [
+      0.3897,
+      0.3231,
+      0.4615
+     ],
+     "rate_wilson95": [
+      0.3825,
+      0.3152,
+      0.4547
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       1.0,
+       0.7961,
+       1.0
+      ],
+      "all_three_detected": [
+       0.2667,
+       0.109,
+       0.5195
+      ],
+      "interference_detected": [
+       0.6667,
+       0.4171,
+       0.8482
+      ],
+      "replay_detected": [
+       1.0,
+       0.7961,
+       1.0
+      ],
+      "sequence_detected": [
+       0.2667,
+       0.109,
+       0.5195
+      ]
+     },
+     "39444": {
+      "alarm": [
+       1.0,
+       0.9776,
+       1.0
+      ],
+      "all_three_detected": [
+       0.3155,
+       0.25,
+       0.3892
+      ],
+      "interference_detected": [
+       0.3571,
+       0.2886,
+       0.432
+      ],
+      "replay_detected": [
+       0.9702,
+       0.9322,
+       0.9872
+      ],
+      "sequence_detected": [
+       0.8214,
+       0.7565,
+       0.872
+      ]
+     }
+    },
+    "replay_detected": {
+     "k": 178,
+     "n": 183,
+     "n_obs": 39,
+     "per_obs_mean_boot95": [
+      0.9744,
+      0.8974,
+      1.0
+     ],
+     "rate_wilson95": [
+      0.9727,
+      0.9376,
+      0.9883
+     ]
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       1.0,
+       0.965,
+       1.0
+      ],
+      "all_three_detected": [
+       0.3491,
+       0.265,
+       0.4436
+      ],
+      "interference_detected": [
+       0.4434,
+       0.3525,
+       0.5383
+      ],
+      "replay_detected": [
+       0.9528,
+       0.8943,
+       0.9797
+      ],
+      "sequence_detected": [
+       0.7453,
+       0.6548,
+       0.8186
+      ]
+     },
+     "seen": {
+      "alarm": [
+       1.0,
+       0.9525,
+       1.0
+      ],
+      "all_three_detected": [
+       0.2597,
+       0.1749,
+       0.3674
+      ],
+      "interference_detected": [
+       0.2987,
+       0.208,
+       0.4085
+      ],
+      "replay_detected": [
+       1.0,
+       0.9525,
+       1.0
+      ],
+      "sequence_detected": [
+       0.8182,
+       0.7176,
+       0.8885
+      ]
+     }
+    },
+    "sequence_by_subtype": {
+     "counter_jump": [
+      0.9062,
+      0.7578,
+      0.9676
+     ],
+     "deletion": [
+      0.0,
+      0.0,
+      0.1206
+     ],
+     "duplicate": [
+      0.9643,
+      0.8229,
+      0.9937
+     ],
+     "forged": [
+      0.9474,
+      0.8271,
+      0.9854
+     ],
+     "swap": [
+      0.8788,
+      0.7267,
+      0.9518
+     ],
+     "timing": [
+      0.875,
+      0.69,
+      0.9566
+     ]
+    },
+    "sequence_detected": {
+     "k": 142,
+     "n": 183,
+     "n_obs": 39,
+     "per_obs_mean_boot95": [
+      0.7897,
+      0.7128,
+      0.8615
+     ],
+     "rate_wilson95": [
+      0.776,
+      0.7102,
+      0.8303
+     ]
+    },
+    "status": "result"
+   }
+  },
+  "v2.1": {
+   "interference": {
+    "alarm": {
+     "k": 171,
+     "n": 270,
+     "n_obs": 90,
+     "per_obs_mean_boot95": [
+      0.6333,
+      0.5666,
+      0.7
+     ],
+     "rate_wilson95": [
+      0.6333,
+      0.5744,
+      0.6886
+     ]
+    },
+    "interference_detected": {
+     "k": 139,
+     "n": 270,
+     "n_obs": 90,
+     "per_obs_mean_boot95": [
+      0.5148,
+      0.4519,
+      0.5778
+     ],
+     "rate_wilson95": [
+      0.5148,
+      0.4554,
+      0.5738
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.6917,
+       0.6042,
+       0.7673
+      ],
+      "interference_detected": [
+       0.6583,
+       0.5697,
+       0.7371
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.5867,
+       0.5067,
+       0.6623
+      ],
+      "interference_detected": [
+       0.4,
+       0.325,
+       0.48
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.6733,
+       0.5948,
+       0.7432
+      ],
+      "interference_detected": [
+       0.5133,
+       0.434,
+       0.592
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.5833,
+       0.4939,
+       0.6676
+      ],
+      "interference_detected": [
+       0.5167,
+       0.4281,
+       0.6042
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "interference_snrgrid": {
+    "alarm": {
+     "k": 248,
+     "n": 450,
+     "n_obs": 90,
+     "per_obs_mean_boot95": [
+      0.5511,
+      0.4867,
+      0.6089
+     ],
+     "rate_wilson95": [
+      0.5511,
+      0.5049,
+      0.5964
+     ]
+    },
+    "by_snr_db": {
+     "-10": [
+      0.7391,
+      0.5974,
+      0.844
+     ],
+     "-5": [
+      0.8667,
+      0.7382,
+      0.9374
+     ],
+     "0": [
+      0.8298,
+      0.6986,
+      0.9111
+     ],
+     "10": [
+      0.5106,
+      0.3724,
+      0.6472
+     ],
+     "15": [
+      0.575,
+      0.422,
+      0.7149
+     ],
+     "20": [
+      0.1556,
+      0.0775,
+      0.2878
+     ],
+     "25": [
+      0.0227,
+      0.004,
+      0.1181
+     ],
+     "30": [
+      0.0,
+      0.0,
+      0.082
+     ],
+     "35": [
+      0.0435,
+      0.012,
+      0.1453
+     ],
+     "5": [
+      0.5532,
+      0.4125,
+      0.6859
+     ]
+    },
+    "interference_detected": {
+     "k": 195,
+     "n": 450,
+     "n_obs": 90,
+     "per_obs_mean_boot95": [
+      0.4333,
+      0.3822,
+      0.4844
+     ],
+     "rate_wilson95": [
+      0.4333,
+      0.3883,
+      0.4795
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.585,
+       0.5157,
+       0.6511
+      ],
+      "interference_detected": [
+       0.56,
+       0.4907,
+       0.627
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.524,
+       0.4622,
+       0.5851
+      ],
+      "interference_detected": [
+       0.332,
+       0.2766,
+       0.3925
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.572,
+       0.51,
+       0.6318
+      ],
+      "interference_detected": [
+       0.404,
+       0.3451,
+       0.4658
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.525,
+       0.456,
+       0.5931
+      ],
+      "interference_detected": [
+       0.47,
+       0.402,
+       0.5391
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "near_copy_exact_control": {
+    "alarm": {
+     "k": 465,
+     "n": 466,
+     "n_obs": 54,
+     "per_obs_mean_boot95": [
+      0.9986,
+      0.9957,
+      1.0
+     ],
+     "rate_wilson95": [
+      0.9979,
+      0.9879,
+      0.9996
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.973,
+       0.8618,
+       0.9952
+      ],
+      "replay_detected": [
+       0.973,
+       0.8618,
+       0.9952
+      ]
+     },
+     "39444": {
+      "alarm": [
+       1.0,
+       0.9911,
+       1.0
+      ],
+      "replay_detected": [
+       0.9184,
+       0.8886,
+       0.9408
+      ]
+     }
+    },
+    "replay_detected": {
+     "k": 430,
+     "n": 466,
+     "n_obs": 54,
+     "per_obs_mean_boot95": [
+      0.8851,
+      0.8322,
+      0.9283
+     ],
+     "rate_wilson95": [
+      0.9227,
+      0.8949,
+      0.9437
+     ]
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.9961,
+       0.9783,
+       0.9993
+      ],
+      "replay_detected": [
+       0.9144,
+       0.8738,
+       0.9428
+      ]
+     },
+     "seen": {
+      "alarm": [
+       1.0,
+       0.982,
+       1.0
+      ],
+      "replay_detected": [
+       0.933,
+       0.8907,
+       0.9597
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "replay_intra_pass": {
+    "alarm": {
+     "k": 97,
+     "n": 97,
+     "n_obs": 52,
+     "per_obs_mean_boot95": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rate_wilson95": [
+      1.0,
+      0.9619,
+      1.0
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       1.0,
+       0.6097,
+       1.0
+      ],
+      "replay_detected": [
+       1.0,
+       0.6097,
+       1.0
+      ]
+     },
+     "39444": {
+      "alarm": [
+       1.0,
+       0.9595,
+       1.0
+      ],
+      "replay_detected": [
+       0.978,
+       0.9234,
+       0.994
+      ]
+     }
+    },
+    "replay_detected": {
+     "k": 95,
+     "n": 97,
+     "n_obs": 52,
+     "per_obs_mean_boot95": [
+      0.9808,
+      0.9423,
+      1.0
+     ],
+     "rate_wilson95": [
+      0.9794,
+      0.9279,
+      0.9943
+     ]
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       1.0,
+       0.9273,
+       1.0
+      ],
+      "replay_detected": [
+       0.9592,
+       0.8629,
+       0.9887
+      ]
+     },
+     "seen": {
+      "alarm": [
+       1.0,
+       0.9259,
+       1.0
+      ],
+      "replay_detected": [
+       1.0,
+       0.9259,
+       1.0
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "sequence": {
+    "alarm": {
+     "k": 100,
+     "n": 120,
+     "n_obs": 60,
+     "per_obs_mean_boot95": [
+      0.8333,
+      0.7667,
+      0.9
+     ],
+     "rate_wilson95": [
+      0.8333,
+      0.7565,
+      0.8894
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.1667,
+       0.0301,
+       0.5635
+      ],
+      "sequence_detected": [
+       0.1667,
+       0.0301,
+       0.5635
+      ],
+      "sequence_named_correctly": [
+       0.1667,
+       0.0301,
+       0.5635
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.8684,
+       0.7942,
+       0.9186
+      ],
+      "sequence_detected": [
+       0.8158,
+       0.7348,
+       0.8762
+      ],
+      "sequence_named_correctly": [
+       0.5088,
+       0.4182,
+       0.5987
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.8485,
+       0.7431,
+       0.9156
+      ],
+      "sequence_detected": [
+       0.803,
+       0.6916,
+       0.8811
+      ],
+      "sequence_named_correctly": [
+       0.4394,
+       0.3263,
+       0.5592
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.8148,
+       0.6916,
+       0.8962
+      ],
+      "sequence_detected": [
+       0.7593,
+       0.6305,
+       0.8536
+      ],
+      "sequence_named_correctly": [
+       0.5556,
+       0.4238,
+       0.68
+      ]
+     }
+    },
+    "sequence_by_subtype": {
+     "counter_jump": [
+      0.9583,
+      0.7976,
+      0.9926
+     ],
+     "deletion": [
+      0.087,
+      0.0242,
+      0.268
+     ],
+     "duplicate": [
+      1.0,
+      0.7961,
+      1.0
+     ],
+     "forged": [
+      1.0,
+      0.7961,
+      1.0
+     ],
+     "swap": [
+      0.9545,
+      0.782,
+      0.9919
+     ],
+     "timing": [
+      0.8571,
+      0.6536,
+      0.9502
+     ]
+    },
+    "sequence_detected": {
+     "k": 94,
+     "n": 120,
+     "n_obs": 60,
+     "per_obs_mean_boot95": [
+      0.7833,
+      0.7,
+      0.8583
+     ],
+     "rate_wilson95": [
+      0.7833,
+      0.7015,
+      0.8476
+     ]
+    },
+    "sequence_named_correctly": {
+     "k": 59,
+     "n": 120,
+     "n_obs": 60,
+     "per_obs_mean_boot95": [
+      0.4917,
+      0.4081,
+      0.5833
+     ],
+     "rate_wilson95": [
+      0.4917,
+      0.4039,
+      0.58
+     ]
+    },
+    "status": "result"
+   },
+   "standard_combo": {
+    "alarm": {
+     "k": 183,
+     "n": 183,
+     "n_obs": 39,
+     "per_obs_mean_boot95": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "rate_wilson95": [
+      1.0,
+      0.9794,
+      1.0
+     ]
+    },
+    "all_three_detected": {
+     "k": 58,
+     "n": 183,
+     "n_obs": 39,
+     "per_obs_mean_boot95": [
+      0.3282,
+      0.2692,
+      0.3897
+     ],
+     "rate_wilson95": [
+      0.3169,
+      0.2539,
+      0.3875
+     ]
+    },
+    "interference_detected": {
+     "k": 70,
+     "n": 183,
+     "n_obs": 39,
+     "per_obs_mean_boot95": [
+      0.3897,
+      0.3231,
+      0.4615
+     ],
+     "rate_wilson95": [
+      0.3825,
+      0.3152,
+      0.4547
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       1.0,
+       0.7961,
+       1.0
+      ],
+      "all_three_detected": [
+       0.3333,
+       0.1518,
+       0.5829
+      ],
+      "interference_detected": [
+       0.6667,
+       0.4171,
+       0.8482
+      ],
+      "replay_detected": [
+       1.0,
+       0.7961,
+       1.0
+      ],
+      "sequence_detected": [
+       0.4,
+       0.1982,
+       0.6425
+      ]
+     },
+     "39444": {
+      "alarm": [
+       1.0,
+       0.9776,
+       1.0
+      ],
+      "all_three_detected": [
+       0.3155,
+       0.25,
+       0.3892
+      ],
+      "interference_detected": [
+       0.3571,
+       0.2886,
+       0.432
+      ],
+      "replay_detected": [
+       0.9702,
+       0.9322,
+       0.9872
+      ],
+      "sequence_detected": [
+       0.8214,
+       0.7565,
+       0.872
+      ]
+     }
+    },
+    "replay_detected": {
+     "k": 178,
+     "n": 183,
+     "n_obs": 39,
+     "per_obs_mean_boot95": [
+      0.9744,
+      0.8974,
+      1.0
+     ],
+     "rate_wilson95": [
+      0.9727,
+      0.9376,
+      0.9883
+     ]
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       1.0,
+       0.965,
+       1.0
+      ],
+      "all_three_detected": [
+       0.3585,
+       0.2736,
+       0.4533
+      ],
+      "interference_detected": [
+       0.4434,
+       0.3525,
+       0.5383
+      ],
+      "replay_detected": [
+       0.9528,
+       0.8943,
+       0.9797
+      ],
+      "sequence_detected": [
+       0.7547,
+       0.6649,
+       0.8268
+      ]
+     },
+     "seen": {
+      "alarm": [
+       1.0,
+       0.9525,
+       1.0
+      ],
+      "all_three_detected": [
+       0.2597,
+       0.1749,
+       0.3674
+      ],
+      "interference_detected": [
+       0.2987,
+       0.208,
+       0.4085
+      ],
+      "replay_detected": [
+       1.0,
+       0.9525,
+       1.0
+      ],
+      "sequence_detected": [
+       0.8312,
+       0.7323,
+       0.8986
+      ]
+     }
+    },
+    "sequence_by_subtype": {
+     "counter_jump": [
+      0.9062,
+      0.7578,
+      0.9676
+     ],
+     "deletion": [
+      0.0,
+      0.0,
+      0.1206
+     ],
+     "duplicate": [
+      0.9643,
+      0.8229,
+      0.9937
+     ],
+     "forged": [
+      1.0,
+      0.9082,
+      1.0
+     ],
+     "swap": [
+      0.8788,
+      0.7267,
+      0.9518
+     ],
+     "timing": [
+      0.875,
+      0.69,
+      0.9566
+     ]
+    },
+    "sequence_detected": {
+     "k": 144,
+     "n": 183,
+     "n_obs": 39,
+     "per_obs_mean_boot95": [
+      0.8,
+      0.7282,
+      0.8667
+     ],
+     "rate_wilson95": [
+      0.7869,
+      0.722,
+      0.84
+     ]
+    },
+    "status": "result"
+   }
+  }
+ },
+ "detection_unknown": {
+  "v1": {
+   "evasion_cross_pass": {
+    "alarm": {
+     "k": 24,
+     "n": 25,
+     "n_obs": 25,
+     "per_obs_mean_boot95": [
+      0.96,
+      0.88,
+      1.0
+     ],
+     "rate_wilson95": [
+      0.96,
+      0.8046,
+      0.9929
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.0,
+       0.0,
+       0.7935
+      ],
+      "replay_detected": [
+       0.0,
+       0.0,
+       0.7935
+      ]
+     },
+     "39444": {
+      "alarm": [
+       1.0,
+       0.862,
+       1.0
+      ],
+      "replay_detected": [
+       0.0417,
+       0.0074,
+       0.2024
+      ]
+     }
+    },
+    "replay_detected": {
+     "k": 1,
+     "n": 25,
+     "n_obs": 25,
+     "per_obs_mean_boot95": [
+      0.04,
+      0.0,
+      0.12
+     ],
+     "rate_wilson95": [
+      0.04,
+      0.0071,
+      0.1954
+     ]
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.9,
+       0.5958,
+       0.9821
+      ],
+      "replay_detected": [
+       0.0,
+       0.0,
+       0.2775
+      ]
+     },
+     "seen": {
+      "alarm": [
+       1.0,
+       0.7961,
+       1.0
+      ],
+      "replay_detected": [
+       0.0667,
+       0.0119,
+       0.2982
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "evasion_drift": {
+    "alarm": {
+     "k": 17,
+     "n": 41,
+     "n_obs": 41,
+     "per_obs_mean_boot95": [
+      0.4146,
+      0.2683,
+      0.561
+     ],
+     "rate_wilson95": [
+      0.4146,
+      0.2776,
+      0.5663
+     ]
+    },
+    "interference_detected": {
+     "k": 13,
+     "n": 41,
+     "n_obs": 41,
+     "per_obs_mean_boot95": [
+      0.3171,
+      0.1951,
+      0.4634
+     ],
+     "rate_wilson95": [
+      0.3171,
+      0.1956,
+      0.4698
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.45,
+       0.2582,
+       0.6579
+      ],
+      "interference_detected": [
+       0.4,
+       0.2188,
+       0.6134
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.381,
+       0.2075,
+       0.5912
+      ],
+      "interference_detected": [
+       0.2381,
+       0.1063,
+       0.4509
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.4545,
+       0.2692,
+       0.6534
+      ],
+      "interference_detected": [
+       0.3182,
+       0.1636,
+       0.5268
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.3684,
+       0.1915,
+       0.5896
+      ],
+      "interference_detected": [
+       0.3158,
+       0.1536,
+       0.5399
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "evasion_intermittent": {
+    "alarm": {
+     "k": 23,
+     "n": 46,
+     "n_obs": 46,
+     "per_obs_mean_boot95": [
+      0.5,
+      0.3478,
+      0.6304
+     ],
+     "rate_wilson95": [
+      0.5,
+      0.3612,
+      0.6388
+     ]
+    },
+    "interference_detected": {
+     "k": 16,
+     "n": 46,
+     "n_obs": 46,
+     "per_obs_mean_boot95": [
+      0.3478,
+      0.2174,
+      0.4783
+     ],
+     "rate_wilson95": [
+      0.3478,
+      0.2268,
+      0.4923
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.4762,
+       0.2834,
+       0.6763
+      ],
+      "interference_detected": [
+       0.4762,
+       0.2834,
+       0.6763
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.52,
+       0.335,
+       0.6997
+      ],
+      "interference_detected": [
+       0.24,
+       0.115,
+       0.4343
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.6087,
+       0.4079,
+       0.7784
+      ],
+      "interference_detected": [
+       0.3478,
+       0.1881,
+       0.5511
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.3913,
+       0.2216,
+       0.5921
+      ],
+      "interference_detected": [
+       0.3478,
+       0.1881,
+       0.5511
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "evasion_near_threshold": {
+    "alarm": {
+     "k": 7,
+     "n": 33,
+     "n_obs": 33,
+     "per_obs_mean_boot95": [
+      0.2121,
+      0.0909,
+      0.3636
+     ],
+     "rate_wilson95": [
+      0.2121,
+      0.1068,
+      0.3775
+     ]
+    },
+    "interference_detected": {
+     "k": 0,
+     "n": 33,
+     "n_obs": 33,
+     "per_obs_mean_boot95": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.1043
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.0556,
+       0.0099,
+       0.2576
+      ],
+      "interference_detected": [
+       0.0,
+       0.0,
+       0.1759
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.4,
+       0.1982,
+       0.6425
+      ],
+      "interference_detected": [
+       0.0,
+       0.0,
+       0.2039
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.3333,
+       0.1719,
+       0.5463
+      ],
+      "interference_detected": [
+       0.0,
+       0.0,
+       0.1546
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.0,
+       0.0,
+       0.2425
+      ],
+      "interference_detected": [
+       0.0,
+       0.0,
+       0.2425
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "evasion_strongest": {
+    "alarm": {
+     "k": 21,
+     "n": 42,
+     "n_obs": 42,
+     "per_obs_mean_boot95": [
+      0.5,
+      0.3571,
+      0.6429
+     ],
+     "rate_wilson95": [
+      0.5,
+      0.3553,
+      0.6447
+     ]
+    },
+    "interference_detected": {
+     "k": 16,
+     "n": 42,
+     "n_obs": 42,
+     "per_obs_mean_boot95": [
+      0.381,
+      0.2381,
+      0.5238
+     ],
+     "rate_wilson95": [
+      0.381,
+      0.25,
+      0.5319
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.7,
+       0.481,
+       0.8545
+      ],
+      "interference_detected": [
+       0.7,
+       0.481,
+       0.8545
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.3182,
+       0.1636,
+       0.5268
+      ],
+      "interference_detected": [
+       0.0909,
+       0.0253,
+       0.2781
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.5,
+       0.3072,
+       0.6928
+      ],
+      "interference_detected": [
+       0.4091,
+       0.2326,
+       0.6127
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.5,
+       0.2993,
+       0.7007
+      ],
+      "interference_detected": [
+       0.35,
+       0.1812,
+       0.5671
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "near_copy": {
+    "alarm": {
+     "k": 434,
+     "n": 466,
+     "n_obs": 54,
+     "per_obs_mean_boot95": [
+      0.9518,
+      0.8924,
+      1.0
+     ],
+     "rate_wilson95": [
+      0.9313,
+      0.9047,
+      0.9509
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.1351,
+       0.0591,
+       0.2798
+      ],
+      "replay_detected": [
+       0.027,
+       0.0048,
+       0.1382
+      ]
+     },
+     "39444": {
+      "alarm": [
+       1.0,
+       0.9911,
+       1.0
+      ],
+      "replay_detected": [
+       0.31,
+       0.2681,
+       0.3553
+      ]
+     }
+    },
+    "replay_detected": {
+     "k": 134,
+     "n": 466,
+     "n_obs": 54,
+     "per_obs_mean_boot95": [
+      0.2734,
+      0.1987,
+      0.3575
+     ],
+     "rate_wilson95": [
+      0.2876,
+      0.2483,
+      0.3303
+     ]
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.9222,
+       0.8829,
+       0.9491
+      ],
+      "replay_detected": [
+       0.3191,
+       0.2651,
+       0.3784
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.9426,
+       0.9023,
+       0.9669
+      ],
+      "replay_detected": [
+       0.2488,
+       0.1951,
+       0.3116
+      ]
+     }
+    },
+    "status": "result"
+   }
+  },
+  "v2.1": {
+   "evasion_cross_pass": {
+    "alarm": {
+     "k": 24,
+     "n": 25,
+     "n_obs": 25,
+     "per_obs_mean_boot95": [
+      0.96,
+      0.88,
+      1.0
+     ],
+     "rate_wilson95": [
+      0.96,
+      0.8046,
+      0.9929
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.0,
+       0.0,
+       0.7935
+      ],
+      "replay_detected": [
+       0.0,
+       0.0,
+       0.7935
+      ]
+     },
+     "39444": {
+      "alarm": [
+       1.0,
+       0.862,
+       1.0
+      ],
+      "replay_detected": [
+       0.0417,
+       0.0074,
+       0.2024
+      ]
+     }
+    },
+    "replay_detected": {
+     "k": 1,
+     "n": 25,
+     "n_obs": 25,
+     "per_obs_mean_boot95": [
+      0.04,
+      0.0,
+      0.12
+     ],
+     "rate_wilson95": [
+      0.04,
+      0.0071,
+      0.1954
+     ]
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.9,
+       0.5958,
+       0.9821
+      ],
+      "replay_detected": [
+       0.0,
+       0.0,
+       0.2775
+      ]
+     },
+     "seen": {
+      "alarm": [
+       1.0,
+       0.7961,
+       1.0
+      ],
+      "replay_detected": [
+       0.0667,
+       0.0119,
+       0.2982
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "evasion_drift": {
+    "alarm": {
+     "k": 17,
+     "n": 41,
+     "n_obs": 41,
+     "per_obs_mean_boot95": [
+      0.4146,
+      0.2683,
+      0.561
+     ],
+     "rate_wilson95": [
+      0.4146,
+      0.2776,
+      0.5663
+     ]
+    },
+    "interference_detected": {
+     "k": 13,
+     "n": 41,
+     "n_obs": 41,
+     "per_obs_mean_boot95": [
+      0.3171,
+      0.1951,
+      0.4634
+     ],
+     "rate_wilson95": [
+      0.3171,
+      0.1956,
+      0.4698
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.45,
+       0.2582,
+       0.6579
+      ],
+      "interference_detected": [
+       0.4,
+       0.2188,
+       0.6134
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.381,
+       0.2075,
+       0.5912
+      ],
+      "interference_detected": [
+       0.2381,
+       0.1063,
+       0.4509
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.4545,
+       0.2692,
+       0.6534
+      ],
+      "interference_detected": [
+       0.3182,
+       0.1636,
+       0.5268
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.3684,
+       0.1915,
+       0.5896
+      ],
+      "interference_detected": [
+       0.3158,
+       0.1536,
+       0.5399
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "evasion_intermittent": {
+    "alarm": {
+     "k": 23,
+     "n": 46,
+     "n_obs": 46,
+     "per_obs_mean_boot95": [
+      0.5,
+      0.3478,
+      0.6304
+     ],
+     "rate_wilson95": [
+      0.5,
+      0.3612,
+      0.6388
+     ]
+    },
+    "interference_detected": {
+     "k": 16,
+     "n": 46,
+     "n_obs": 46,
+     "per_obs_mean_boot95": [
+      0.3478,
+      0.2174,
+      0.4783
+     ],
+     "rate_wilson95": [
+      0.3478,
+      0.2268,
+      0.4923
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.4762,
+       0.2834,
+       0.6763
+      ],
+      "interference_detected": [
+       0.4762,
+       0.2834,
+       0.6763
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.52,
+       0.335,
+       0.6997
+      ],
+      "interference_detected": [
+       0.24,
+       0.115,
+       0.4343
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.6087,
+       0.4079,
+       0.7784
+      ],
+      "interference_detected": [
+       0.3478,
+       0.1881,
+       0.5511
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.3913,
+       0.2216,
+       0.5921
+      ],
+      "interference_detected": [
+       0.3478,
+       0.1881,
+       0.5511
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "evasion_near_threshold": {
+    "alarm": {
+     "k": 7,
+     "n": 33,
+     "n_obs": 33,
+     "per_obs_mean_boot95": [
+      0.2121,
+      0.0909,
+      0.3636
+     ],
+     "rate_wilson95": [
+      0.2121,
+      0.1068,
+      0.3775
+     ]
+    },
+    "interference_detected": {
+     "k": 0,
+     "n": 33,
+     "n_obs": 33,
+     "per_obs_mean_boot95": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.1043
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.0556,
+       0.0099,
+       0.2576
+      ],
+      "interference_detected": [
+       0.0,
+       0.0,
+       0.1759
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.4,
+       0.1982,
+       0.6425
+      ],
+      "interference_detected": [
+       0.0,
+       0.0,
+       0.2039
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.3333,
+       0.1719,
+       0.5463
+      ],
+      "interference_detected": [
+       0.0,
+       0.0,
+       0.1546
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.0,
+       0.0,
+       0.2425
+      ],
+      "interference_detected": [
+       0.0,
+       0.0,
+       0.2425
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "evasion_strongest": {
+    "alarm": {
+     "k": 21,
+     "n": 42,
+     "n_obs": 42,
+     "per_obs_mean_boot95": [
+      0.5,
+      0.3571,
+      0.6429
+     ],
+     "rate_wilson95": [
+      0.5,
+      0.3553,
+      0.6447
+     ]
+    },
+    "interference_detected": {
+     "k": 16,
+     "n": 42,
+     "n_obs": 42,
+     "per_obs_mean_boot95": [
+      0.381,
+      0.2381,
+      0.5238
+     ],
+     "rate_wilson95": [
+      0.381,
+      0.25,
+      0.5319
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.7,
+       0.481,
+       0.8545
+      ],
+      "interference_detected": [
+       0.7,
+       0.481,
+       0.8545
+      ]
+     },
+     "39444": {
+      "alarm": [
+       0.3182,
+       0.1636,
+       0.5268
+      ],
+      "interference_detected": [
+       0.0909,
+       0.0253,
+       0.2781
+      ]
+     }
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.5,
+       0.3072,
+       0.6928
+      ],
+      "interference_detected": [
+       0.4091,
+       0.2326,
+       0.6127
+      ]
+     },
+     "seen": {
+      "alarm": [
+       0.5,
+       0.2993,
+       0.7007
+      ],
+      "interference_detected": [
+       0.35,
+       0.1812,
+       0.5671
+      ]
+     }
+    },
+    "status": "result"
+   },
+   "near_copy": {
+    "alarm": {
+     "k": 465,
+     "n": 466,
+     "n_obs": 54,
+     "per_obs_mean_boot95": [
+      0.9986,
+      0.9957,
+      1.0
+     ],
+     "rate_wilson95": [
+      0.9979,
+      0.9879,
+      0.9996
+     ]
+    },
+    "per_satellite": {
+     "25397": {
+      "alarm": [
+       0.973,
+       0.8618,
+       0.9952
+      ],
+      "replay_detected": [
+       0.973,
+       0.8618,
+       0.9952
+      ]
+     },
+     "39444": {
+      "alarm": [
+       1.0,
+       0.9911,
+       1.0
+      ],
+      "replay_detected": [
+       0.9184,
+       0.8886,
+       0.9408
+      ]
+     }
+    },
+    "replay_detected": {
+     "k": 430,
+     "n": 466,
+     "n_obs": 54,
+     "per_obs_mean_boot95": [
+      0.8851,
+      0.8322,
+      0.9283
+     ],
+     "rate_wilson95": [
+      0.9227,
+      0.8949,
+      0.9437
+     ]
+    },
+    "seen_vs_new_station": {
+     "new": {
+      "alarm": [
+       0.9961,
+       0.9783,
+       0.9993
+      ],
+      "replay_detected": [
+       0.9144,
+       0.8738,
+       0.9428
+      ]
+     },
+     "seen": {
+      "alarm": [
+       1.0,
+       0.982,
+       1.0
+      ],
+      "replay_detected": [
+       0.933,
+       0.8907,
+       0.9597
+      ]
+     }
+    },
+    "status": "result"
+   }
+  }
+ },
+ "errors": [],
+ "excluded_versions": {
+  "interference v3": "failed its signed dev gate (P2-22); no lock; needs enrollment passes = other November passes (new downloads), not added (user decision 2026-12-09)",
+  "interference v3.1": "failed its signed dev gate (P2-26); no lock; same enrollment issue as v3",
+  "jam_v1": "bench IQ detector (mode B, zone power on the Pluto IQ); a SatNOGS audio recording has no IQ input",
+  "replay v2": "no deployable threshold: its dev evaluation used a per-fold tau and E2 distance (P2-12), models/replay_v2/threshold.json never existed; choosing one now would be a new threshold, not allowed after the gate (user decision pending before freeze-run)",
+  "sequence v2": "failed its Phase 1 gate (decision 100); v1 is the official sequence detector"
+ },
+ "false_alarms": {
+  "v1": {
+   "alert_names": {
+    "counter_jump": 8,
+    "deletion": 30,
+    "duplicate": 8,
+    "interference": 8,
+    "replay": 4,
+    "swap": 4,
+    "timing": 23
+   },
+   "all": {
+    "k": 73,
+    "n": 376,
+    "n_obs": 106,
+    "per_obs_mean_boot95": [
+     0.2075,
+     0.1415,
+     0.2925
+    ],
+    "rate_wilson95": [
+     0.1941,
+     0.1573,
+     0.2371
+    ]
+   },
+   "benign": {
+    "k": 51,
+    "n": 270,
+    "n_obs": 90,
+    "per_obs_mean_boot95": [
+     0.1889,
+     0.1111,
+     0.2667
+    ],
+    "rate_wilson95": [
+     0.1889,
+     0.1467,
+     0.2398
+    ]
+   },
+   "clean": {
+    "k": 22,
+    "n": 106,
+    "n_obs": 106,
+    "per_obs_mean_boot95": [
+     0.2075,
+     0.1415,
+     0.2925
+    ],
+    "rate_wilson95": [
+     0.2075,
+     0.1412,
+     0.2943
+    ]
+   },
+   "new_stations": {
+    "k": 56,
+    "n": 206,
+    "n_obs": 56,
+    "per_obs_mean_boot95": [
+     0.3036,
+     0.1964,
+     0.4286
+    ],
+    "rate_wilson95": [
+     0.2718,
+     0.2157,
+     0.3364
+    ]
+   },
+   "per_satellite": {
+    "25397": {
+     "k": 12,
+     "n": 160,
+     "n_obs": 40,
+     "per_obs_mean_boot95": [
+      0.075,
+      0.0,
+      0.175
+     ],
+     "rate_wilson95": [
+      0.075,
+      0.0434,
+      0.1265
+     ]
+    },
+    "39444": {
+     "k": 61,
+     "n": 216,
+     "n_obs": 66,
+     "per_obs_mean_boot95": [
+      0.2879,
+      0.1818,
+      0.3939
+     ],
+     "rate_wilson95": [
+      0.2824,
+      0.2266,
+      0.3458
+     ]
+    }
+   },
+   "per_station": {
+    "1466": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "1664": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397,
+      39444
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "1710": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": false
+    },
+    "2029": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": false
+    },
+    "2107": {
+     "k": 4,
+     "n": 24,
+     "n_obs": 6,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.1667,
+      0.0668,
+      0.3585
+     ],
+     "seen_phase1": true
+    },
+    "2173": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "2192": {
+     "k": 4,
+     "n": 20,
+     "n_obs": 5,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.2,
+      0.0807,
+      0.416
+     ],
+     "seen_phase1": false
+    },
+    "2202": {
+     "k": 8,
+     "n": 40,
+     "n_obs": 10,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.2,
+      0.105,
+      0.3476
+     ],
+     "seen_phase1": false
+    },
+    "2968": {
+     "k": 0,
+     "n": 12,
+     "n_obs": 3,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.2425
+     ],
+     "seen_phase1": true
+    },
+    "2987": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "3702": {
+     "k": 15,
+     "n": 25,
+     "n_obs": 10,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.6,
+      0.4074,
+      0.766
+     ],
+     "seen_phase1": false
+    },
+    "3855": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": true
+    },
+    "4073": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": true
+    },
+    "4188": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "4272": {
+     "k": 8,
+     "n": 40,
+     "n_obs": 10,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.2,
+      0.105,
+      0.3476
+     ],
+     "seen_phase1": true
+    },
+    "431": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "4349": {
+     "k": 4,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.5,
+      0.2152,
+      0.7848
+     ],
+     "seen_phase1": false
+    },
+    "4434": {
+     "k": 1,
+     "n": 10,
+     "n_obs": 10,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.1,
+      0.0179,
+      0.4042
+     ],
+     "seen_phase1": true
+    },
+    "4451": {
+     "k": 4,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.5,
+      0.2152,
+      0.7848
+     ],
+     "seen_phase1": true
+    },
+    "4460": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": true
+    },
+    "4595": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": false
+    },
+    "4702": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": false
+    },
+    "4720": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": false
+    },
+    "4738": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "4768": {
+     "k": 1,
+     "n": 17,
+     "n_obs": 5,
+     "norad": [
+      25397,
+      39444
+     ],
+     "rate_wilson95": [
+      0.0588,
+      0.0105,
+      0.2698
+     ],
+     "seen_phase1": false
+    },
+    "4806": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": true
+    },
+    "5130": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": false
+    },
+    "5263": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": false
+    },
+    "5293": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": false
+    },
+    "5296": {
+     "k": 20,
+     "n": 28,
+     "n_obs": 7,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.7143,
+      0.5294,
+      0.8475
+     ],
+     "seen_phase1": false
+    },
+    "5307": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": false
+    },
+    "5350": {
+     "k": 0,
+     "n": 12,
+     "n_obs": 3,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.2425
+     ],
+     "seen_phase1": false
+    },
+    "754": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": true
+    },
+    "91": {
+     "k": 4,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      1.0,
+      0.5101,
+      1.0
+     ],
+     "seen_phase1": false
+    }
+   },
+   "replay_frames_named_replay": {
+    "k": 16,
+    "n": 9708,
+    "rate_wilson95": [
+     0.0016,
+     0.001,
+     0.0027
+    ]
+   },
+   "seen_stations": {
+    "k": 17,
+    "n": 170,
+    "n_obs": 50,
+    "per_obs_mean_boot95": [
+     0.1,
+     0.02,
+     0.18
+    ],
+    "rate_wilson95": [
+     0.1,
+     0.0634,
+     0.1543
+    ]
+   }
+  },
+  "v2.1": {
+   "alert_names": {
+    "counter_jump": 8,
+    "deletion": 30,
+    "duplicate": 8,
+    "interference": 8,
+    "replay": 4,
+    "swap": 4,
+    "timing": 23
+   },
+   "all": {
+    "k": 73,
+    "n": 376,
+    "n_obs": 106,
+    "per_obs_mean_boot95": [
+     0.2075,
+     0.1415,
+     0.2925
+    ],
+    "rate_wilson95": [
+     0.1941,
+     0.1573,
+     0.2371
+    ]
+   },
+   "benign": {
+    "k": 51,
+    "n": 270,
+    "n_obs": 90,
+    "per_obs_mean_boot95": [
+     0.1889,
+     0.1111,
+     0.2667
+    ],
+    "rate_wilson95": [
+     0.1889,
+     0.1467,
+     0.2398
+    ]
+   },
+   "clean": {
+    "k": 22,
+    "n": 106,
+    "n_obs": 106,
+    "per_obs_mean_boot95": [
+     0.2075,
+     0.1415,
+     0.2925
+    ],
+    "rate_wilson95": [
+     0.2075,
+     0.1412,
+     0.2943
+    ]
+   },
+   "new_stations": {
+    "k": 56,
+    "n": 206,
+    "n_obs": 56,
+    "per_obs_mean_boot95": [
+     0.3036,
+     0.1964,
+     0.4286
+    ],
+    "rate_wilson95": [
+     0.2718,
+     0.2157,
+     0.3364
+    ]
+   },
+   "per_satellite": {
+    "25397": {
+     "k": 12,
+     "n": 160,
+     "n_obs": 40,
+     "per_obs_mean_boot95": [
+      0.075,
+      0.0,
+      0.175
+     ],
+     "rate_wilson95": [
+      0.075,
+      0.0434,
+      0.1265
+     ]
+    },
+    "39444": {
+     "k": 61,
+     "n": 216,
+     "n_obs": 66,
+     "per_obs_mean_boot95": [
+      0.2879,
+      0.1818,
+      0.3939
+     ],
+     "rate_wilson95": [
+      0.2824,
+      0.2266,
+      0.3458
+     ]
+    }
+   },
+   "per_station": {
+    "1466": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "1664": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397,
+      39444
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "1710": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": false
+    },
+    "2029": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": false
+    },
+    "2107": {
+     "k": 4,
+     "n": 24,
+     "n_obs": 6,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.1667,
+      0.0668,
+      0.3585
+     ],
+     "seen_phase1": true
+    },
+    "2173": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "2192": {
+     "k": 4,
+     "n": 20,
+     "n_obs": 5,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.2,
+      0.0807,
+      0.416
+     ],
+     "seen_phase1": false
+    },
+    "2202": {
+     "k": 8,
+     "n": 40,
+     "n_obs": 10,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.2,
+      0.105,
+      0.3476
+     ],
+     "seen_phase1": false
+    },
+    "2968": {
+     "k": 0,
+     "n": 12,
+     "n_obs": 3,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.2425
+     ],
+     "seen_phase1": true
+    },
+    "2987": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "3702": {
+     "k": 15,
+     "n": 25,
+     "n_obs": 10,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.6,
+      0.4074,
+      0.766
+     ],
+     "seen_phase1": false
+    },
+    "3855": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": true
+    },
+    "4073": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": true
+    },
+    "4188": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "4272": {
+     "k": 8,
+     "n": 40,
+     "n_obs": 10,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.2,
+      0.105,
+      0.3476
+     ],
+     "seen_phase1": true
+    },
+    "431": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "4349": {
+     "k": 4,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.5,
+      0.2152,
+      0.7848
+     ],
+     "seen_phase1": false
+    },
+    "4434": {
+     "k": 1,
+     "n": 10,
+     "n_obs": 10,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.1,
+      0.0179,
+      0.4042
+     ],
+     "seen_phase1": true
+    },
+    "4451": {
+     "k": 4,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.5,
+      0.2152,
+      0.7848
+     ],
+     "seen_phase1": true
+    },
+    "4460": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": true
+    },
+    "4595": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": false
+    },
+    "4702": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": false
+    },
+    "4720": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": false
+    },
+    "4738": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": true
+    },
+    "4768": {
+     "k": 1,
+     "n": 17,
+     "n_obs": 5,
+     "norad": [
+      25397,
+      39444
+     ],
+     "rate_wilson95": [
+      0.0588,
+      0.0105,
+      0.2698
+     ],
+     "seen_phase1": false
+    },
+    "4806": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": true
+    },
+    "5130": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": false
+    },
+    "5263": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": false
+    },
+    "5293": {
+     "k": 0,
+     "n": 8,
+     "n_obs": 2,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.3244
+     ],
+     "seen_phase1": false
+    },
+    "5296": {
+     "k": 20,
+     "n": 28,
+     "n_obs": 7,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.7143,
+      0.5294,
+      0.8475
+     ],
+     "seen_phase1": false
+    },
+    "5307": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": false
+    },
+    "5350": {
+     "k": 0,
+     "n": 12,
+     "n_obs": 3,
+     "norad": [
+      39444
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.2425
+     ],
+     "seen_phase1": false
+    },
+    "754": {
+     "k": 0,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      0.0,
+      0.0,
+      0.4899
+     ],
+     "seen_phase1": true
+    },
+    "91": {
+     "k": 4,
+     "n": 4,
+     "n_obs": 1,
+     "norad": [
+      25397
+     ],
+     "rate_wilson95": [
+      1.0,
+      0.5101,
+      1.0
+     ],
+     "seen_phase1": false
+    }
+   },
+   "replay_frames_named_replay": {
+    "k": 16,
+    "n": 9708,
+    "rate_wilson95": [
+     0.0016,
+     0.001,
+     0.0027
+    ]
+   },
+   "seen_stations": {
+    "k": 17,
+    "n": 170,
+    "n_obs": 50,
+    "per_obs_mean_boot95": [
+     0.1,
+     0.02,
+     0.18
+    ],
+    "rate_wilson95": [
+     0.1,
+     0.0634,
+     0.1543
+    ]
+   }
+  }
+ },
+ "finished_utc": "2026-12-10T02:10:12Z",
+ "generated_utc": "2026-12-10T09:52:10Z",
+ "label": "first run",
+ "locks": {
+  "fusion": "535df513cb4d6da87ff9fd1cd32afb6a2124399b2e1b5b1a8bbc6e012f2b708c",
+  "gates_p2": "5645f8e105f6b7d08c8a6f455424aa9a7329167a5c5ae81b56d4dd0b740738ff",
+  "gates_p2_v21": "266dc5da66e6ba83d7875085f53ba1ebf686a7a9021a5f6c848eb3d71b14bde0",
+  "holdout_p2_recipes": "7f7247650bfeb9f56d876f5076effcf84436e5132065f9b93bbf6aba020e94bf",
+  "holdout_p2_run": "15ab62decefbff6f7c07de33b5088ed41f8c65070a94d6da2e788c03d2700d2a",
+  "holdout_p2_spec": "4eeb41e7b4b7bf417aea69ed35715929acdb80a73940213b824da372f98bfff2",
+  "interference_v2": "02cdfcb8c423031ac085877b73ca0922510448581db577017697a3c1fcb01da4",
+  "replay": "01ecc240475872bab3979eba933431b0810ce747c16cde276b62cedfebcd5b99",
+  "replay_v21": "e9dea9d4d65dc2ccf34803b5dfa1c1c31541260b394cacee6e05cd90e155acd3",
+  "sequence": "43ee3dc01b835bf1b92ec384952de263cb7c6773ed02aeb9ac6359e7a2b924fa"
+ },
+ "parts": {
+  "missing": [],
+  "n": 3,
+  "present": [
+   1,
+   2,
+   3
+  ],
+  "status": {
+   "1": "complete",
+   "2": "complete",
+   "3": "complete"
+  }
+ },
+ "post_hoc": false,
+ "provenance": {
+  "frame_decoder": "SatNOGS station demoddata (Phase 1); gr-satellites not called",
+  "gr_satellites": {
+   "available": true,
+   "output": "gr_satellites v5.9.0\n\nCopyright 2016-2025 Daniel Estevez\n\nLicense GPL-3.0-or-later: GNU GPL version 3 or later\n<https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.",
+   "returncode": 0
+  },
+  "gr_satellites_expected": "5.9.0"
+ },
+ "reduction": {
+  "enabled": true,
+  "keep": {
+   "combo": 5,
+   "snrgrid": 5
+  }
+ },
+ "run_id": "2c6796bdb393+e9c3045e110e+3f0b1e0b54bb",
+ "started_utc": "2026-12-09T23:07:29Z",
+ "status": "complete",
+ "stopping_rule": "only tiers complete for every observation are results; others are 'incomplete'",
+ "unknown_families": [
+  "evasion_cross_pass",
+  "evasion_intermittent",
+  "evasion_near_threshold",
+  "evasion_drift",
+  "evasion_strongest",
+  "near_copy"
+ ],
+ "versions": [
+  "v1",
+  "v2.1"
+ ]
+}

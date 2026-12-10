@@ -47,6 +47,7 @@ data/holdout_p2/raw/
 data/holdout_p2/download/
 data/holdout_p2/config_merged.yaml
 data/holdout_p2/split.json
+data/holdout_p2/work/
 keys/private/master.key
 *.sigmf-data
 bench/state/

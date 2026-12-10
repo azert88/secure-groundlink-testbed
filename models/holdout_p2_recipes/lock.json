@@ -1,0 +1,14 @@
+{
+ "created_utc": "2026-12-09T23:05:59Z",
+ "files": {
+  "data/holdout_p2/work/config_run.yaml": "fff492f04581bd4bbff84f9bef739b516858445a57cade4ee0c126360dd17b77",
+  "data/holdout_p2/work/prepare_report.json": "566e4dc4b68b69a4535a3d2f0e819ff51e604a9078a973f225a389c6144b3d09",
+  "data/holdout_p2/work/recipes_report.json": "241bfbd95778f6740b49311e07f9c03eff85417b0a3751bc04b9b37cd656f664",
+  "data/holdout_p2/work/recipes_tree.sha256": "ad73c9352fa2962e7440cfc5d8abf1904352d8fb7d6a08ab367f8422807e9d65",
+  "data/holdout_p2/work/splits.json": "b3700c454929d4eaee966fa3afe53e617e0879182313e8cc6b803761e724bc7d",
+  "data/holdout_p2/work/tables/frames.csv": "00d67a02305c1cb44cbc54ff2d46369ba5c13ce6902e771b89015803f417dc6d",
+  "data/holdout_p2/work/tables/observations.csv": "8203ee3186acc85bd339a5142ebcb1b74b5a2cff8297b8f666a9122ce098e2ca"
+ },
+ "label": "test lock: holdout_p2_recipes",
+ "signature": "Ywumo5r+BAHmgIHgopyQI3wt5sDidJ6jhSoW6ZeGAT3ky3fQEpkSqjAPywHdCyHFHDGKyDk427lva5bMPNFXDA=="
+}
