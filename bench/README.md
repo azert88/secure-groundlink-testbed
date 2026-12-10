@@ -74,6 +74,13 @@ The received interference level (SIR) is set by the TX gain and the attenuators.
 ## Outputs used as radio evidence
 `bench_features.csv`, one row per second: `cfo_hz` (offset between the transmitter and the station), `pilot_snr_db`, `power_dbfs`. `bench_frames.csv` holds the frame times in milliseconds. These feed the fingerprint study (CFO, noise floor) and the power / loss consistency check (S4).
 
+## Demo UI (read-only, never transmits)
+One command, no hardware, no network, no new dependency:
+```
+.venv\Scripts\python -m demo.server
+```
+then open http://127.0.0.1:8765/. It shows recorded link sessions (`demo/sessions/`), detect.run results (`demo/out/`), `out/bench/sessions.jsonl` and the held-out numbers of `eval/out/holdout_p2/report.md`; missing values are shown as "n/a". Buttons: run detect.run on a capture already on disk (`data/sample/`, `out/bench/`; held-out paths refused) and replay a recorded session. It never imports `bench.tx_play` or `bench.pluto`. New session: `python -m demo.record_link_sim` (the scenarios of `bench.demo_link --sim`; needs `data/tables`, else `--substitute-sample-frames`, labelled in the UI). Decision P2-47.
+
 ## Known limits
 - The frame decoder in the loop is gr-satellites on the station's audio. `--frames-from` (simulation) copies the source frames instead, and is labelled as such.
 - gr-satellites needs `--throttle` (real time) to timestamp the frames of an audio file. On the live bench, the frames get real reception times.

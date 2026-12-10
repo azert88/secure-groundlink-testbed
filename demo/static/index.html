@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure Ground-Link Testbed - demo (read-only)</title>
+<style>
+:root { --bg:#0E1A2E; --panel:#14233B; --line:#24385A; --fg:#F5F6F2; --dim:#A9B3C2; --acc:#3CC9BE; --org:#F0A93B; --red:#E5604D; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, "Segoe UI", sans-serif; }
+header { display:flex; align-items:center; gap:14px; padding:12px 20px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+header h1 { font-size:17px; margin:0 8px 0 0; font-weight:600; }
+.pill { padding:5px 12px; border:1px solid var(--line); border-radius:16px; background:var(--panel); font-size:18px; }
+.pill b { color:var(--dim); font-weight:500; margin-right:6px; }
+.pill[hidden] { display:none; }
+#banner { font-size:20px; font-weight:800; letter-spacing:.12em; padding:6px 18px; border-radius:6px; border:2px solid var(--org); color:var(--org); }
+#banner.live { border-color:var(--red); color:var(--red); }
+#banner.rec { border-color:var(--acc); color:var(--acc); }
+#banner[hidden] { display:none; }
+nav.pages { margin-left:auto; display:flex; gap:6px; }
+nav.pages button { font-size:18px; color:var(--fg); border-color:var(--line); }
+nav.pages button.on { border-color:var(--acc); color:var(--acc); }
+.ok { color:var(--acc); } .warn { color:var(--org); } .bad { color:var(--red); } .na { color:var(--dim); }
+main { display:grid; grid-template-columns: 1.15fr 1fr; gap:16px; padding:16px 20px; }
+main[hidden] { display:none; }
+section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; min-width:0; }
+section h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); margin:0 0 10px; font-weight:600; }
+.controls { grid-column: 1 / -1; display:flex; gap:20px; flex-wrap:wrap; align-items:flex-end; }
+.controls label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--dim); }
+select, button { background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font:inherit; }
+button { border-color:var(--acc); color:var(--acc); cursor:pointer; }
+button:disabled { opacity:.45; cursor:default; }
+#verdict { grid-column: 1 / -1; display:flex; align-items:center; gap:24px; padding:20px 24px; border-width:2px; }
+#verdict .big { font-size:46px; font-weight:800; letter-spacing:.04em; min-width:330px; }
+#verdict .reason { font-size:15px; }
+#verdict .sub { color:var(--dim); font-size:18px; margin-top:6px; }
+#scenbar { grid-column: 1 / -1; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+#scenbar[hidden] { display:none; }
+#scenbar button { color:var(--fg); border-color:var(--line); font-size:18px; padding:6px 14px; }
+#scenbar button.on { border-color:var(--acc); color:var(--acc); }
+#scenbar button.play { border-color:var(--acc); color:var(--acc); margin-left:auto; }
+#scen-explain { grid-column: 1 / -1; font-size:18px; }
+#scen-explain[hidden] { display:none; }
+#scen-explain .h { font-size:22px; font-weight:700; }
+#scen-explain .e { color:var(--dim); margin-top:4px; }
+table { width:100%; border-collapse:collapse; font-size:12.5px; }
+th, td { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); white-space:nowrap; }
+th { color:var(--dim); font-weight:500; }
+#journal { font-size:18px; }
+#journal td.why { white-space:normal; }
+#journal thead th { position:sticky; top:0; background:var(--panel); z-index:1; }
+#journal tr.rej td { background:rgba(229,96,77,.16); }
+#journal tr.rej td:first-child { box-shadow: inset 4px 0 0 var(--red); }
+#journal tr.miss td { background:rgba(240,169,59,.16); color:var(--org); }
+.scroll { max-height:330px; overflow:auto; }
+ul.alerts { list-style:none; padding:0; margin:0; max-height:300px; overflow:auto; font-size:18px; }
+ul.alerts li { padding:6px 8px; border-left:3px solid var(--org); margin-bottom:6px; background:var(--bg); white-space:normal; }
+.kv { display:grid; grid-template-columns: max-content 1fr; gap:4px 14px; font-size:18px; }
+.kv span:nth-child(odd) { color:var(--dim); }
+canvas { width:100%; height:240px; display:block; background:var(--bg); border-radius:6px; }
+.note { color:var(--dim); font-size:18px; margin-top:6px; }
+.wide { grid-column: 1 / -1; }
+#strip { display:flex; flex-wrap:wrap; gap:6px; min-height:120px; align-content:flex-start; align-items:flex-start; }
+.sq { width:76px; min-height:64px; padding:4px 2px; border-radius:6px; display:flex; flex-direction:column; justify-content:center; align-items:center;
+      font-size:18px; font-weight:700; color:#0E1A2E; position:relative; }
+.sq small { display:block; font-size:12px; font-weight:600; line-height:1.15; text-align:center; max-width:100%; overflow-wrap:anywhere; }
+.sq.acc { background:var(--acc); }
+.sq.rej { background:var(--red); color:var(--fg); outline:3px solid var(--fg); outline-offset:-3px; }
+.sq.miss { background:transparent; border:3px dashed var(--org); color:var(--org); }
+.sq small.src { font-weight:500; font-style:italic; }
+.legend { display:flex; gap:18px; margin-top:10px; font-size:18px; color:var(--dim); flex-wrap:wrap; }
+.legend i { display:inline-block; width:16px; height:16px; border-radius:3px; vertical-align:-2px; margin-right:6px; }
+#results { display:block; padding:24px 40px; }
+#results table { font-size:26px; }
+#results th, #results td { padding:10px 14px; }
+#results h2 { font-size:22px; margin-top:20px; }
+#results .note { font-size:20px; }
+body.present .controls, body.present #txsec, body.present .tech { display:none !important; }
+body.present { height:100vh; overflow:hidden; display:flex; flex-direction:column; }
+body.present header { padding:8px 20px; flex:none; }
+body.present main#page-demo { flex:1; min-height:0; gap:10px; padding:10px 20px;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr); }
+body.present main#page-results { flex:1; min-height:0; overflow:auto; }
+body.present #scenbar button { padding:4px 12px; }
+body.present #scen-explain .h { font-size:20px; }
+body.present #scen-explain .e { margin-top:0; }
+body.present #verdict { padding:8px 20px; }
+body.present #verdict .big { font-size:40px; }
+body.present #verdict .sub { margin-top:2px; }
+body.present section { padding:8px 14px; }
+body.present section h2 { margin-bottom:6px; }
+body.present #strip { min-height:0; }
+body.present .legend { margin-top:6px; }
+body.present ul.alerts { max-height:190px; }
+body.present #page-demo > section:nth-of-type(n+4) { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+body.present #journal-box { flex:1; min-height:0; max-height:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Secure Ground-Link Testbed</h1>
+  <div id="banner" hidden></div>
+  <div class="pill" id="st-emitter" hidden><b>pib · emitter</b><span></span></div>
+  <div class="pill" id="st-link" hidden><b>link</b><span></span></div>
+  <div class="pill" id="st-receiver" hidden><b>pia · receiver</b><span></span></div>
+  <div class="pill" id="st-detector" hidden><b>detector</b><span></span></div>
+  <div class="pill tech"><b>mode</b><span class="ok">read-only, never transmits</span></div>
+  <nav class="pages"><button id="pg-demo" class="on">Demo</button><button id="pg-results">Results</button></nav>
+</header>
+<main id="page-demo">
+  <section class="controls">
+    <label>Recorded session (link simulation)
+      <select id="sel-session"></select></label>
+    <label>Replay speed
+      <select id="sel-speed"><option value="400">slow</option><option value="150" selected>normal</option><option value="30">fast</option></select></label>
+    <span style="width:24px"></span>
+    <label>Capture already on disk (receive side)
+      <select id="sel-capture"></select></label>
+    <button id="btn-detect">Run detection on capture</button>
+    <label>Detection result (detect.run JSON)
+      <select id="sel-detect"></select></label>
+    <span class="note" id="busy"></span>
+  </section>
+
+  <div id="scenbar" hidden></div>
+  <div id="scen-explain" hidden></div>
+
+  <section id="verdict">
+    <div class="big na" id="v-big">n/a</div>
+    <div><div class="reason" id="v-reason">Select a recorded session or a detection result.</div>
+      <div class="sub" id="v-sub"></div></div>
+  </section>
+
+  <section id="vis">
+    <h2 id="vis-title">Frames</h2>
+    <div id="strip-box" hidden><div id="strip"></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>accepted</span><span><i style="background:var(--red)"></i>rejected (reason)</span>
+        <span><i style="border:2px dashed var(--org)"></i>missing (lost or jammed)</span></div></div>
+    <div id="spec-box" hidden><canvas id="spec" width="900" height="240"></canvas><div class="note" id="spec-note"></div></div>
+  </section>
+
+  <section>
+    <h2>Alerts</h2>
+    <ul class="alerts" id="alerts"><li class="na" style="border-color:var(--line)">n/a</li></ul>
+  </section>
+
+  <section>
+    <h2>Provenance journal (per frame)</h2>
+    <div class="scroll" id="journal-box"><table id="journal"><thead><tr><th>rx (s)</th><th>counter</th><th>epoch</th><th>HMAC</th>
+      <th>decision</th><th>source</th><th>frame time (UTC)</th></tr></thead><tbody><tr><td class="na" colspan="7">n/a</td></tr></tbody></table></div>
+    <div class="note" id="journal-note"></div>
+  </section>
+
+  <section>
+    <h2>Metrics</h2>
+    <div class="kv" id="metrics"><span class="na">n/a</span><span></span></div>
+  </section>
+
+  <section class="wide" id="txsec">
+    <h2>TX sessions logged by the operator (out/bench/sessions.jsonl)</h2>
+    <div class="scroll" style="max-height:180px"><table id="txlog"><tbody><tr><td class="na">n/a</td></tr></tbody></table></div>
+  </section>
+</main>
+<main id="page-results" hidden>
+  <section id="results" class="wide"><div class="na">n/a</div></section>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const missing = (v) => v === null || v === undefined || v === "" || (typeof v === "number" && !isFinite(v));
+const na = (v, unit) => missing(v) ? '<span class="na">n/a</span>' : esc(v) + (unit ? " " + unit : "");
+const VCLS = {ACCEPT: "ok", QUARANTINE: "warn", FLAG: "warn", REJECT: "bad"};
+const QS = new URLSearchParams(location.search);
+const PRESENT = QS.get("present") === "1";
+// Short button names: words taken from the scenario titles recorded in the session (bench.demo_link TITLES).
+// Shown only if every keyword below occurs in that session's title; otherwise the letter alone.
+const SHORT = {clean: ["clean pass", ["clean", "pass"]], a: ["earlier pass replay", ["earlier", "pass", "replay"]],
+  b: ["in-pass replay", ["replay", "inside", "pass"]], c: ["forged frame", ["forged", "frame"]],
+  d: ["frames dropped", ["frames", "dropped"]], d_strict: ["strict rule drop", ["strict", "rule", "drop"]],
+  e: ["key guess", ["guesses", "key"]]};
+function shortName(sc) {
+  const s = SHORT[sc.attack], t = String(sc.title || "").toLowerCase();
+  return s && sc.title && s[1].every((w) => t.includes(w)) ? s[0] : null;
+}
+if (PRESENT) document.body.classList.add("present");
+let IDX = null, VIEW = null, SCEN = 0, TIMER = null;
+
+async function getJSON(url, opt) {
+  const r = await fetch(url, opt);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+function fillSelect(sel, items, label) {
+  sel.innerHTML = items.length ? items.map((x) => `<option value="${esc(x.v)}">${esc(x.t)}</option>`).join("")
+    : `<option value="">${esc(label)}</option>`;
+  sel.disabled = !items.length;
+}
+function pill(id, html) { const p = $(id); p.hidden = !html; if (html) p.querySelector("span").innerHTML = html; }
+
+function renderStatus(st) {
+  const e = st.emitter || {};
+  pill("st-emitter", e.state ? `<span class="${e.state === "completed" ? "ok" : "warn"}">${esc(e.state)}</span>` +
+    (missing(e.utc) ? "" : ` ${esc(e.utc)}`) + (missing(e.gain_db) ? "" : ` · gain ${esc(e.gain_db)} dB`) : "");
+  pill("st-link", VIEW && VIEW.kind === "link" ? `<span class="ok">${VIEW.substitute_frames ? "simulated, substitute frames" : "simulated"}</span>` +
+    (missing(VIEW.recorded_utc) ? "" : ` · recorded ${esc(VIEW.recorded_utc)}`) : "");
+  const r = st.receiver || {};
+  pill("st-receiver", r.last_capture ? esc(r.last_capture) + (missing(r.utc) ? "" : ` · ${esc(r.utc)}`) : "");
+  const d = st.detector;
+  pill("st-detector", d ? `<span class="${d.lock_ok ? "ok" : "bad"}">${d.lock_ok ? "signed models verified" : "lock: " + esc(d.message)}</span>` : "");
+  const b = $("banner"), mode = VIEW && VIEW.mode;
+  b.hidden = !mode; b.textContent = mode || "";
+  b.className = !mode ? "" : mode.startsWith("LIVE") ? "live" : mode.startsWith("RECORDING") ? "rec" : "";
+}
+
+function renderResults(h) {
+  if (!h) { $("results").innerHTML = '<div class="na">n/a (eval/out/holdout_p2/report.md not found)</div>'; return; }
+  const rows = (arr) => arr.map((r) => `<tr><td>${esc(r.metric)}</td><td>${na(r.v1)}</td><td>${na(r.v21)}</td></tr>`).join("");
+  $("results").innerHTML = `<h2 style="margin-top:0">Held-out test (Phase 2): false alarms (clean + benign recordings not accepted)</h2>
+    <table><thead><tr><th>scope</th><th>replay v1</th><th>replay v2.1</th></tr></thead><tbody>${rows(h.false_alarms)}</tbody></table>
+    <h2>Detection</h2>
+    <table><thead><tr><th>family: metric</th><th>replay v1</th><th>replay v2.1</th></tr></thead><tbody>${rows(h.detection)}</tbody></table>
+    <div class="note">Copied from ${esc(h.source)} · run ${na(h.run)} (${na(h.label)}), started ${na(h.started_utc)}, status ${na(h.status)}. k/n = rate [Wilson 95 %].</div>`;
+}
+
+function renderTx(tx) {
+  $("txsec").hidden = !tx.length;
+  if (!tx.length) return;
+  const k = ["utc_start", "utc_end", "device", "mode", "center_hz", "tx_gain_db", "tx_gain_readback_db", "tx_gain_after_db", "declared_attenuation_db", "status", "error"];
+  $("txlog").innerHTML = `<thead><tr>${k.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>` +
+    tx.slice().reverse().map((r) => `<tr>${k.map((x) => `<td>${na(r[x])}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+
+function setCard(card, sub) {
+  const v = card && card.verdict;
+  $("v-big").textContent = v || "n/a";
+  $("v-big").className = "big " + (VCLS[v] || "na");
+  $("verdict").style.borderColor = v ? `var(--${{ok: "acc", warn: "org", bad: "red"}[VCLS[v]] || "line"})` : "var(--line)";
+  $("v-reason").innerHTML = card && card.reason ? esc(card.reason) : na(null);
+  $("v-sub").innerHTML = sub || "";
+}
+function renderAlerts(alerts) {
+  $("alerts").innerHTML = alerts.length ? alerts.map((a) => `<li><b>${esc(a.name)}</b>${a.decision ? " · " + esc(a.decision) : ""}${missing(a.confidence) ? "" : " · confidence " + esc(a.confidence)}${missing(a.counter) ? "" : " · counter " + esc(a.counter)}<br>${na(a.reason)}</li>`).join("")
+    : `<li style="border-color:var(--acc)">No alert.</li>`;
+}
+function renderMetrics(kv) {
+  const shown = kv.filter(([, v]) => !missing(v[0]));
+  $("metrics").innerHTML = shown.length ? shown.map(([k, [v, u]]) => `<span>${esc(k)}</span><span>${esc(v)}${u ? " " + esc(u) : ""}</span>`).join("")
+    : '<span class="na">n/a</span><span></span>';
+}
+const hmac = (h) => h === true ? '<span class="ok">valid</span>' : h === false ? '<span class="bad">invalid</span>' : '<span class="na">not checked</span>';
+const utc = (ms) => missing(ms) ? '<span class="na">n/a</span>' : new Date(ms).toISOString().slice(11, 19);
+
+function journalRows(rows) {
+  return rows.map((j) => {
+    const miss = j.missing ? `<tr class="miss anom"><td colspan="7">${esc(j.missing)} counter(s) missing before counter ${na(j.counter)}: lost or jammed on the link, reported</td></tr>` : "";
+    const dec = j.accepted ? '<span class="ok">ACCEPT</span>'
+      : `<b class="bad">REJECT</b>: ${esc(j.reason || j.verdict)} <span class="na">(${esc(j.verdict)})</span>`;
+    return miss + `<tr class="${j.accepted ? "" : "rej anom"}"><td>${na(j.rx_s)}</td><td>${na(j.counter)}</td><td>${na(j.epoch)}</td><td>${hmac(j.hmac_valid)}</td>
+      <td class="why">${dec}</td><td>${na(j.source)}</td><td>${utc(j.t_ms)}</td></tr>`;
+  }).join("");
+}
+function strip(rows) {
+  const sq = [];
+  rows.forEach((j) => {
+    for (let k = 0; k < (j.missing || 0); k++) {
+      const c = missing(j.counter) ? "" : j.counter - j.missing + k;
+      sq.push(`<div class="sq miss" title="counter ${esc(c)} missing (lost or jammed)">${esc(c)}<small>missing</small></div>`);
+    }
+    const src = j.source === "attacker" ? '<small class="src">attacker</small>' : "";
+    const tip = `counter ${missing(j.counter) ? "n/a" : j.counter}: ${j.accepted ? "accepted" : "rejected, " + (j.reason || j.verdict)}${j.source ? " · from " + j.source : ""}`;
+    sq.push(j.accepted ? `<div class="sq acc" title="${esc(tip)}">${na(j.counter)}${src}</div>`
+      : `<div class="sq rej" title="${esc(tip)}">${missing(j.counter) ? "–" : esc(j.counter)}<small>${esc(j.verdict)}</small>${src}</div>`);
+  });
+  $("strip").innerHTML = sq.join("") || '<span class="na">n/a</span>';
+}
+function scrollJournal(replaying) {
+  const box = $("journal-box");
+  if (replaying) { box.scrollTop = box.scrollHeight; return; }
+  const a = box.querySelector("tr.anom");
+  box.scrollTop = a ? a.offsetTop - box.querySelector("thead").offsetHeight - 4 : 0;
+}
+
+function showLinkScenario(i, upto) {
+  const s = VIEW.scenarios[i];
+  if (!s) return;
+  $("scenbar").hidden = false;
+  $("scenbar").innerHTML = VIEW.scenarios.map((x, k) => `<button class="${k === i ? "on" : ""}" data-k="${k}">${esc(x.attack)}${shortName(x) ? " · " + esc(shortName(x)) : ""}</button>`).join("") +
+    `<button class="play" id="btn-replay">${TIMER ? "■ Stop" : "▶ Replay"}</button>`;
+  $("scenbar").querySelectorAll("button[data-k]").forEach((b) => b.onclick = () => { stopReplay(); SCEN = +b.dataset.k; showLinkScenario(SCEN); });
+  $("btn-replay").onclick = replay;
+  const ex = $("scen-explain"); ex.hidden = false;
+  ex.innerHTML = `<div class="h">${na(s.title)}</div>` +
+    (s.explanation ? `<div class="e">Simulated attack: ${esc(s.explanation)} · expected: ${na(s.expected_text)}</div>` : "");
+  const n = upto === undefined ? s.journal.length : upto;
+  const rows = s.journal.slice(0, n);
+  $("journal").querySelector("tbody").innerHTML = journalRows(rows) || `<tr><td class="na" colspan="7">…</td></tr>`;
+  $("journal-note").innerHTML = `<span class="tech">frames from ${na(VIEW.frames_source)}</span>` +
+    (VIEW.substitute_frames ? ' · <span class="warn">substitute frames: scenarios differ from bench.demo_link</span>' : "");
+  $("vis-title").textContent = "Frames, in reception order";
+  $("strip-box").hidden = false; $("spec-box").hidden = true;
+  strip(rows);
+  renderAlerts(s.alerts.filter((a) => rows.some((r) => r.rx_s === a.rx_s)));
+  const exp = s.as_expected === true ? '<span class="ok">as expected</span>' : s.as_expected === false ? '<span class="bad">UNEXPECTED (differs from the expected rejections)</span>' : "";
+  if (n < s.journal.length) setCard({verdict: null, reason: `Replaying ${n} / ${s.journal.length} frames…`}, "");
+  else setCard(s.card, `Signed link, receiver decision per frame · sent ${na(s.sent)}, received ${na(s.received)}, accepted ${na(s.accepted)}, missing ${na(s.missing)}` + (exp ? " · " + exp : ""));
+  scrollJournal(upto !== undefined && n < s.journal.length);
+  const m = s.metrics;
+  renderMetrics([["pass duration (frame timestamps)", [m.pass_span_s, "s"]], ["simulated air time", [m.air_s, "s"]],
+    ["simulation run time", [m.runtime_s, "s"]], ["peak memory (tracemalloc)", [m.peak_mb, "MB"]],
+    ["channel", [VIEW.channel && !missing(VIEW.channel.snr_db) ? `CFO sat ${VIEW.channel.cfo_sat_hz} Hz, attacker ${VIEW.channel.cfo_attacker_hz} Hz, SNR ${VIEW.channel.snr_db} dB` : null]]]);
+}
+
+function stopReplay() { if (TIMER) { clearInterval(TIMER); TIMER = null; } const b = $("btn-replay"); if (b) b.textContent = "▶ Replay"; }
+function replay() {
+  if (TIMER) { stopReplay(); showLinkScenario(SCEN); return; }
+  if (!VIEW || VIEW.kind !== "link") return;
+  let k = 0;
+  const total = VIEW.scenarios[SCEN].journal.length;
+  TIMER = setInterval(() => {
+    k += 1;
+    showLinkScenario(SCEN, k);
+    if (k >= total) { stopReplay(); showLinkScenario(SCEN); }
+  }, +$("sel-speed").value);
+  showLinkScenario(SCEN, 0);
+}
+
+function drawSpectrum(sp, msg, lines) {
+  const c = $("spec"), g = c.getContext("2d");
+  const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = 240 * devicePixelRatio;
+  g.clearRect(0, 0, W, H);
+  if (!sp || !sp.freq_hz || !sp.freq_hz.length) { $("spec-note").innerHTML = esc(msg || "n/a"); return; }
+  const L = 46 * devicePixelRatio, B = 26 * devicePixelRatio, T = 10 * devicePixelRatio, R = 10 * devicePixelRatio;
+  const f = sp.freq_hz, y = sp.level_db, f0 = f[0], f1 = f[f.length - 1];
+  const ymax = Math.max(sp.threshold_db + 4, ...y), ymin = Math.min(-3, ...y);
+  const X = (v) => L + (v - f0) / (f1 - f0 || 1) * (W - L - R), Y = (v) => T + (ymax - v) / (ymax - ymin) * (H - T - B);
+  g.font = `${13 * devicePixelRatio}px system-ui`; g.fillStyle = "#A9B3C2"; g.strokeStyle = "#24385A"; g.lineWidth = 1;
+  for (let v = Math.ceil(ymin / 5) * 5; v <= ymax; v += 5) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(v + " dB", 2, Y(v) + 4); }
+  for (let k = 0; k <= 5; k++) { const v = f0 + k * (f1 - f0) / 5; g.fillText((v / 1000).toFixed(1) + " kHz", X(v) - 18 * devicePixelRatio, H - 6 * devicePixelRatio); }
+  (lines || []).forEach((ln) => {
+    g.fillStyle = ln.flag ? "rgba(240,169,59,.25)" : "rgba(169,179,194,.12)";
+    const a = X(ln.f_lo_hz), b = Math.max(X(ln.f_hi_hz), a + 2);
+    g.fillRect(a, T, b - a, H - T - B);
+  });
+  g.strokeStyle = "#3CC9BE"; g.lineWidth = 1.2 * devicePixelRatio; g.beginPath();
+  f.forEach((v, i) => (i ? g.lineTo(X(v), Y(y[i])) : g.moveTo(X(v), Y(y[i])))); g.stroke();
+  g.strokeStyle = "#F0A93B"; g.setLineDash([6 * devicePixelRatio, 4 * devicePixelRatio]); g.beginPath();
+  g.moveTo(L, Y(sp.threshold_db)); g.lineTo(W - R, Y(sp.threshold_db)); g.stroke(); g.setLineDash([]);
+  const fl = (lines || []).filter((l) => l.flag);
+  $("spec-note").innerHTML = `Teal: ${esc(sp.what)}. Orange dashed: per-window threshold +${esc(sp.threshold_db)} dB; a line is flagged when more than ${esc(100 * sp.min_frac_windows)} % of windows exceed it (shaded orange; grey = line found but not flagged).` +
+    (fl.length ? ` Flagged: ${fl.map((l) => `${esc(l.f_lo_hz)}-${esc(l.f_hi_hz)} Hz`).join(", ")}.` : " No flagged line.");
+}
+
+function showDetect(v) {
+  VIEW = v; stopReplay();
+  $("scenbar").hidden = true; $("scen-explain").hidden = true;
+  setCard(v.card, `detect.run + fusion on ${na(v.obs_dir)}` + (missing(v.norad) ? "" : ` (NORAD ${esc(v.norad)})`) +
+    (missing(v.card.confidence_attacked) ? "" : ` · confidence attacked ${esc(v.card.confidence_attacked)}`) +
+    `<span class="tech"> · detectors: ${esc(v.detectors.join(", ") || "none")}` +
+    (Object.keys(v.unavailable).length ? ` · unavailable: ${esc(Object.keys(v.unavailable).join("; "))}` : "") + "</span>");
+  renderAlerts(v.alerts);
+  $("journal").querySelector("tbody").innerHTML = `<tr><td class="na" colspan="7">A SatNOGS recording carries no envelope (no counter, epoch or HMAC): see a link session.</td></tr>`;
+  $("journal-note").innerHTML = "";
+  renderMetrics([["pass duration (audio)", [v.metrics.duration_s, "s"]], ["detect.run time", [v.metrics.runtime_s, "s"]], ["peak memory (tracemalloc)", [v.metrics.peak_mb, "MB"]]]);
+  $("vis-title").textContent = "Spectrum: line screen statistic and threshold";
+  $("strip-box").hidden = true; $("spec-box").hidden = false;
+  drawSpectrum(v.spectrum, v.spectrum ? "" : "n/a: no spectrum file for this result (no audio, or JSON not written by demo.detect_capture).", v.lines);
+  renderStatus(IDX.status);
+}
+
+async function loadSession(name) {
+  if (!name) return;
+  stopReplay();
+  VIEW = await getJSON("/api/session?name=" + encodeURIComponent(name));
+  $("sel-session").value = name;
+  const want = VIEW.scenarios.findIndex((x) => x.attack === QS.get("scen"));
+  SCEN = want >= 0 ? want : 0; showLinkScenario(SCEN); renderStatus(IDX.status);
+}
+async function loadDetect(name) { if (name) showDetect(await getJSON("/api/detect?name=" + encodeURIComponent(name))); }
+
+async function refresh(keep) {
+  IDX = await getJSON("/api/index");
+  fillSelect($("sel-session"), (IDX.session_meta || []).map((s) => ({v: s.name, t: s.name + (s.substitute_frames ? " (substitute frames)" : "")})), "n/a (none in demo/sessions/)");
+  fillSelect($("sel-capture"), IDX.captures.map((c) => ({v: c.id, t: `${c.id} (${[c.audio && "audio", c.frames && "frames"].filter(Boolean).join(" + ")})`})), "n/a (no capture on disk)");
+  fillSelect($("sel-detect"), IDX.detect.map((s) => ({v: s, t: s})), "n/a (none in demo/out/)");
+  $("btn-detect").disabled = !IDX.captures.length;
+  renderStatus(IDX.status); renderResults(IDX.holdout); renderTx(IDX.tx_sessions);
+  if (keep) { $("sel-detect").value = keep; await loadDetect(keep); }
+  else if (IDX.default_session) await loadSession(IDX.default_session);
+}
+
+function page(p) {
+  $("page-demo").hidden = p !== "demo"; $("page-results").hidden = p !== "results";
+  $("pg-demo").className = p === "demo" ? "on" : ""; $("pg-results").className = p === "results" ? "on" : "";
+}
+$("pg-demo").onclick = () => page("demo");
+$("pg-results").onclick = () => page("results");
+$("sel-session").onchange = (e) => loadSession(e.target.value).catch(err);
+$("sel-detect").onchange = (e) => loadDetect(e.target.value).catch(err);
+$("btn-detect").onclick = async () => {
+  const cap = $("sel-capture").value;
+  if (!cap) return;
+  $("btn-detect").disabled = true; $("busy").textContent = "detect.run running on " + cap + " (receive side only)…";
+  try { const r = await getJSON("/api/run-detect", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({capture: cap})});
+        $("busy").textContent = ""; await refresh(r.written); }
+  catch (e) { err(e); } finally { $("btn-detect").disabled = false; }
+};
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT" || !VIEW || VIEW.kind !== "link") return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    stopReplay(); SCEN = (SCEN + (e.key === "ArrowRight" ? 1 : VIEW.scenarios.length - 1)) % VIEW.scenarios.length; showLinkScenario(SCEN);
+  } else if (e.key === " ") { e.preventDefault(); replay(); }
+});
+function err(e) { $("busy").innerHTML = `<span class="bad">${esc(e.message || e)}</span>`; if (PRESENT) console.error(e); }
+window.onresize = () => { if (VIEW && VIEW.kind === "detect") drawSpectrum(VIEW.spectrum, "", VIEW.lines); };
+refresh().catch(err);
+</script>
+</body>
+</html>
