@@ -95,6 +95,23 @@ Rigour: split by observation with test stations disjoint from training stations;
 Phase 2 version's pass criterion written before its evaluation; versions that failed their criterion are
 reported as failed (replay v2, interference v3 and v3.1, sequence v2).
 
+### 5.1 In development: a deep interference detector
+
+After the held-out run we trained a small convolutional network and averaged its score with the gradient boosting.
+Development data only, cross-validation with whole stations held out (765 recordings, 22 stations):
+
+| Metric | Deployed method | With the network |
+|---|---|---|
+| Interference recordings found, at 5 % recording false alarms | 37.3 % | **78.1 %** |
+| Attacked windows found, at 1 % window false positives | 40.9 % | **83.7 %** |
+| Worst-station window false alarms | 1.9 % | 1.9 % |
+| Evasion just below threshold | 2 % | 43 % |
+| Evasion, intermittent | 13 % | 12 % |
+
+It passed a pass criterion written beforehand, but **this is not an independent result**: the way of combining the two
+models was chosen on the same stations. It is unsigned, was not part of the held-out run, is not the default, and has
+not run on the Raspberry Pi. It needs one locked run on new observations. Source: `eval/out/v5/report.md`.
+
 ## 6. Adversarial validation and response
 
 ### 6.1 Held-out evaluation
@@ -192,7 +209,8 @@ The network test used the link as it was before the protections of section 6.2; 
 ## 9. Limits
 
 1. False alarms are high on stations the system has not seen (27.2 %).
-2. Interference detection is partial, and 0 % just below the threshold.
+2. Interference detection is partial, and 0 % just below the threshold (section 5.1: a candidate improves this on
+   development data; not yet confirmed).
 3. Only 3 of 78 TechSat-1B held-out observations had enough frames for frame attacks.
 4. Unsigned data cannot be authenticated; a careful forgery can pass.
 5. A shared link key: a stolen station can forge frames unless the source signature is used.

@@ -7,7 +7,7 @@ A defence for the satellite-to-ground link, on real SatNOGS recordings (FUNcube-
 station verifies, detectors for replay, sequence anomalies and interference on unsigned recordings, and one verdict
 with a plain-language reason: **accept / flag / quarantine**. CPU only, runs on a laptop or a Raspberry Pi 4.
 
-**Report: [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md)**
+**Report: [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md)** ([PDF](docs/PHASE2_REPORT.pdf)) · **Code map: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)**
 
 ## See it work (no hardware)
 
@@ -32,6 +32,9 @@ Windows (PowerShell): `.venv\Scripts\python -m bench.demo_link --sim`, `.venv\Sc
 | False alarms on clean and benign recordings | 19.4 % (73/376) |
 
 Intervals, per-station figures and every miss: [`eval/out/holdout_p2/report.md`](eval/out/holdout_p2/report.md).
+
+**In development:** a deep interference detector finds 78 % of interference recordings against 37 % for the current
+method, on development data only (not independent, not part of the numbers above): [`dl/README.md`](dl/README.md).
 
 ## Where each scoring criterion is answered
 
@@ -236,7 +239,7 @@ make verify                                  # signed lock of models + code
 .venv/bin/python eval/lock.py check --name fusion
 .venv/bin/python eval/results.py             # rebuilds eval/results.{md,json} from eval/out/*
 .venv/bin/python trust/envelope.py bench     # security overhead of the per-frame envelope
-.venv/bin/python -m pytest -q                # 151 tests: 150 pass on a fresh clone, 1 needs data/tables/ (5.2)
+.venv/bin/python -m pytest -q                # tests needing data/tables/ (5.2) or PyTorch are skipped
 ```
 
 ### 5.2 Rebuild everything from SatNOGS (hours; downloads about 0.7 GB)
@@ -279,17 +282,19 @@ Byte-identical rebuild of the dataset is checked by the SHA-256 fingerprints in 
 
 | path | content |
 |---|---|
-| `eval/results.md`, `eval/results.json` | the results table (detection per attack, false alarms, Pd vs SIR, evasion, latency, memory, security overhead) |
-| `eval/out/standard_test/report.md` | official standard scenario on the test split (110 attacked + 44 clean / benign recordings) |
-| `eval/out/{replay,sequence,interference,interference_v2,fusion,evasion_near_copy,trust}/` | per-detector reports, evasion, overhead |
-| `docs/PROGRESS.md` | phase-by-phase log, all decisions and their reasons, known limitations |
-| `docs/DATASET_SPEC.md`, `docs/DETECTOR_SPEC.md`, `data/DATA.md` | specifications, datasheet and provenance |
-| `detect/` | detectors (`replay_det`, `sequence_det`, `interference_det`, `line_screen`), fusion, `run.py` (entry point) |
+| [`detect/`](detect/README.md) | detectors, fusion and entry points |
+| [`trust/`](docs/SECURITY.md) | frame envelope, per-pass keys, end-of-pass marker, decision log, signed manifests |
+| [`models/`](models/README.md) | models, thresholds, signed locks, and the status of each version |
+| [`eval/`](eval/README.md) | evaluation scripts, reports (`eval/out/`) and results tables |
+| [`dl/`](dl/README.md) | deep interference detector (candidate) |
 | `attacks/` | attack and benign generators, `run_attack.py` (CLI) |
-| `trust/` | per-frame HMAC envelope (`envelope.py`), Ed25519 manifests and locks (`manifest.py`) |
-| `models/` | frozen models, thresholds, fusion config, signed locks; `keys/public/` pinned verification key |
-| `data/sample/` | 2 demo recordings (sanitized metadata: no names, no coordinates); `data/recipes/`, `data/splits.json` |
+| [`bench/`](bench/README.md) | radio and network bench |
+| `demo/`, `scripts/` | browser interface; demo and tools |
+| [`data/`](data/DATA.md) | dataset scripts, manifests, recipes, 2 sample recordings (sanitized metadata) |
 | `tests/` | pytest suite |
+| [`docs/`](docs/README.md) | report, pitch, security, specifications, decision log |
+
+How they fit together, and which command to use: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## 7. Known limitations (details in `docs/PROGRESS.md`)
 
