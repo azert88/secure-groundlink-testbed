@@ -1,0 +1,2 @@
+# Deep interference experiment only (dl/), on top of requirements.txt. Linux, NVIDIA GPU.
+torch==2.15.0

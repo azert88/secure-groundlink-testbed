@@ -69,3 +69,6 @@ models/interference_v31/** -text
 docs/GATES_PHASE2_S4.md -text
 docs/S4_PLAN.md -text
 models/gates_p2_s4/lock.json -text
+
+# unsigned candidate model; byte-exact so it can be signed later
+models/interference_v5/** -text

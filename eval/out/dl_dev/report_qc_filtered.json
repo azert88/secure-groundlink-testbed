@@ -1,0 +1,222 @@
+{
+ "folds": 5,
+ "steps": 2000,
+ "n_recordings": 765,
+ "n_stations": 22,
+ "models": {
+  "gbm_v2": {
+   "window_auc": 0.7948997511597177,
+   "window_tpr_at_1pct_fpr": 0.4055608352354984,
+   "worst_station_fpr": 0.01910307234886026,
+   "worst_station": 4272,
+   "rec_det_at_5pct_rec_fa": 0.28,
+   "rec_fa_at_that_point": 0.041666666666666664,
+   "rec_det_at_1pct_window_fa": 0.41714285714285715,
+   "rec_fa_at_1pct_window_fa": 0.1125,
+   "by": {
+    "snr_bin": {
+     "-10..0": [
+      0.664,
+      122
+     ],
+     "0..10": [
+      0.344,
+      122
+     ],
+     "10..20": [
+      0.179,
+      106
+     ],
+     "20..35": [
+      0.029,
+      175
+     ]
+    },
+    "duration": {
+     "segment": [
+      0.157,
+      299
+     ],
+     "whole pass": [
+      0.442,
+      226
+     ]
+    },
+    "norad": {
+     "25397": [
+      0.359,
+      298
+     ],
+     "39444": [
+      0.176,
+      227
+     ]
+    }
+   },
+   "n_neg_recordings": 240,
+   "n_pos_recordings": 525
+  },
+  "contrast": {
+   "window_auc": 0.529631487343962,
+   "window_tpr_at_1pct_fpr": 0.04296080503770284,
+   "worst_station_fpr": 0.01912784935579782,
+   "worst_station": 4272,
+   "rec_det_at_5pct_rec_fa": 0.2057142857142857,
+   "rec_fa_at_that_point": 0.04583333333333333,
+   "rec_det_at_1pct_window_fa": 0.28,
+   "rec_fa_at_1pct_window_fa": 0.19166666666666668,
+   "by": {
+    "snr_bin": {
+     "-10..0": [
+      0.443,
+      122
+     ],
+     "0..10": [
+      0.221,
+      122
+     ],
+     "10..20": [
+      0.113,
+      106
+     ],
+     "20..35": [
+      0.086,
+      175
+     ]
+    },
+    "duration": {
+     "segment": [
+      0.344,
+      299
+     ],
+     "whole pass": [
+      0.022,
+      226
+     ]
+    },
+    "norad": {
+     "25397": [
+      0.245,
+      298
+     ],
+     "39444": [
+      0.154,
+      227
+     ]
+    }
+   },
+   "n_neg_recordings": 240,
+   "n_pos_recordings": 525
+  },
+  "srnet": {
+   "window_auc": 0.9767507215609128,
+   "window_tpr_at_1pct_fpr": 0.8643452851471254,
+   "worst_station_fpr": 0.011818632309217047,
+   "worst_station": 4272,
+   "rec_det_at_5pct_rec_fa": 0.44952380952380955,
+   "rec_fa_at_that_point": 0.04583333333333333,
+   "rec_det_at_1pct_window_fa": 0.7485714285714286,
+   "rec_fa_at_1pct_window_fa": 0.17916666666666667,
+   "by": {
+    "snr_bin": {
+     "-10..0": [
+      0.549,
+      122
+     ],
+     "0..10": [
+      0.631,
+      122
+     ],
+     "10..20": [
+      0.462,
+      106
+     ],
+     "20..35": [
+      0.246,
+      175
+     ]
+    },
+    "duration": {
+     "segment": [
+      0.398,
+      299
+     ],
+     "whole pass": [
+      0.518,
+      226
+     ]
+    },
+    "norad": {
+     "25397": [
+      0.379,
+      298
+     ],
+     "39444": [
+      0.542,
+      227
+     ]
+    }
+   },
+   "n_neg_recordings": 240,
+   "n_pos_recordings": 525
+  },
+  "srnet_raw": {
+   "window_auc": 0.9744284277327406,
+   "window_tpr_at_1pct_fpr": 0.8738087413736444,
+   "worst_station_fpr": 0.06791171477079797,
+   "worst_station": 5155,
+   "rec_det_at_5pct_rec_fa": 0.7828571428571428,
+   "rec_fa_at_that_point": 0.04583333333333333,
+   "rec_det_at_1pct_window_fa": 0.8647619047619047,
+   "rec_fa_at_1pct_window_fa": 0.15416666666666667,
+   "by": {
+    "snr_bin": {
+     "-10..0": [
+      0.992,
+      122
+     ],
+     "0..10": [
+      0.967,
+      122
+     ],
+     "10..20": [
+      0.849,
+      106
+     ],
+     "20..35": [
+      0.469,
+      175
+     ]
+    },
+    "duration": {
+     "segment": [
+      0.682,
+      299
+     ],
+     "whole pass": [
+      0.916,
+      226
+     ]
+    },
+    "norad": {
+     "25397": [
+      0.775,
+      298
+     ],
+     "39444": [
+      0.793,
+      227
+     ]
+    }
+   },
+   "n_neg_recordings": 240,
+   "n_pos_recordings": 525
+  }
+ },
+ "gate": {
+  "a_worst_station_fpr_le_2pct": true,
+  "b_recordings_plus_0.10": true,
+  "c_windows_plus_0.10": true,
+  "pass": true
+ }
+}
