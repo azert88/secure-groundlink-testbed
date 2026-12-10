@@ -16,6 +16,7 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,14 +37,28 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def write_secret(path: Path, data: bytes) -> None:
+    """Write a key file readable by its owner only (0600)."""
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as fh:
+        fh.write(data)
+    os.chmod(path, 0o600)
+
+
+def read_secret(path: Path) -> bytes:
+    """Read a key file, first removing group / other access (a key copied with scp is often 0644)."""
+    if os.name == "posix" and os.stat(path).st_mode & 0o077:
+        os.chmod(path, 0o600)
+    return Path(path).read_bytes()
+
+
 def keygen(priv: Path = DEFAULT_PRIV, pub: Path = DEFAULT_PUB, overwrite: bool = False) -> None:
     if Path(priv).exists() and not overwrite:
         raise FileExistsError(f"{Path(priv).as_posix()} exists; refusing to overwrite")
     k = Ed25519PrivateKey.generate()
-    Path(priv).parent.mkdir(parents=True, exist_ok=True)
     Path(pub).parent.mkdir(parents=True, exist_ok=True)
-    Path(priv).write_bytes(k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
-                                           serialization.NoEncryption()))
+    write_secret(priv, k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                       serialization.NoEncryption()))
     Path(pub).write_bytes(k.public_key().public_bytes(serialization.Encoding.PEM,
                                                       serialization.PublicFormat.SubjectPublicKeyInfo))
 

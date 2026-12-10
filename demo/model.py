@@ -23,7 +23,7 @@ FORBIDDEN = ("holdout",)                           # never list or open anything
 
 # Envelope check order (trust/envelope.Verifier.verify): format -> HMAC tag -> session -> counter -> chain -> time.
 # Receiver (bench/link_signed.Receiver.receive): rollback / strict gap are decided after a tag that verified.
-TAG_VALID = {"ok", "ok_after_gap", "wrong_session", "replay", "gap", "chain", "timestamp", "rollback"}
+TAG_VALID = {"ok", "ok_after_gap", "wrong_session", "replay", "gap", "chain", "timestamp", "rollback", "stale", "bad_signature"}
 TAG_INVALID = {"bad_tag"}                          # malformed / phy_crc: tag never checked -> None (n/a)
 WHY = {"replay": "counter already used", "rollback": "session of an older pass", "bad_tag": "HMAC tag does not verify",
        "gap": "counter jump (strict rule)", "chain": "hash chain broken", "malformed": "not an envelope",

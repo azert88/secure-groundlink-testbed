@@ -190,7 +190,8 @@ def main(argv: list[str] | None = None) -> int:
         if not kp.exists():
             kp.parent.mkdir(parents=True, exist_ok=True)
             sid, key = new_session()
-            kp.write_bytes(sid + key)
+            with os.fdopen(os.open(kp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as fh:
+                fh.write(sid + key)
         raw = kp.read_bytes()
         sealer = Sealer(raw[:16], raw[16:])
         files = sorted(p for p in Path(a.demod_dir).iterdir() if p.is_file())

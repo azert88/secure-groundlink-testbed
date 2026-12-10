@@ -122,6 +122,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):  # noqa: N802
         if urlparse(self.path).path != "/api/run-detect":
             return self._send(404, {"error": "not found"})
+        # another web page can POST to 127.0.0.1: JSON forces a preflight we never answer, Host stops DNS rebinding
+        if (self.headers.get_content_type() != "application/json"
+                or self.headers.get("Host", "").split(":")[0] not in ("127.0.0.1", "localhost")):
+            return self._send(403, {"error": "request refused"})
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0) or b"{}")
         except ValueError:

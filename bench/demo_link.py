@@ -16,13 +16,13 @@ import argparse
 import os
 import sys
 import time
-from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from bench import link_attacks as A  # noqa: E402
+from bench.link_signed import fmt_time  # noqa: E402
 
 TITLES = {
     "clean": "Clean pass: the satellite's frames, no attack",
@@ -35,7 +35,8 @@ TITLES = {
 }
 WHY = {"replay": "counter already used", "rollback": "session of an older pass", "bad_tag": "HMAC tag does not verify",
        "gap": "counter jump (strict rule)", "chain": "hash chain broken", "malformed": "not an envelope",
-       "timestamp": "time goes backwards", "wrong_session": "other session", "phy_crc": "radio CRC error"}
+       "timestamp": "time goes backwards", "wrong_session": "other session", "phy_crc": "radio CRC error",
+       "stale": "too old: recorded and sent late", "bad_signature": "end of pass not signed by the source"}
 
 
 class C:
@@ -45,7 +46,8 @@ class C:
 
 
 def t_utc(ms) -> str:
-    return "--:--:--" if ms is None else datetime.fromtimestamp(ms / 1000, timezone.utc).strftime("%H:%M:%S")
+    t = fmt_time(ms)
+    return "--:--:--" if t == "-" else t
 
 
 def show(res: dict, c: C) -> None:

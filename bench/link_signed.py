@@ -13,6 +13,10 @@ Receiver per burst: PHY CRC -> envelope header -> session:
   its header; replay / rollback / bad_tag rules are unchanged. "strict" (--gap-policy strict) = the Phase 1 envelope
   rule, still the default for files (trust/envelope.py unchanged): after a missing envelope every later one is
   rejected as a gap, so one frame lost or jammed on the radio would reject the rest of the pass (denial of service).
+Security options (docs/SECURITY.md): Receiver(max_age_s=) rejects envelopes whose time is too far from the station
+clock (verdict stale: a jammed and recorded pass cannot be sent later); the sender must then stamp the sealing time
+(seal_pass(live=True)). seal_pass(close=True) adds an end-of-pass marker (trust/pass_end.py) so a cut pass shows;
+with sign_key it is signed at the source and Receiver(source_pub=) requires that signature (verdict bad_signature).
 Master key: keys/private/master.key (32 random bytes, created if missing, git-ignored, never printed).
 Frames: --obs (default 14932721, a FUNCUBE-1 pass) from data/tables/frames.csv (clean variant, hex, SHA-256 checked;
 data/sample/14932721 has no demoddata) or --demod-dir (one file per frame, sorted by name, timestamps = file order).
@@ -32,6 +36,7 @@ import json
 import struct
 import sys
 import tempfile
+import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -42,7 +47,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from bench import link_phy as PHY  # noqa: E402
-from trust.envelope import HEADER, MAGIC, OVERHEAD, Sealer, Verifier  # noqa: E402
+from trust import pass_end  # noqa: E402
+from trust.envelope import HEADER, MAGIC, OVERHEAD, TAG_LEN, Sealer, Verifier  # noqa: E402
+from trust.manifest import read_secret, write_secret  # noqa: E402
 from trust.session_keys import EpochState, RollbackError, derive_session_key, epoch_of, new_master_key  # noqa: E402
 
 NORAD = 39444
@@ -51,7 +58,8 @@ MASTER = Path("keys/private/master.key")
 FRAMES_CSV = Path("data/tables/frames.csv")
 SAMPLE_FRAMES_CSV = ROOT / "data/sample/14932721/frames.csv"  # committed fallback (fresh clone), obs 14932721 only
 VERDICTS = ("ok", "ok_after_gap", "replay", "gap", "bad_tag", "wrong_session", "chain", "timestamp", "malformed",
-            "rollback", "phy_crc")
+            "rollback", "phy_crc", "stale", "bad_signature")
+MAX_T_MS = 4_102_444_800_000                                    # year 2100
 
 
 # ------------------------------------------------------------------------------------------- inputs
@@ -81,9 +89,8 @@ def load_frames(obs_id: int = DEFAULT_OBS, demod_dir: Path | None = None, table:
 def load_or_create_master(path: Path = MASTER) -> bytes:
     path = Path(path)
     if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(new_master_key())
-    key = path.read_bytes()
+        write_secret(path, new_master_key())
+    key = read_secret(path)
     if len(key) != 32:
         raise ValueError(f"{path}: master key must be 32 bytes")
     return key
@@ -94,10 +101,15 @@ class Sender:
     def __init__(self, master: bytes, state: EpochState, norad: int = NORAD):
         self.master, self.state, self.norad = master, state, norad
 
-    def seal_pass(self, frames: list[tuple[int, bytes]]) -> list[bytes]:
+    def seal_pass(self, frames: list[tuple[int, bytes]], close: bool = False, sign_key=None,
+                  live: bool = False) -> list[bytes]:
+        """live: stamp the sealing time instead of the recorded frame time. close / sign_key: add the end marker."""
         sid, key = self.state.next_session(self.master, self.norad)
         s = Sealer(sid, key)
-        return [s.seal(f, t) for t, f in frames]
+        envs = [s.seal(f, None if live else t) for t, f in frames]
+        if close or sign_key:
+            envs.append(s.seal(pass_end.body(sid, s.counter, s.prev, sign_key), None if live else frames[-1][0]))
+        return envs
 
 
 def parse(env: bytes):
@@ -108,11 +120,15 @@ def parse(env: bytes):
 
 
 class Receiver:
-    def __init__(self, master: bytes, state: EpochState, norad: int = NORAD, gap_policy: str = "resync"):
+    def __init__(self, master: bytes, state: EpochState, norad: int = NORAD, gap_policy: str = "resync",
+                 max_age_s: float | None = None, source_pub=None, clock=time.time):
         if gap_policy not in ("strict", "resync"):
             raise ValueError("gap_policy is strict or resync")
         self.master, self.state, self.norad, self.gap_policy = master, state, norad, gap_policy
+        self.max_age_s, self.source_pub, self.clock = max_age_s, source_pub, clock
         self.sid = self.key = self.ver = None
+        self.high = -1                      # highest epoch accepted by this process, even if the state file is deleted
+        self.n_data = self.signed_from = 0
 
     def receive(self, env: bytes) -> dict:
         h = parse(env)
@@ -120,6 +136,29 @@ class Receiver:
             return {"verdict": "malformed", "accepted": False, "counter": None, "t_ms": None, "epoch": None}
         _, sid, ctr, t_ms, prev, _ = h
         info = {"counter": ctr, "t_ms": t_ms, "epoch": epoch_of(sid)}
+        if self.max_age_s is not None and abs(self.clock() - t_ms / 1000) > self.max_age_s:
+            key = derive_session_key(self.master, sid, self.norad)
+            ok, reason, _ = Verifier(sid, key, last=ctr - 1, prev=prev).verify(env)     # authentic? state untouched
+            return {"verdict": "stale" if ok else reason, "accepted": False, **info}
+        r = self._accept(env, sid, ctr, prev, info)
+        if not r["accepted"]:
+            return r
+        if r.get("new_session"):
+            self.n_data, self.signed_from = 0, ctr
+        elif r["verdict"] == "ok_after_gap":
+            self.signed_from = ctr                                  # the hash chain restarts here
+        r.pop("new_session", None)
+        body = env[HEADER.size:-TAG_LEN]
+        if not pass_end.is_end(body):
+            self.n_data += 1
+            return r
+        sig = pass_end.check(body, sid, ctr, prev, self.source_pub)
+        if sig == "bad":
+            return {"verdict": "bad_signature", "accepted": False, **info}
+        return {"verdict": "end", "accepted": True, "frames": ctr, "complete": self.n_data == ctr,
+                "source_signature": sig, "signed_from": self.signed_from, **info}
+
+    def _accept(self, env: bytes, sid: bytes, ctr: int, prev: bytes, info: dict) -> dict:
         if self.ver is not None and sid == self.sid:
             last = self.ver.last
             ok, reason, _ = self.ver.verify(env)
@@ -138,13 +177,15 @@ class Receiver:
             self.state.accept(self.master, sid, self.norad)
         except RollbackError:
             return {"verdict": "rollback", "accepted": False, **info}
+        if info["epoch"] <= self.high:
+            return {"verdict": "rollback", "accepted": False, **info}
         if ctr != 0 and self.gap_policy == "strict":
             return {"verdict": "gap", "accepted": False, **info}
         self.state.commit(sid)
-        self.sid, self.key, self.ver = sid, key, v
+        self.sid, self.key, self.ver, self.high = sid, key, v, info["epoch"]
         if ctr == 0:
-            return {"verdict": "ok", "accepted": True, **info}
-        return {"verdict": "ok_after_gap", "accepted": True, "missing": ctr, **info}
+            return {"verdict": "ok", "accepted": True, "new_session": True, **info}
+        return {"verdict": "ok_after_gap", "accepted": True, "missing": ctr, "new_session": True, **info}
 
 
 # ------------------------------------------------------------------------------------------- link
@@ -166,14 +207,25 @@ def receive_iq(rx: Receiver, detections: list[tuple], fs: int = PHY.FS) -> list[
     return rows
 
 
+def fmt_time(t_ms) -> str:
+    """HH:MM:SS, or '-'. t_ms is read from a packet before it is trusted, so it must never raise."""
+    if t_ms is None or not 0 <= t_ms < MAX_T_MS:
+        return "-"
+    return datetime.fromtimestamp(t_ms / 1000, timezone.utc).strftime("%H:%M:%S")
+
+
 def fmt_row(r: dict) -> str:
-    t = "-" if r.get("t_ms") is None else datetime.fromtimestamp(r["t_ms"] / 1000, timezone.utc).strftime("%H:%M:%S")
+    t = fmt_time(r.get("t_ms"))
     extra = f" (missing {r['missing']})" if "missing" in r else ""
+    if r["verdict"] == "end":
+        extra = (f" of pass: {r['frames']} frames, {'complete' if r['complete'] else 'INCOMPLETE'}, "
+                 f"source signature {r['source_signature']}")
     return (f"  rx {r['rx_s']:8.3f} s  epoch {'-' if r['epoch'] is None else r['epoch']:>3}  counter "
             f"{'-' if r['counter'] is None else r['counter']:>4}  frame time {t}  {r['verdict']}{extra}")
 
 
 def summary(rows: list[dict]) -> dict:
+    rows = [r for r in rows if r["verdict"] != "end"]          # the end marker is not a frame
     c = Counter(r["verdict"] for r in rows)
     acc = sum(r["accepted"] for r in rows)
     return {"received": len(rows), "accepted": acc, "missing": sum(r.get("missing", 0) for r in rows),
