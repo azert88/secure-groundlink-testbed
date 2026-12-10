@@ -1,0 +1,73 @@
+# Phase 2 held-out evaluation (eval/run_holdout_p2.py). Frozen in the holdout_p2_run lock BEFORE the held-out is opened.
+# Base: config.yaml (frozen) + data/holdout_p2/config_overlay.yaml (frozen in holdout_p2_spec) + config_overrides below.
+# Nothing here changes a detector, a threshold or a model: only paths, recipe counts and the run plan.
+
+work_dir: data/holdout_p2/work            # git-ignored: QC report, tables (frame bytes), recipes of the held-out set
+out_dir: eval/out/holdout_p2              # per-recording results + RUN_MARKER.json (first run)
+posthoc_dir: eval/out/holdout_p2_posthoc  # any later run, labelled post hoc
+report_json: eval/out/holdout_p2.json
+results_md: eval/results_p2.md
+
+recipe_seed: 20261201        # docs/HOLDOUT_P2_SPEC.md section 4: seed = SHA-256("20261201:<obs_id>:<variant_id>")
+
+# Versions run side by side on every recording (replay switch of detect/run_p2.py, lock replay_v21).
+# All share interference v2 (default model, models/interference_v2), sequence v1 and the locked fusion.
+versions: [v1, v2.1]
+excluded_versions:
+  replay v2: "no deployable threshold: its dev evaluation used a per-fold tau and E2 distance (P2-12), models/replay_v2/threshold.json never existed; choosing one now would be a new threshold, not allowed after the gate (user decision pending before freeze-run)"
+  interference v3: "failed its signed dev gate (P2-22); no lock; needs enrollment passes = other November passes (new downloads), not added (user decision 2026-12-09)"
+  interference v3.1: "failed its signed dev gate (P2-26); no lock; same enrollment issue as v3"
+  jam_v1: "bench IQ detector (mode B, zone power on the Pluto IQ); a SatNOGS audio recording has no IQ input"
+  sequence v2: "failed its Phase 1 gate (decision 100); v1 is the official sequence detector"
+
+# Frame decoder: none. Frames are the SatNOGS station demoddata/ files, exactly as in Phase 1 (decision 9,
+# docs/DATASET_SPEC.md: gr-satellites optional). The conda env below is only queried for its version (provenance).
+grsat_provenance: {conda_env: grsat, expected: "5.9.0"}
+
+# Attack families (docs/HOLDOUT_P2_SPEC.md section 4). Unknown = not used to design or tune any locked version.
+unknown_families: [evasion_cross_pass, evasion_intermittent, evasion_near_threshold, evasion_drift, evasion_strongest,
+                   near_copy]
+
+# Run plan, in this order (a part finishes a tier for its observations before the next tier starts).
+# full = audio + demoddata + metadata (Phase 1 standard test); frames_only = demoddata + metadata (Phase O).
+# near_copy = every recipe holding a replay (combo, replay, cross_pass), frames only, exact copy + 1-byte near copy.
+# T0 first: false alarms on clean + benign recordings (the headline). T2 next: frames only, short.
+tiers:
+  - {name: T0_false_alarms, groups: [clean, benign], mode: full}
+  - {name: T2_frame_attacks, groups: [replay, sequence, evasion_cross_pass, near_copy], mode: frames_only}
+  - {name: T1_standard_scenario, groups: [combo], mode: full}
+  - {name: T3_interference, groups: [interference, evasion_audio], mode: full}
+  - {name: T4_snr_grid, groups: [snrgrid], mode: full}
+# Pre-registered stopping rule: if the run must stop before the deadline, only tiers completed for every observation
+# (in every part) are reported as results; a partial tier is reported as "incomplete" with its counts, never as a result.
+
+# Parallel parts: `run --shard I/3`, I = 1..3, observations split by id (sorted ids, round robin). report merges them.
+# 3 parts, not 6: 7.7 GB RAM, about 1.0-1.4 GB per part (up to ~2.3 GB on the longest passes) -> memory risk at 6.
+# Exception to CLAUDE.md rule 2 ("one worker") for this evaluation only (user decision 2026-12-09, P2-45).
+# Pre-registered reduction (2026-12-09, written before the held-out is opened). Applied because the estimate with
+# 3 parts exceeds 8 h in total (9.2-12.7 h without it, P2-45); it removes the minimum that brings the central
+# estimate under 8 h (7.9 h; 6 + 5 would give 8.2 h): per observation, keep the first `keep[group]` full recordings
+# of combo and snrgrid in seed order (salt 20261201). Every family, every station, the TECHSAT 1B variants and all
+# frames-only / near-copy recordings (from every combo, kept or not) are kept.
+reduction:
+  enabled: true
+  keep: {combo: 5, snrgrid: 5}
+
+config_overrides:
+  download:
+    report_dir: data/holdout_p2/work          # plan.json restricted to held-out ids (bench pool and failures removed)
+    data_md: data/holdout_p2/work/HOLDOUT.md
+  qc:
+    report_csv: data/holdout_p2/work/qc_report.csv
+    report_md: data/holdout_p2/work/qc_report.md
+    report_json: data/holdout_p2/work/qc_report.json
+    review_file: data/holdout_p2/work/qc_review_none.yaml   # no manual review on the held-out (flagged = kept)
+  splits:
+    out_json: data/holdout_p2/work/splits.json
+  tables:
+    out_dir: data/holdout_p2/work/tables
+    labels_csv: data/holdout_p2/work/tables/labels.csv
+  attacks:
+    recipes_dir: data/holdout_p2/work/recipes
+    report_json: data/holdout_p2/work/recipes_report.json
+    # Phase 1 test mix (config.yaml attacks.variants, column test), unchanged; every held-out observation is "test".

@@ -1,0 +1,173 @@
+{
+ "audio_qc_pass_not_selected_keep_first": 34,
+ "created_utc": "2026-12-09T23:04:23Z",
+ "evaluated": {
+  "25397": {
+   "n_audio": 40,
+   "n_frames": 3,
+   "n_obs": 40,
+   "stations": 25,
+   "stations_new": [
+    91,
+    1710,
+    2029,
+    4349,
+    4595,
+    4702,
+    4720,
+    4768,
+    5130,
+    5263,
+    5293,
+    5307
+   ],
+   "stations_seen_phase1": [
+    431,
+    754,
+    1466,
+    1664,
+    2173,
+    2968,
+    2987,
+    3855,
+    4073,
+    4188,
+    4451,
+    4460,
+    4738
+   ]
+  },
+  "39444": {
+   "n_audio": 50,
+   "n_frames": 57,
+   "n_obs": 66,
+   "stations": 11,
+   "stations_new": [
+    2192,
+    2202,
+    3702,
+    4768,
+    5296,
+    5350
+   ],
+   "stations_seen_phase1": [
+    1664,
+    2107,
+    4272,
+    4434,
+    4806
+   ]
+  }
+ },
+ "holdout_ids": {
+  "25397": {
+   "bench_pool": 28,
+   "holdout": 78,
+   "holdout_download_failed": 0,
+   "holdout_kept": 78,
+   "planned": 106
+  },
+  "39444": {
+   "bench_pool": 24,
+   "holdout": 67,
+   "holdout_download_failed": 0,
+   "holdout_kept": 67,
+   "planned": 91
+  }
+ },
+ "locks": {
+  "fusion": "535df513cb4d6da87ff9fd1cd32afb6a2124399b2e1b5b1a8bbc6e012f2b708c",
+  "gates_p2": "5645f8e105f6b7d08c8a6f455424aa9a7329167a5c5ae81b56d4dd0b740738ff",
+  "gates_p2_v21": "266dc5da66e6ba83d7875085f53ba1ebf686a7a9021a5f6c848eb3d71b14bde0",
+  "holdout_p2_run": "15ab62decefbff6f7c07de33b5088ed41f8c65070a94d6da2e788c03d2700d2a",
+  "holdout_p2_spec": "4eeb41e7b4b7bf417aea69ed35715929acdb80a73940213b824da372f98bfff2",
+  "interference_v2": "02cdfcb8c423031ac085877b73ca0922510448581db577017697a3c1fcb01da4",
+  "replay": "01ecc240475872bab3979eba933431b0810ce747c16cde276b62cedfebcd5b99",
+  "replay_v21": "e9dea9d4d65dc2ccf34803b5dfa1c1c31541260b394cacee6e05cd90e155acd3",
+  "sequence": "43ee3dc01b835bf1b92ec384952de263cb7c6773ed02aeb9ac6359e7a2b924fa"
+ },
+ "qc_summary": {
+  "25397": {
+   "audio_reason_counts": {
+    "audio duration differs from schedule": 4
+   },
+   "f_drop_hz": {
+    "max": 18644.5,
+    "median": 11214.8,
+    "min": 11074.2
+   },
+   "f_edge_hz": {
+    "max": 10335.9,
+    "median": 10148.4,
+    "min": 10125.0
+   },
+   "frame_reason_counts": {
+    "canonical frames": 75
+   },
+   "n_audio_qc_pass": 74,
+   "n_both_pass": 3,
+   "n_canonical_frames": 234,
+   "n_flagged": 0,
+   "n_fragments": 75,
+   "n_frame_qc_pass": 3,
+   "n_in_signal_band_lines": 0,
+   "n_obs": 78,
+   "n_rewritten_frames": 64,
+   "n_selected_audio": 40,
+   "n_timing_reliable_frame_qc": 3,
+   "n_timing_unreliable_all": 0,
+   "n_timing_unreliable_frame_qc": 0
+  },
+  "39444": {
+   "audio_reason_counts": {
+    "audio duration differs from schedule": 17
+   },
+   "f_drop_hz": {
+    "max": 19535.2,
+    "median": 19535.2,
+    "min": 19535.2
+   },
+   "f_edge_hz": {
+    "max": 19523.4,
+    "median": 19523.4,
+    "min": 19523.4
+   },
+   "frame_reason_counts": {
+    "canonical frames": 10
+   },
+   "n_audio_qc_pass": 50,
+   "n_both_pass": 41,
+   "n_canonical_frames": 2741,
+   "n_flagged": 0,
+   "n_fragments": 0,
+   "n_frame_qc_pass": 57,
+   "n_in_signal_band_lines": 0,
+   "n_obs": 67,
+   "n_rewritten_frames": 0,
+   "n_selected_audio": 50,
+   "n_timing_reliable_frame_qc": 50,
+   "n_timing_unreliable_all": 8,
+   "n_timing_unreliable_frame_qc": 7
+  }
+ },
+ "recipe_seed": 20261201,
+ "recipes": {
+  "by_group": {
+   "benign": 270,
+   "clean": 106,
+   "combo": 344,
+   "evasion": 187,
+   "interference": 270,
+   "replay": 97,
+   "sequence": 120,
+   "snrgrid": 900
+  },
+  "by_split_satellite": {
+   "test/25397": 802,
+   "test/39444": 1492
+  },
+  "recipes": 2294
+ },
+ "recipes_tree_sha256": "ad73c9352fa2962e7440cfc5d8abf1904352d8fb7d6a08ab367f8422807e9d65",
+ "runtime_s": 1383.5
+}

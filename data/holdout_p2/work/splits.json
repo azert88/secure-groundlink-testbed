@@ -1,0 +1,809 @@
+{
+ "rules": "Phase 2 held-out: all observations are test",
+ "satellites": {
+  "25397": {
+   "frame_test_extra": [],
+   "name": "TECHSAT 1B",
+   "obs": {
+    "15334469": {
+     "audio": true,
+     "frames": false,
+     "station_id": 5293,
+     "timing_reliable": true
+    },
+    "15337582": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4702,
+     "timing_reliable": true
+    },
+    "15338891": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4451,
+     "timing_reliable": true
+    },
+    "15340067": {
+     "audio": true,
+     "frames": false,
+     "station_id": 5293,
+     "timing_reliable": true
+    },
+    "15346522": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4738,
+     "timing_reliable": true
+    },
+    "15371469": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4188,
+     "timing_reliable": true
+    },
+    "15392732": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4768,
+     "timing_reliable": true
+    },
+    "15398225": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4720,
+     "timing_reliable": true
+    },
+    "15398866": {
+     "audio": true,
+     "frames": false,
+     "station_id": 1466,
+     "timing_reliable": true
+    },
+    "15401723": {
+     "audio": true,
+     "frames": false,
+     "station_id": 754,
+     "timing_reliable": true
+    },
+    "15409180": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2173,
+     "timing_reliable": true
+    },
+    "15415264": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2987,
+     "timing_reliable": true
+    },
+    "15427048": {
+     "audio": true,
+     "frames": false,
+     "station_id": 431,
+     "timing_reliable": true
+    },
+    "15446596": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2968,
+     "timing_reliable": true
+    },
+    "15454484": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2987,
+     "timing_reliable": true
+    },
+    "15454699": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2968,
+     "timing_reliable": true
+    },
+    "15471988": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2173,
+     "timing_reliable": true
+    },
+    "15488621": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4768,
+     "timing_reliable": true
+    },
+    "15488806": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2968,
+     "timing_reliable": true
+    },
+    "15489128": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4188,
+     "timing_reliable": true
+    },
+    "15491666": {
+     "audio": true,
+     "frames": false,
+     "station_id": 5130,
+     "timing_reliable": true
+    },
+    "15502663": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2029,
+     "timing_reliable": true
+    },
+    "15504252": {
+     "audio": true,
+     "frames": false,
+     "station_id": 1466,
+     "timing_reliable": true
+    },
+    "15504915": {
+     "audio": true,
+     "frames": false,
+     "station_id": 1710,
+     "timing_reliable": true
+    },
+    "15505381": {
+     "audio": true,
+     "frames": false,
+     "station_id": 91,
+     "timing_reliable": true
+    },
+    "15511020": {
+     "audio": true,
+     "frames": false,
+     "station_id": 1710,
+     "timing_reliable": true
+    },
+    "15514296": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2029,
+     "timing_reliable": true
+    },
+    "15514639": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4738,
+     "timing_reliable": true
+    },
+    "15517431": {
+     "audio": true,
+     "frames": false,
+     "station_id": 431,
+     "timing_reliable": true
+    },
+    "15520948": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4460,
+     "timing_reliable": true
+    },
+    "15520971": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4349,
+     "timing_reliable": true
+    },
+    "15526716": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4073,
+     "timing_reliable": true
+    },
+    "15530868": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4595,
+     "timing_reliable": true
+    },
+    "15530970": {
+     "audio": true,
+     "frames": true,
+     "station_id": 1664,
+     "timing_reliable": true
+    },
+    "15535941": {
+     "audio": true,
+     "frames": false,
+     "station_id": 3855,
+     "timing_reliable": true
+    },
+    "15535989": {
+     "audio": true,
+     "frames": false,
+     "station_id": 5307,
+     "timing_reliable": true
+    },
+    "15539068": {
+     "audio": true,
+     "frames": false,
+     "station_id": 5263,
+     "timing_reliable": true
+    },
+    "15546390": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4349,
+     "timing_reliable": true
+    },
+    "15555307": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4451,
+     "timing_reliable": true
+    },
+    "15561174": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4595,
+     "timing_reliable": true
+    }
+   },
+   "splits": {
+    "test": [
+     15334469,
+     15337582,
+     15338891,
+     15340067,
+     15346522,
+     15371469,
+     15392732,
+     15398225,
+     15398866,
+     15401723,
+     15409180,
+     15415264,
+     15427048,
+     15446596,
+     15454484,
+     15454699,
+     15471988,
+     15488621,
+     15488806,
+     15489128,
+     15491666,
+     15502663,
+     15504252,
+     15504915,
+     15505381,
+     15511020,
+     15514296,
+     15514639,
+     15517431,
+     15520948,
+     15520971,
+     15526716,
+     15530868,
+     15530970,
+     15535941,
+     15535989,
+     15539068,
+     15546390,
+     15555307,
+     15561174
+    ]
+   },
+   "test_stations": [
+    91,
+    431,
+    754,
+    1466,
+    1664,
+    1710,
+    2029,
+    2173,
+    2968,
+    2987,
+    3855,
+    4073,
+    4188,
+    4349,
+    4451,
+    4460,
+    4595,
+    4702,
+    4720,
+    4738,
+    4768,
+    5130,
+    5263,
+    5293,
+    5307
+   ]
+  },
+  "39444": {
+   "frame_test_extra": [],
+   "name": "FUNCUBE-1",
+   "obs": {
+    "15332545": {
+     "audio": false,
+     "frames": true,
+     "station_id": 3702,
+     "timing_reliable": true
+    },
+    "15340511": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4768,
+     "timing_reliable": true
+    },
+    "15352444": {
+     "audio": true,
+     "frames": true,
+     "station_id": 5296,
+     "timing_reliable": false
+    },
+    "15352445": {
+     "audio": true,
+     "frames": true,
+     "station_id": 5296,
+     "timing_reliable": true
+    },
+    "15358455": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4272,
+     "timing_reliable": true
+    },
+    "15364801": {
+     "audio": false,
+     "frames": true,
+     "station_id": 3702,
+     "timing_reliable": true
+    },
+    "15364802": {
+     "audio": true,
+     "frames": false,
+     "station_id": 3702,
+     "timing_reliable": true
+    },
+    "15371199": {
+     "audio": true,
+     "frames": true,
+     "station_id": 5296,
+     "timing_reliable": true
+    },
+    "15374394": {
+     "audio": true,
+     "frames": true,
+     "station_id": 3702,
+     "timing_reliable": false
+    },
+    "15375463": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4434,
+     "timing_reliable": true
+    },
+    "15386455": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4434,
+     "timing_reliable": true
+    },
+    "15390631": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2192,
+     "timing_reliable": true
+    },
+    "15390632": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2192,
+     "timing_reliable": true
+    },
+    "15390634": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2192,
+     "timing_reliable": true
+    },
+    "15390635": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2192,
+     "timing_reliable": true
+    },
+    "15390636": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2192,
+     "timing_reliable": true
+    },
+    "15390638": {
+     "audio": true,
+     "frames": true,
+     "station_id": 5296,
+     "timing_reliable": true
+    },
+    "15390639": {
+     "audio": true,
+     "frames": true,
+     "station_id": 5296,
+     "timing_reliable": true
+    },
+    "15390641": {
+     "audio": true,
+     "frames": true,
+     "station_id": 5296,
+     "timing_reliable": true
+    },
+    "15390642": {
+     "audio": true,
+     "frames": true,
+     "station_id": 5296,
+     "timing_reliable": true
+    },
+    "15391285": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4272,
+     "timing_reliable": true
+    },
+    "15391480": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4768,
+     "timing_reliable": true
+    },
+    "15394258": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4434,
+     "timing_reliable": false
+    },
+    "15394449": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2107,
+     "timing_reliable": true
+    },
+    "15399988": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2202,
+     "timing_reliable": false
+    },
+    "15401650": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4434,
+     "timing_reliable": true
+    },
+    "15404179": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2202,
+     "timing_reliable": false
+    },
+    "15414384": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2202,
+     "timing_reliable": true
+    },
+    "15426916": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2107,
+     "timing_reliable": true
+    },
+    "15428074": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2202,
+     "timing_reliable": true
+    },
+    "15433111": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4806,
+     "timing_reliable": true
+    },
+    "15439127": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4272,
+     "timing_reliable": true
+    },
+    "15450276": {
+     "audio": true,
+     "frames": true,
+     "station_id": 3702,
+     "timing_reliable": true
+    },
+    "15450277": {
+     "audio": false,
+     "frames": true,
+     "station_id": 3702,
+     "timing_reliable": false
+    },
+    "15450284": {
+     "audio": true,
+     "frames": true,
+     "station_id": 3702,
+     "timing_reliable": true
+    },
+    "15450291": {
+     "audio": false,
+     "frames": true,
+     "station_id": 3702,
+     "timing_reliable": true
+    },
+    "15450293": {
+     "audio": true,
+     "frames": true,
+     "station_id": 3702,
+     "timing_reliable": true
+    },
+    "15450302": {
+     "audio": false,
+     "frames": true,
+     "station_id": 3702,
+     "timing_reliable": true
+    },
+    "15458242": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4434,
+     "timing_reliable": true
+    },
+    "15471615": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4434,
+     "timing_reliable": true
+    },
+    "15475596": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2202,
+     "timing_reliable": true
+    },
+    "15475644": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2202,
+     "timing_reliable": true
+    },
+    "15478023": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4434,
+     "timing_reliable": true
+    },
+    "15487120": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4272,
+     "timing_reliable": true
+    },
+    "15488616": {
+     "audio": true,
+     "frames": false,
+     "station_id": 4768,
+     "timing_reliable": true
+    },
+    "15491407": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4272,
+     "timing_reliable": true
+    },
+    "15491565": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2107,
+     "timing_reliable": true
+    },
+    "15502433": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2107,
+     "timing_reliable": true
+    },
+    "15503945": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4272,
+     "timing_reliable": true
+    },
+    "15507891": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2202,
+     "timing_reliable": true
+    },
+    "15517291": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4272,
+     "timing_reliable": true
+    },
+    "15521448": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2107,
+     "timing_reliable": true
+    },
+    "15523824": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4272,
+     "timing_reliable": true
+    },
+    "15527139": {
+     "audio": true,
+     "frames": false,
+     "station_id": 5350,
+     "timing_reliable": true
+    },
+    "15527247": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4434,
+     "timing_reliable": false
+    },
+    "15532025": {
+     "audio": true,
+     "frames": true,
+     "station_id": 5350,
+     "timing_reliable": true
+    },
+    "15532029": {
+     "audio": true,
+     "frames": false,
+     "station_id": 5350,
+     "timing_reliable": true
+    },
+    "15532518": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4434,
+     "timing_reliable": true
+    },
+    "15535508": {
+     "audio": true,
+     "frames": true,
+     "station_id": 1664,
+     "timing_reliable": true
+    },
+    "15535678": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4272,
+     "timing_reliable": true
+    },
+    "15539604": {
+     "audio": false,
+     "frames": true,
+     "station_id": 4434,
+     "timing_reliable": true
+    },
+    "15541051": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2202,
+     "timing_reliable": true
+    },
+    "15543105": {
+     "audio": true,
+     "frames": true,
+     "station_id": 4272,
+     "timing_reliable": true
+    },
+    "15547127": {
+     "audio": true,
+     "frames": false,
+     "station_id": 2202,
+     "timing_reliable": false
+    },
+    "15550701": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2202,
+     "timing_reliable": true
+    },
+    "15551963": {
+     "audio": true,
+     "frames": true,
+     "station_id": 2107,
+     "timing_reliable": true
+    }
+   },
+   "splits": {
+    "test": [
+     15332545,
+     15340511,
+     15352444,
+     15352445,
+     15358455,
+     15364801,
+     15364802,
+     15371199,
+     15374394,
+     15375463,
+     15386455,
+     15390631,
+     15390632,
+     15390634,
+     15390635,
+     15390636,
+     15390638,
+     15390639,
+     15390641,
+     15390642,
+     15391285,
+     15391480,
+     15394258,
+     15394449,
+     15399988,
+     15401650,
+     15404179,
+     15414384,
+     15426916,
+     15428074,
+     15433111,
+     15439127,
+     15450276,
+     15450277,
+     15450284,
+     15450291,
+     15450293,
+     15450302,
+     15458242,
+     15471615,
+     15475596,
+     15475644,
+     15478023,
+     15487120,
+     15488616,
+     15491407,
+     15491565,
+     15502433,
+     15503945,
+     15507891,
+     15517291,
+     15521448,
+     15523824,
+     15527139,
+     15527247,
+     15532025,
+     15532029,
+     15532518,
+     15535508,
+     15535678,
+     15539604,
+     15541051,
+     15543105,
+     15547127,
+     15550701,
+     15551963
+    ]
+   },
+   "test_stations": [
+    1664,
+    2107,
+    2192,
+    2202,
+    3702,
+    4272,
+    4434,
+    4768,
+    4806,
+    5296,
+    5350
+   ]
+  }
+ },
+ "seed": 20261103,
+ "source": "held-out QC report"
+}

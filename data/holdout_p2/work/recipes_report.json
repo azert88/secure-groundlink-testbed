@@ -1,0 +1,1871 @@
+{
+ "by_group": {
+  "benign": 270,
+  "clean": 106,
+  "combo": 344,
+  "evasion": 187,
+  "interference": 270,
+  "replay": 97,
+  "sequence": 120,
+  "snrgrid": 900
+ },
+ "by_split_satellite": {
+  "test/25397": 802,
+  "test/39444": 1492
+ },
+ "recipes": 2294,
+ "skipped": [
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15332545,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15332545,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15332545,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15332545,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15334469,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15334469,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15334469,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15338891,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15338891,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15338891,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15340067,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15340067,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15340067,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15340511,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15340511,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15340511,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15340511,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15340511,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15340511,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "evasion_00"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15346522,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15346522,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15346522,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15364801,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15364801,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15364801,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15364801,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15364802,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15364802,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15364802,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15371469,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15371469,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15371469,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15375463,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15375463,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15375463,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15375463,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15386455,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15386455,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15386455,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15386455,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15390631,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15390631,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15390631,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15390635,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15390635,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15390635,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15390636,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_01"
+  },
+  {
+   "obs_id": 15390636,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "obs_id": 15390636,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15390636,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_03"
+  },
+  {
+   "obs_id": 15390636,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_04"
+  },
+  {
+   "obs_id": 15390636,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_05"
+  },
+  {
+   "obs_id": 15390636,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_07"
+  },
+  {
+   "obs_id": 15390636,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_08"
+  },
+  {
+   "obs_id": 15390636,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_09"
+  },
+  {
+   "obs_id": 15390636,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "evasion_01"
+  },
+  {
+   "obs_id": 15390638,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "obs_id": 15390638,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15390638,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_06"
+  },
+  {
+   "obs_id": 15390642,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "obs_id": 15390642,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_01"
+  },
+  {
+   "obs_id": 15390642,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15390642,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_03"
+  },
+  {
+   "obs_id": 15390642,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_05"
+  },
+  {
+   "obs_id": 15390642,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_06"
+  },
+  {
+   "obs_id": 15390642,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_08"
+  },
+  {
+   "obs_id": 15390642,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_09"
+  },
+  {
+   "obs_id": 15391480,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15391480,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_01"
+  },
+  {
+   "obs_id": 15391480,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15391480,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_04"
+  },
+  {
+   "obs_id": 15391480,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_09"
+  },
+  {
+   "obs_id": 15391480,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "evasion_00"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15392732,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15392732,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15392732,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15394258,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15394258,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15394258,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15394258,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15394449,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15394449,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_06"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15398866,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15398866,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15398866,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15401650,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15401650,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15401650,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15401650,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15401723,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15401723,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15401723,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15404179,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15404179,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_01"
+  },
+  {
+   "obs_id": 15404179,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_01"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15409180,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15409180,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15409180,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15415264,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15415264,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15415264,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15426916,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15426916,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15426916,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15427048,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15427048,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15427048,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_01"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_01"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_03"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_04"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_05"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_06"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_07"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_08"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_09"
+  },
+  {
+   "obs_id": 15428074,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "evasion_01"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15446596,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15446596,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15446596,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15450277,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15450277,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15450277,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15450277,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15450284,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15450284,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "obs_id": 15450284,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_01"
+  },
+  {
+   "obs_id": 15450284,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15450284,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_03"
+  },
+  {
+   "obs_id": 15450284,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_04"
+  },
+  {
+   "obs_id": 15450284,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_06"
+  },
+  {
+   "obs_id": 15450284,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_08"
+  },
+  {
+   "obs_id": 15450284,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_09"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15450291,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15450291,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15450291,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15450291,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15450302,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15450302,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15450302,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15450302,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15450302,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_01"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15450302,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15450302,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "evasion_00"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15454484,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15454484,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15454484,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15454699,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15454699,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15454699,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15458242,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15458242,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15458242,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15458242,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15471615,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15471615,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15471615,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15471615,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15471988,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15471988,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15471988,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_01"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_01"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_03"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_04"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_05"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_06"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_07"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_08"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_09"
+  },
+  {
+   "obs_id": 15475596,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "evasion_00"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_01"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_01"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_03"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_04"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_05"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_06"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_07"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_08"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_09"
+  },
+  {
+   "obs_id": 15475644,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "evasion_01"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15478023,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15478023,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15478023,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15478023,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15488616,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15488616,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15488616,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15488621,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15488621,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15488621,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15488806,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15488806,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15488806,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15489128,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15489128,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15489128,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15491407,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15491565,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15491565,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15491565,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15491666,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15491666,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15491666,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_01"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_01"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_03"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_04"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_05"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_06"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_07"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_08"
+  },
+  {
+   "obs_id": 15502433,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_09"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15502663,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15502663,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15502663,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15503945,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15503945,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_01"
+  },
+  {
+   "obs_id": 15503945,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_03"
+  },
+  {
+   "obs_id": 15503945,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_05"
+  },
+  {
+   "obs_id": 15503945,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_07"
+  },
+  {
+   "obs_id": 15503945,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_09"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15504252,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15504252,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15504252,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15504915,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15504915,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15504915,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15505381,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15505381,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15505381,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15507891,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_01"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15511020,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15511020,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15511020,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15514296,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15514296,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15514296,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15514639,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15514639,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15514639,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15517291,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "evasion_01"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15517431,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15517431,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15517431,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15520948,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15520948,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15520948,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15520971,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15520971,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15520971,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15526716,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15526716,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15526716,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15527139,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15527139,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15527139,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15527247,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15527247,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15527247,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15527247,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15530868,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15530868,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15530868,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15532029,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15532029,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15532029,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15532518,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15532518,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15532518,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15532518,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15535941,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15535941,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15535941,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15535989,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15535989,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15535989,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15539068,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15539068,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15539068,
+   "reason": "not available"
+  },
+  {
+   "group": "benign",
+   "n": 3,
+   "obs_id": 15539604,
+   "reason": "not available"
+  },
+  {
+   "group": "interference",
+   "n": 3,
+   "obs_id": 15539604,
+   "reason": "not available"
+  },
+  {
+   "group": "snrgrid",
+   "n": 10,
+   "obs_id": 15539604,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15539604,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15546390,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15546390,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15546390,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15547127,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15547127,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15547127,
+   "reason": "not available"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_01"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_01"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_03"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_04"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_05"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_06"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_07"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_08"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_09"
+  },
+  {
+   "obs_id": 15550701,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "evasion_01"
+  },
+  {
+   "obs_id": 15551963,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "replay_00"
+  },
+  {
+   "obs_id": 15551963,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_00"
+  },
+  {
+   "obs_id": 15551963,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_01"
+  },
+  {
+   "obs_id": 15551963,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_02"
+  },
+  {
+   "obs_id": 15551963,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_03"
+  },
+  {
+   "obs_id": 15551963,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_04"
+  },
+  {
+   "obs_id": 15551963,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_05"
+  },
+  {
+   "obs_id": 15551963,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_07"
+  },
+  {
+   "obs_id": 15551963,
+   "reason": "no gap holds the copied frames",
+   "variant_id": "combo_08"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15555307,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15555307,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15555307,
+   "reason": "not available"
+  },
+  {
+   "group": "replay",
+   "n": 2,
+   "obs_id": 15561174,
+   "reason": "not available"
+  },
+  {
+   "group": "sequence",
+   "n": 2,
+   "obs_id": 15561174,
+   "reason": "not available"
+  },
+  {
+   "group": "combo",
+   "n": 10,
+   "obs_id": 15561174,
+   "reason": "not available"
+  }
+ ]
+}

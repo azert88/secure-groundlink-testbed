@@ -1,0 +1,78 @@
+{
+ "errors": [],
+ "finished_utc": "2026-12-10T02:05:24Z",
+ "label": "first run",
+ "locks": {
+  "fusion": "535df513cb4d6da87ff9fd1cd32afb6a2124399b2e1b5b1a8bbc6e012f2b708c",
+  "gates_p2": "5645f8e105f6b7d08c8a6f455424aa9a7329167a5c5ae81b56d4dd0b740738ff",
+  "gates_p2_v21": "266dc5da66e6ba83d7875085f53ba1ebf686a7a9021a5f6c848eb3d71b14bde0",
+  "holdout_p2_recipes": "7f7247650bfeb9f56d876f5076effcf84436e5132065f9b93bbf6aba020e94bf",
+  "holdout_p2_run": "15ab62decefbff6f7c07de33b5088ed41f8c65070a94d6da2e788c03d2700d2a",
+  "holdout_p2_spec": "4eeb41e7b4b7bf417aea69ed35715929acdb80a73940213b824da372f98bfff2",
+  "interference_v2": "02cdfcb8c423031ac085877b73ca0922510448581db577017697a3c1fcb01da4",
+  "replay": "01ecc240475872bab3979eba933431b0810ce747c16cde276b62cedfebcd5b99",
+  "replay_v21": "e9dea9d4d65dc2ccf34803b5dfa1c1c31541260b394cacee6e05cd90e155acd3",
+  "sequence": "43ee3dc01b835bf1b92ec384952de263cb7c6773ed02aeb9ac6359e7a2b924fa"
+ },
+ "obs_ids": [
+  15337582,
+  15340511,
+  15352445,
+  15364802,
+  15374394,
+  15390631,
+  15390635,
+  15390639,
+  15391285,
+  15394258,
+  15398866,
+  15401723,
+  15414384,
+  15427048,
+  15439127,
+  15450277,
+  15450293,
+  15454699,
+  15471988,
+  15478023,
+  15488621,
+  15491407,
+  15502433,
+  15504252,
+  15507891,
+  15514639,
+  15520948,
+  15523824,
+  15527247,
+  15532025,
+  15535508,
+  15535989,
+  15541051,
+  15547127,
+  15555307
+ ],
+ "post_hoc": false,
+ "provenance": {
+  "frame_decoder": "SatNOGS station demoddata (Phase 1); gr-satellites not called",
+  "gr_satellites": {
+   "available": true,
+   "output": "gr_satellites v5.9.0\n\nCopyright 2016-2025 Daniel Estevez\n\nLicense GPL-3.0-or-later: GNU GPL version 3 or later\n<https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.",
+   "returncode": 0
+  },
+  "gr_satellites_expected": "5.9.0"
+ },
+ "run_id": "3f0b1e0b54bb",
+ "shard": [
+  3,
+  3
+ ],
+ "started_utc": "2026-12-09T23:07:53Z",
+ "status": "complete",
+ "tiers_complete": [
+  "T0_false_alarms",
+  "T2_frame_attacks",
+  "T1_standard_scenario",
+  "T3_interference",
+  "T4_snr_grid"
+ ]
+}
