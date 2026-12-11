@@ -11,7 +11,7 @@
 ![Held-out](https://img.shields.io/badge/held--out-run%20once%2C%20locked%20first-0e8a16)
 ![Data](https://img.shields.io/badge/data-SatNOGS%20CC%20BY--SA%204.0-orange)
 
-### [📄 Report (PDF)](docs/PHASE2_REPORT.pdf) · [🏆 Scorecard](#scorecard) · [⚡ Quick start](#quick-start) · [🎤 Pitch](docs/PITCH.md) · [🗺️ Code map](docs/ARCHITECTURE.md)
+### [📄 Report (PDF)](docs/PHASE2_REPORT.pdf) · [🏆 Scorecard](#scorecard) · [⚡ Quick start](#quick-start) · [🏗️ Architecture](#architecture) · [🧠 SRNet](#v5) · [🎤 Pitch](docs/PITCH.md) · [🗺️ Code map](docs/ARCHITECTURE.md)
 
 </div>
 
@@ -106,6 +106,115 @@ py -3.12 -m venv .venv
 
 ---
 
+<a id="architecture"></a>
+
+## 🏗️ System architecture
+
+<sub>Report §III (architecture & trust mechanism), §IV (signal processing & detection), §X-F (target architecture)</sub>
+
+There are two paths to **one verdict with a reason**. A **signed** stream is *proven*: it is checked frame by frame and
+every decision is logged. An **unsigned** recording is *examined*: detectors look for evidence of attack and a fusion
+step names it.
+
+<p align="center"><img src="docs/figures/paper_architecture.svg" alt="System architecture: signed streams on the left go through the envelope verifier, pass checks, end-of-pass check and chained decision log; unsigned recordings on the right go through input checks, frame and audio detectors and fusion. Shaded blocks are new in Phase 2." width="900"></p>
+
+<p align="center"><sub><b>Fig. 1 of the report.</b> Left: a signed stream is verified frame by frame, and every decision is logged. Right: an unsigned recording goes through the detectors and the fusion, which return one verdict with its reasons. Shaded blocks are new in Phase 2. Dashed: the input check is an optional entry point, and the signed lock is verified before the detectors run.</sub></p>
+
+### The same system, as code
+
+```mermaid
+flowchart LR
+    subgraph SIGNED["🔐 Signed path: prevention"]
+        direction TB
+        SRC["Satellite Pi → radio (2-FSK) or UDP<br/>bench/link_phy.py · bench/link_net.py"]
+        ENV["Per-frame envelope<br/>HMAC-SHA256 · 102 bytes<br/>envelope.py"]
+        KEY["One key per pass + epoch<br/>HKDF · anti-rollback<br/>session_keys.py"]
+        VER["Verifier · 300 s freshness<br/>bad_tag · replay · rollback · stale<br/>bench/link_signed.py"]
+        PE["End-of-pass marker<br/>frame count · optional Ed25519<br/>pass_end.py"]
+        LOG["Chained decision log<br/>HMAC over previous line<br/>provlog.py"]
+        SRC --> ENV --> KEY --> VER --> PE --> LOG
+    end
+    subgraph UNSIGNED["🔎 Unsigned path: detection"]
+        direction TB
+        LK["✍️ Ed25519 signed lock verified<br/>eval/lock.py"]
+        G["Input checks (optional)<br/>guard.py · run_secure.py"]
+        FR["Canonical frame stream<br/>canonical.py"]
+        AU["Audio front-end · Welch PSD<br/>audio_front.py · features.py"]
+        RP["Replay v2.1<br/>replay_det_v2.py"]
+        SQ["Sequence<br/>sequence_det.py"]
+        IF["Interference v2 · GBM<br/>interference_det.py"]
+        LS["Line screen<br/>line_screen.py"]
+        V5["🧠 v5 candidate · GBM + SRNet<br/>interference_v5.py · dl/model.py"]
+        FU["Fusion → accept / flag / quarantine<br/>fusion.py · naming.py"]
+        LK -.-> G --> FR & AU
+        FR --> RP & SQ
+        AU --> IF & LS
+        AU -.-> V5
+        RP & SQ & IF & LS --> FU
+        V5 -.-> FU
+    end
+    style V5 stroke-dasharray: 5 5
+    style LK stroke-dasharray: 5 5
+```
+
+<sub>Dashed: the v5 candidate replaces interference v2 only in <code>detect/run_v5.py</code>. It is unsigned and not deployed.</sub>
+
+<a id="components"></a>
+
+### Core components
+
+**🔐 Signed path: prevention** (Report §III)
+
+| Component | What it does | Code |
+|---|---|---|
+| **Per-frame envelope** | Wraps each frame with a station id, a 64-bit counter, a ms timestamp, the SHA-256 of the previous envelope and an HMAC-SHA256 tag: **102 bytes** in all. A rejected envelope leaves the verifier's state unchanged. | [`trust/envelope.py`](trust/envelope.py) |
+| **One key per pass** | `K_s = HKDF-SHA256(K_m, sid, info ‖ NORAD)`. The 16-byte session id is the pass number (*epoch*) plus 8 random bytes. A leaked pass key exposes one pass only. | [`trust/session_keys.py`](trust/session_keys.py) |
+| **Anti-rollback & freshness** | The station keeps the last accepted epoch and rejects any lower or equal one (`rollback`). On the network it also rejects frames older than 300 s (`stale`). | [`bench/link_signed.py`](bench/link_signed.py) |
+| **End-of-pass marker** | The last envelope carries the frame count, so a cut pass is reported as incomplete. An optional Ed25519 signature made by the source means a compromised station cannot forge frames. | [`trust/pass_end.py`](trust/pass_end.py) |
+| **Tamper-evident decision log** | `m_i = HMAC(K_log, m_{i-1} ‖ line_i)`. An edited or deleted line is reported at its position. | [`trust/provlog.py`](trust/provlog.py) |
+| **Trust anchor & signed locks** | Keys live in owner-only files, and a public key is pinned in the repo. Models, thresholds and detector code are listed in Ed25519-signed locks, and the detectors refuse to start if any of those files has changed. | [`eval/lock.py`](eval/lock.py), [`trust/manifest.py`](trust/manifest.py), [`keys/public/`](keys/public/) |
+| **Transports** | UDP through an attacker relay, or our own 2-FSK radio packet: 9 600 bit/s, ±4.8 kHz deviation, 96-bit preamble, 32-bit sync word, CRC-32. | [`bench/link_net.py`](bench/link_net.py), [`bench/link_phy.py`](bench/link_phy.py) |
+
+**🔎 Unsigned path: detection** (Report §IV)
+
+| Component | What it does | Code |
+|---|---|---|
+| **Input checks** | Optional hardened entry point. It checks dates, identifiers and sizes before the detectors run, and can only *raise* a verdict. | [`detect/guard.py`](detect/guard.py), [`detect/run_secure.py`](detect/run_secure.py) |
+| **Canonical frame stream** | Merges rewrites and decodes counters. The same pre-processing is used for quality control, the tables and the detectors. | [`detect/canonical.py`](detect/canonical.py), [`detect/frames_io.py`](detect/frames_io.py) |
+| **Audio front-end** | Cuts the audio into 1 s windows (hop 0.5 s) and computes a Welch PSD for each. The features describe spectral occupancy: peak-to-median ratio, peak width and persistence, flatness, entropy, kurtosis, and the deviation from the recording median and from a clean satellite template. Absolute levels are left out, because they depend on the station. | [`detect/audio_front.py`](detect/audio_front.py), [`detect/features.py`](detect/features.py) |
+| **Replay v2.1** | Exact test. It looks for the same counter with different bytes, near-copies (≤ 5 bytes changed, with at least 2 frames at the same time shift), breaks in the counter–time line, and copies of earlier passes in the station's archive. | [`detect/replay_det_v2.py`](detect/replay_det_v2.py), [`detect/frame_store_v2.py`](detect/frame_store_v2.py) |
+| **Sequence** | Scores counters and timing against the natural statistics of clean passes. It finds forged frames, swaps, deletions, duplicates, timing faults and counter jumps. | [`detect/sequence_det.py`](detect/sequence_det.py) |
+| **Interference v2** *(deployed, signed)* | The only learned detector: histogram-based gradient boosting on 12 numbers per window, smoothed over 3 of 5 windows, with isotonic calibration. | [`detect/interference_det.py`](detect/interference_det.py) |
+| **Line screen** | Finds a narrow line that persists through the pass. It is the second evidence of interference. | [`detect/line_screen.py`](detect/line_screen.py) |
+| **Fusion** | Names each alert, gives it a calibrated confidence, and applies a two-tier rule to reach **accept / flag / quarantine**, with a sentence for each alert. | [`detect/fusion.py`](detect/fusion.py), [`detect/naming.py`](detect/naming.py) |
+
+**🛰️ Operation**
+
+| Component | What it does | Code |
+|---|---|---|
+| **Mission control** | Drives the bench from one screen. It starts the sender, relay and receiver on the three machines, shows each frame as it is decided, and checks the log chain after every pass. | [`demo/mission.py`](demo/mission.py) |
+| **Signed-link simulation** | Runs the jury demo with no hardware: a clean pass, six attack scenarios and four protections. | [`bench/demo_link.py`](bench/demo_link.py) |
+| **RF safety guard** | Every TX path calls it. It caps the gain in software, and transmission is conducted only. | [`bench/safety.py`](bench/safety.py) |
+| **Entry points** | `run_p2.py` (recommended, replay v2.1) · `run_secure.py` (untrusted input) · `run_v5.py` (SRNet candidate) · `run.py` (Phase 1, frozen) | [`detect/`](detect/README.md) |
+
+<details>
+<summary><b>Target architecture: what runs today, what comes next, and the condition for each change</b> (Report Table XVII)</summary>
+
+The system of Fig. 1 keeps its structure, and each block can be replaced on its own. No planned block is counted in any
+result above.
+
+| Block | Today | Target | Condition |
+|---|---|---|---|
+| Interference | Version 2, signed | **Version 5 (GBM + SRNet)** | One locked run on new data |
+| Station reference | One template per satellite | One per station | New criterion; two attempts failed |
+| Radio link | Checked after capture | Checked live, under attack | Tests on the cable |
+| Meaconing, unsigned | Frame contents only | Radio fingerprint | Study written, nothing measured |
+| Keys | Software files | Hardware store, revocation | Not started |
+
+</details>
+
+---
+
 <a id="provenance"></a>
 
 ## 🔐 Provenance & security control
@@ -133,14 +242,6 @@ flowchart LR
 | **Spoofing** | ✅ Rejected, `bad_tag` | Sequence anomaly detected 78.3 % |
 | **Meaconing** (record, send later) | ✅ Rejected, `rollback` or `stale` | Alarm 24/25, named replay 1/25 |
 | **Frame replay** | ✅ Rejected, `replay` | Detected 97.9 % |
-
-<a id="architecture"></a>
-
-### System architecture
-
-<p align="center"><img src="docs/figures/paper_architecture.svg" alt="System architecture: signed streams on the left go through the envelope verifier, pass checks, end-of-pass check and chained decision log; unsigned recordings on the right go through input checks, frame and audio detectors and fusion. Shaded blocks are new in Phase 2." width="900"></p>
-
-<p align="center"><sub><b>Left:</b> a signed stream is verified frame by frame, and every decision is logged. <b>Right:</b> an unsigned recording goes through the detectors and the fusion, which return one verdict with its reasons. Shaded blocks are new in Phase 2.</sub></p>
 
 ### A signed pass, frame by frame
 
@@ -269,40 +370,113 @@ Every alert is a sentence an operator can read. For example, *"same bytes as fra
 
 <p align="center"><sub>A TECHSAT 1B pass before (top) and after (bottom) the standard attack. Green outlines mark the replayed audio, and the bright line is the added tone. The system found the replay and the tone, and missed the third attack, one forged frame.</sub></p>
 
+**Does the learned model earn its place?** We compared it with simple baselines on Phase 1 test stations, which were never used for training (Report Table IV):
+
+| Interference method | AUC | TPR at 1 % FPR | FPR at threshold (clean / benign) |
+|---|--:|--:|--:|
+| Energy | 0.529 | 0.033 | — |
+| Peak-to-median | 0.796 | 0.161 | — |
+| Gradient boosting v1 | 0.844 | 0.564 | 36.4 % / 34.0 % |
+| **Gradient boosting v2** *(deployed)* | **0.864** | **0.580** | **0.14 % / 0.16 %** |
+
+Scores become probabilities through isotonic regression, chosen over Platt scaling on the cross-validated Brier score. The
+expected calibration error is 0.056 for v2, against 0.164 for v1. Its successor is [SRNet / v5 ↓](#v5).
+
+---
+
 <a id="v5"></a>
 
-<details>
-<summary><b>🔬 Next interference model: v5 candidate (gradient boosting + SRNet, development data only)</b></summary>
+## 🧠 The new AI model: SRNet and interference v5
 
-Version 5 keeps the gradient boosting and adds **SRNet**, a fully convolutional network with 23 937 parameters. SRNet reads the
-spectrogram and gives one score per time-frequency cell, so an alert says *when* and *at which frequency* the interference is.
+<sub>Report §X · candidate, development data only, unsigned, not deployed</sub>
 
-<p align="center"><img src="docs/figures/paper_v5_arch.svg" alt="Interference version 5: window features feed gradient boosting, a spectrogram feeds SRNet, and the two scores are averaged before fusion." width="900"></p>
+**Why.** Interference is the weakest detector in the held-out run (51.5 %). The deployed model sees only 12 numbers per window.
+Version 5 also reads the **spectrogram itself**, where an interferer can be followed in time at its own frequency.
 
-<p align="center"><img src="docs/figures/paper_srnet.svg" alt="SRNet: stem, five residual blocks with growing time dilation, head and window score; below, the content of a residual block." width="900"></p>
+**How.** Two branches score every window, and their scores are averaged:
+
+<p align="center"><img src="docs/figures/paper_v5_arch.svg" alt="Interference version 5: window features feed gradient boosting, a spectrogram feeds SRNet, and the two scores are averaged before fusion. Shaded blocks do not exist in version 2." width="900"></p>
+
+<p align="center"><sub><b>Fig. 7.</b> Interference v5: the two branches and their average. Shaded blocks do not exist in version 2.</sub></p>
+
+```math
+s=\frac{1}{2}\left(\frac{g-m_g}{q_g-m_g}+\frac{n-m_n}{q_n-m_n}\right)
+```
+
+<sub><i>g</i>, <i>n</i>: boosting and network scores; <i>m</i>, <i>q</i>: their median and 99th percentile on clean and benign windows. The rest of the chain is unchanged: 3 of 5 windows, isotonic confidence, line screen and fusion rules. If PyTorch is absent, the station falls back to v2 and says so.</sub>
+
+### SRNet, layer by layer
+
+**SRNet** is a fully convolutional network with **23 937 parameters**. Its kernels are **long in time**, because an
+interferer lasts, and **short in frequency**, because an interferer is narrow. Dilation grows 1 → 2 → 4 → 8, so each
+output cell is judged on **99 windows (50 s) × 23 bins (≈ 540 Hz)**. It accepts any duration and any bandwidth, and gives
+**one score per time-frequency cell**, so an alert says *when* and *at which frequency* the interference is.
+
+<p align="center"><img src="docs/figures/paper_srnet.svg" alt="SRNet: input, 3x3 stem, five residual blocks with time dilation 1, 2, 4, 8, 1, a 1x1 head and a window score; below, a residual block with a 7x1 dilated time convolution, a 1x5 frequency convolution, batch norm, a 1x1 convolution 32 to 64, GELU and a 1x1 convolution 64 to 32 with a skip connection." width="900"></p>
+
+<p align="center"><sub><b>Fig. 8.</b> Top: the layers. Bottom: one residual block. Its two shaded convolutions each work along one axis.</sub></p>
+
+| Layer | Operation | Parameters | Context (T × F cells) |
+|---|---|--:|--:|
+| Input | 1 channel: level in dB minus the recording median | — | — |
+| Stem | conv 3 × 3, 32 channels | 320 | 3 × 3 |
+| Block 1–4 | residual, time dilation 1, 2, 4, 8 | 4 × 4 704 | up to 93 × 19 |
+| Block 5 | residual, dilation 1 | 4 704 | 99 × 23 |
+| Head | conv 1 × 1 → one logit per cell | 97 | 99 × 23 |
+| Window score | mean of the 3 highest cells | — | — |
+| **Total** | | **23 937** | |
+
+<sub>A residual block applies, in order: a depthwise 7 × 1 time conv (dilation <i>d</i>), a depthwise 1 × 5 frequency conv, batch norm, a 1 × 1 conv (32 → 64), GELU and a 1 × 1 conv (64 → 32), then adds the skip connection. Code: <a href="dl/model.py"><code>dl/model.py</code></a>.</sub>
+
+**Training.** The network is trained only on clean and benign spectrograms. At each step we add synthetic effects: zero
+to two interferers (tones, or noise bands of 20–200 Hz, with SIR from −10 to 30 dB), and harmless gain steps, noise
+rises and fading. Training runs for 2 000 steps on crops of 128 windows × 192 bins. Evaluation uses the recordings of the
+attack generator, not these synthetic ones. Drifting, intermittent and near-threshold interference never appear in
+training.
+
+### Results: 765 development recordings, 22 stations, five folds that leave whole stations out
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="docs/figures/paper_v5.svg" alt="Interference recordings found at 5 % recording false alarms, by SIR band: gradient boosting alone against version 5." width="100%"></td>
-<td width="50%" valign="top">
+<td width="46%" align="center"><img src="docs/figures/paper_v5.svg" alt="Interference recordings found at 5 % recording false alarms, by SIR band: gradient boosting alone against version 5." width="100%"><br><sub><b>Fig. 9.</b> Recordings found at 5 % recording false alarms, by SIR.</sub></td>
+<td width="54%" valign="top">
 
-| Dev. data, stations left out | Boosting | **v5** |
-|---|---|---|
-| Recordings found | 0.373 | **0.781** |
-| Whole-pass interference | 0.500 | 0.881 |
-| Window AUC | 0.811 | 0.966 |
-| Worst-station false alarms | 1.9 % | 1.9 % |
+| Metric | Boosting | SRNet | **v5** |
+|---|--:|--:|--:|
+| **Recordings found** | 0.373 | 0.823 | **0.781** |
+| ├ short segment | 0.278 | 0.742 | 0.706 |
+| ├ whole pass | 0.500 | 0.929 | 0.881 |
+| ├ FUNCUBE-1 | 0.216 | 0.846 | 0.819 |
+| └ TECHSAT 1B | 0.493 | 0.805 | 0.752 |
+| Attacked windows found | 0.409 | 0.878 | 0.837 |
+| Window AUC | 0.811 | 0.972 | 0.966 |
+| Worst-station false alarms | 1.9 % | ⚠️ 2.4 % | **1.9 %** |
+| Evasion: strongest bin | 0.33 | 0.72 | 0.72 |
+| Evasion: near threshold | 0.02 | 0.60 | 0.43 |
+| Evasion: drifting | 0.43 | 0.50 | 0.52 |
+| Evasion: intermittent | 0.13 | 0.13 | 0.12 |
 
 </td>
 </tr>
 </table>
 
-> [!WARNING]
-> **Not an independent result, and not deployed.** These figures come from development data only. Version 5 is unsigned
-> and has not yet had its locked run. Training: [`dl/README.md`](dl/README.md) · criterion: [`docs/GATES_PHASE2_V5.md`](docs/GATES_PHASE2_V5.md) ·
-> try it: `python detect/run_v5.py --obs-dir <folder>` (needs PyTorch).
+<sub>Recordings and evasions are counted at 5 % recording false alarms; windows and the worst station at 1 % window false alarms.</sub>
 
-</details>
+**Why both models are kept.** SRNet alone finds more, but at the worst station its false alarms exceed the 2 % limit.
+The average stays below the limit, and v5 passes all four conditions of its [criterion](docs/GATES_PHASE2_V5.md).
+Intermittent interference does not improve.
+
+**Cost.** On a PC, full detection takes 11.2 s and 14.1 s on the two samples, against 5.2 s and 7.0 s with v2. Memory
+rises from about 600 MiB to 1 100 MiB. No GPU is needed. It has not been measured on the Raspberry Pi 4, whose 1.8 GiB
+leave little margin.
+
+> [!WARNING]
+> **This is not an independent result.** The averaging rule was chosen on the same stations, after comparing nine
+> combinations. The 5 % false-alarm rate is set by the threshold on these recordings, so it cannot be compared with the
+> 19.4 % of the held-out run. On a shipped clean sample, v5 flags a faint line that is really in the recording.
+> **Next step:** sign it with `eval/lock.py`, then make one locked run on observations never read before.
+>
+> Try it: `python detect/run_v5.py --obs-dir <folder>` (needs `requirements-dl.txt`). Training and folds: [`dl/README.md`](dl/README.md).
 
 ---
 
