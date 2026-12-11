@@ -2,6 +2,8 @@
 
 ## Two paths, one verdict
 
+<p align="center"><img src="figures/paper_architecture.svg" alt="System architecture: signed streams on the left, unsigned recordings on the right; shaded blocks are new in Phase 2." width="900"></p>
+
 ```text
 SIGNED LINK (prevention)
   frames ─▶ seal (trust/envelope) ─▶ channel (radio or UDP) ─▶ verify (bench/link_signed)
@@ -21,6 +23,8 @@ UNSIGNED RECORDING (detection)
 | see the signed link block attacks | `python -m bench.demo_link --sim` | no hardware, about 15 s |
 | see an attack detected on a real recording | `python scripts/demo.py` | about 1 minute |
 | present with a browser | `python -m demo.server` | read-only, http://127.0.0.1:8765/ |
+| show the mission control dashboard | `python -m demo.mission --offline` | replays recorded sessions, http://127.0.0.1:8766/ |
+| drive the bench live from the dashboard | [`DEMO_DAY_TEAM_GUIDE.md`](DEMO_DAY_TEAM_GUIDE.md) | needs both Raspberry Pi |
 | analyse a recording | `python detect/run_p2.py --replay-version v2.1 --obs-dir <folder>` | recommended |
 | analyse a recording I do not trust | `python -m detect.run_secure --obs-dir <folder> --strict` | adds input checks |
 | try the deep interference candidate | `python detect/run_v5.py --obs-dir <folder>` | needs PyTorch, unsigned |
@@ -41,7 +45,7 @@ UNSIGNED RECORDING (detection)
 | `dl/` | training of the deep interference candidate | [`../dl/README.md`](../dl/README.md) |
 | `data/` | dataset scripts, manifests, splits, attack recipes, two sample recordings | [`../data/DATA.md`](../data/DATA.md) |
 | `bench/` | radio and network bench, TX safety guard | [`../bench/README.md`](../bench/README.md) |
-| `demo/` | browser interface and recorded sessions | |
+| `demo/` | presentation interface (`server.py`), mission control dashboard (`mission.py`), recorded sessions | [`DEMO_DAY_TEAM_GUIDE.md`](DEMO_DAY_TEAM_GUIDE.md) |
 | `scripts/` | demo, red-team probe, report export | |
 | `tests/` | pytest suite | |
 | `keys/public/` | the only key in git: it verifies the locks | private keys are never committed |

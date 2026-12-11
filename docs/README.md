@@ -8,6 +8,23 @@
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | code map: which folder does what, which command to use |
 | [`PITCH.md`](PITCH.md) | 7-minute script, live demo, likely questions |
 | [`DEMO_DAY_NETWORK.md`](DEMO_DAY_NETWORK.md) | running the live link on two Raspberry Pi over a phone hotspot |
+| [`DEMO_DAY_TEAM_GUIDE.md`](DEMO_DAY_TEAM_GUIDE.md) | demo day step by step: laptop setup, mission control, what not to touch |
+
+## Figures
+
+All in [`figures/`](figures/). The diagrams are hand-written SVG. The charts are redrawn from the result files by
+`scripts/report_figures.py` (`make report`).
+
+| File | Shows | Report |
+|---|---|---|
+| [`paper_architecture.svg`](figures/paper_architecture.svg) | system architecture, signed and unsigned paths | Fig. 1 |
+| [`paper_sir.svg`](figures/paper_sir.svg) | held-out detection against SIR | Fig. 3 |
+| [`paper_bench.svg`](figures/paper_bench.svg) | hardware bench, radio and network paths | Fig. 4 |
+| [`mission_control_oldpass.png`](figures/mission_control_oldpass.png) | mission control dashboard, live pass 14 | Fig. 5 |
+| [`paper_radio.svg`](figures/paper_radio.svg) | 16 signed frames received over radio | Fig. 6 |
+| [`paper_v5_arch.svg`](figures/paper_v5_arch.svg), [`paper_srnet.svg`](figures/paper_srnet.svg) | interference v5 and SRNet | Fig. 7, 8 |
+| [`paper_v5.svg`](figures/paper_v5.svg) | v5 against gradient boosting, by SIR | Fig. 9 |
+| [`demo_ui_replay.png`](figures/demo_ui_replay.png) | presentation interface, in-pass replay rejected | README |
 
 ## Security
 

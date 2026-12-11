@@ -2,6 +2,7 @@
   <title id="t">Architecture of SRNet</title>
   <desc id="d">Top: a one-channel spectrogram goes through a stem, five residual blocks of 32 channels with time dilation 1, 2, 4, 8 and 1, and a head that gives one score per cell, then one score per window. Bottom: content of a residual block.</desc>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9L2.5 5z"/></marker></defs>
+  <rect width="100%" height="100%" fill="#fff"/>
   <path d="M40 62l26 -15.6h5l-26 15.6z" fill="#fff" stroke="#000" stroke-width="1"/><path d="M45 62l26 -15.6v92l-26 15.6z" fill="#fff" stroke="#000" stroke-width="1"/><rect x="40" y="62" width="5" height="92" fill="#fff" stroke="#000" stroke-width="1"/>
   <text x="48.5" y="178" font-weight="bold">Input</text>
   <text x="48.5" y="193" font-size="11">1 channel</text>

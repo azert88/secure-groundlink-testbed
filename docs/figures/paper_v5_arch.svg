@@ -2,6 +2,7 @@
   <title id="t">Interference version 5</title>
   <desc id="d">The same audio feeds gradient boosting and a convolutional network; their scores are rescaled, averaged, smoothed and sent to the existing fusion.</desc>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9L2.5 5z"/></marker></defs>
+  <rect width="100%" height="100%" fill="#fff"/>
   <g fill="#fff" stroke="#000" stroke-width="1.1">
     <rect x="10" y="72" width="130" height="64" rx="3"/>
     <rect x="190" y="30" width="160" height="58" rx="3"/><rect x="400" y="30" width="150" height="58" rx="3"/>
