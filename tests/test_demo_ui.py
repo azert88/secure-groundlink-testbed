@@ -107,7 +107,7 @@ def test_server_endpoints(sim, tmp_path, monkeypatch):
         for url, data in ((base + "/api/session?name=../x.json", None),
                           (base + "/api/run-detect", json.dumps({"capture": "data/holdout_p2/raw/1"}).encode())):
             with pytest.raises(urllib.error.HTTPError) as e:
-                urllib.request.urlopen(urllib.request.Request(url, data=data))
+                urllib.request.urlopen(urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}))
             assert e.value.code in (400, 404)
     finally:
         srv.shutdown()

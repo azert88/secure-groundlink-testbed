@@ -2,6 +2,15 @@
 
 Signed link pib (satellite) -> PC (relay / attacker) -> pia (station) over UDP with `bench/link_net.py`. Nothing is transmitted by radio. Rehearsed on 2026-12-10 (`docs/BENCH_LOG.md`, decision P2-51).
 
+## 0. After updating to the `security-hardening` branch (do this the day before)
+The receiver is stricter than the one rehearsed on 2026-12-10, and **this version has not run on the Pis yet**.
+- Update the code on pib, pia and the PC together: an old sender is rejected as `stale`.
+- Both Pi clocks within 5 minutes of each other (`timedatectl` shows synchronised; the hotspot needs internet).
+- On pia, move the old log aside (it has no integrity chain): `mv out/bench_link/pia_rx.jsonl out/bench_link/pia_rx.old.jsonl`
+- If the receiver says its replay state is missing, start it once with `--init-state`.
+- To show the log cannot be edited, after a pass: `python3 -m trust.provlog out/bench_link/pia_rx.jsonl --key keys/private/link_bench.key`
+- Then rehearse all five scenarios of section 4.
+
 ## 1. Phone hotspot
 - Name: `Tsyp-demo supcom` (the Pis also know `tsyp-demo supcom`; the case does not matter).
 - Security WPA2-Personal, band 2.4 GHz, keep the phone screen on.

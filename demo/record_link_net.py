@@ -86,6 +86,8 @@ def scenario(sc: str, rows: list[dict], pia_sum: dict, recs: list[dict]) -> dict
     sent = [r for r in recs if r["action"] == "forwarded" or (r["action"].startswith("ATTACK") and r["action"] != "ATTACK dropped")]
     if len(sent) != len(rows) or [r["counter"] for r in sent] != [r["counter"] for r in rows]:
         raise SystemExit(f"{sc}: relay forwarded {len(sent)} datagrams, pia logged {len(rows)} (or counters differ)")
+    keep_i = [i for i, r in enumerate(rows) if r["verdict"] != "end"]      # the end-of-pass marker is not a frame
+    rows, sent = [rows[i] for i in keep_i], [sent[i] for i in keep_i]
     s = summary(rows)
     if s != pia_sum:
         raise SystemExit(f"{sc}: summary recomputed from pia_rx.jsonl {s} differs from pia's {pia_sum}")

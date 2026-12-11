@@ -54,3 +54,6 @@ bench/state/
 
 # S3 enrollment passes: raw files never committed (manifest, qc and plan kept)
 data/raw_enroll/*/
+
+# superseded SRNet development weights (trained before the audio QC filter was fixed, P2-56); v5 replaces them
+models/interference_dl/

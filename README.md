@@ -1,10 +1,56 @@
 # Secure Ground-Link Testbed — TSYP14 Track 1 ("Ground Truth Under Attack")
 
-Detection of **replay**, **sequence anomalies** and **narrowband interference** on real SatNOGS satellite recordings
-(FUNCUBE-1 BPSK 1k2 and TECHSAT 1B FSK 9k6), with a per-frame HMAC envelope and Ed25519-signed model manifests.
-Classical, explainable methods (frame hashes, counter-time consistency, natural-statistics tests, a gradient-boosted
-window model, a narrowband line screen) fused into one verdict per recording: **accept / flag / quarantine**, every alert
-with a plain-language reason and a calibrated confidence. CPU only.
+*Can a stored signal or sequence be authenticated?* **Signed at the source: yes. Not signed: we look for evidence of
+attack, and measure how often we find it.**
+
+A defence for the satellite-to-ground link, on real SatNOGS recordings (FUNcube-1, TechSat-1B): signed frames that the
+station verifies, detectors for replay, sequence anomalies and interference on unsigned recordings, and one verdict
+with a plain-language reason: **accept / flag / quarantine**. CPU only, runs on a laptop or a Raspberry Pi 4.
+
+**Report: [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md)** ([PDF](docs/PHASE2_REPORT.pdf)) · **Code map: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)**
+
+## See it work (no hardware)
+
+```bash
+./setup.sh                          # once; Windows: see section 1
+make link-demo                      # 15 s: forged, replayed, late and cut passes, junk packet, edited log: all blocked
+make demo                           # 1-2 min: attack two real recordings, then detect
+make ui                             # presentation interface: http://127.0.0.1:8765/
+```
+
+Windows (PowerShell): `.venv\Scripts\python -m bench.demo_link --sim`, `.venv\Scripts\python scripts\demo.py`,
+`.venv\Scripts\python -m demo.server`.
+
+## Held-out results (145 observations, detectors locked beforehand, run once)
+
+| | |
+|---|---|
+| Replay inside a pass detected | **97.9 %** (95/97) |
+| Replay changed by one byte, detected (v2.1) | **92.3 %** (430/466) |
+| Standard combined attack raises an alarm | **100 %** (183/183) |
+| Interference detected | 51.5 % (139/270); 0 % just below threshold |
+| False alarms on clean and benign recordings | 19.4 % (73/376) |
+
+Intervals, per-station figures and every miss: [`eval/out/holdout_p2/report.md`](eval/out/holdout_p2/report.md).
+
+**In development:** a deep interference detector finds 78 % of interference recordings against 37 % for the current
+method, on development data only (not independent, not part of the numbers above): [`dl/README.md`](dl/README.md).
+
+## Where each scoring criterion is answered
+
+| Phase 2 criterion (points) | Run | Read (report section) |
+|---|---|---|
+| End-to-end functional prototype (20) | `make link-demo`, `make demo`, `make ui` | 8; [`bench/README.md`](bench/README.md) |
+| Provenance / security control (15) | `make link-demo`, `make verify` | 3; [`docs/SECURITY.md`](docs/SECURITY.md) |
+| Processing & local detection (15) | `make detect OBS=<folder>` | 4, 5 |
+| Held-out standard attack & evasion (20) | `make attack OBS=<folder>` | 6; [`docs/ADVERSARIAL_ANALYSIS.md`](docs/ADVERSARIAL_ANALYSIS.md) |
+| Metrics, efficiency & accessibility (10) | `python trust/envelope.py bench` | 7; [`eval/results_p2.md`](eval/results_p2.md) |
+| Documentation & reproducibility (10) | `make test` | 10; [`docs/README.md`](docs/README.md) |
+| Pitch & technical questions (10) | | [`docs/PITCH.md`](docs/PITCH.md) |
+
+---
+
+# Details
 
 **Quick start** (from the unzipped repository folder, Python 3.11–3.14; demo about 1-2 minutes):
 - Linux (Ubuntu / Kali): `./setup.sh && make demo`
@@ -144,8 +190,11 @@ frame detectors only (the report says which detectors were unavailable). Then:
 ```bash
 make detect OBS=path/to/my_obs
 # or
-.venv/bin/python detect/run.py --obs-dir path/to/my_obs --out out/my_obs.json --md out/my_obs.md
+.venv/bin/python detect/run_p2.py --replay-version v2.1 --obs-dir path/to/my_obs --out out/my_obs.json --md out/my_obs.md
 ```
+
+Use **replay v2.1** (above): on the held-out set it detects a replay with one byte changed in 92.3 % of cases against
+28.8 % for v1, at the same false-alarm rate. `detect/run.py` is the frozen Phase 1 pipeline (v1).
 
 Output: verdict (`accept` / `flag` / `quarantine`), alerts with names (`replay`, `replay_cross_pass`, `duplicate`,
 `forged`, `swap`, `deletion`, `timing`, `counter_jump`, `interference`), reasons, calibrated confidences, per-frame and
@@ -155,6 +204,10 @@ verify (`make verify`).
 Scope: models, thresholds and natural statistics were learned for **FUNCUBE-1 (39444) and TECHSAT 1B (25397)**; other
 satellites are not supported. The replay archive holds the frames of the dataset passes, so a cross-pass replay is found
 against those passes.
+
+For a recording you do **not** trust, use the hardened entry point, which also checks the folder and its metadata and
+refuses to run on changed models: `python -m detect.run_secure --obs-dir path/to/my_obs --strict`. Security design,
+guarantees and limits: [`docs/SECURITY.md`](docs/SECURITY.md).
 
 ## 4. Attack scripts
 
@@ -186,7 +239,7 @@ make verify                                  # signed lock of models + code
 .venv/bin/python eval/lock.py check --name fusion
 .venv/bin/python eval/results.py             # rebuilds eval/results.{md,json} from eval/out/*
 .venv/bin/python trust/envelope.py bench     # security overhead of the per-frame envelope
-.venv/bin/python -m pytest -q                # 151 tests: 150 pass on a fresh clone, 1 needs data/tables/ (5.2)
+.venv/bin/python -m pytest -q                # tests needing data/tables/ (5.2) or PyTorch are skipped
 ```
 
 ### 5.2 Rebuild everything from SatNOGS (hours; downloads about 0.7 GB)
@@ -229,17 +282,19 @@ Byte-identical rebuild of the dataset is checked by the SHA-256 fingerprints in 
 
 | path | content |
 |---|---|
-| `eval/results.md`, `eval/results.json` | the results table (detection per attack, false alarms, Pd vs SIR, evasion, latency, memory, security overhead) |
-| `eval/out/standard_test/report.md` | official standard scenario on the test split (110 attacked + 44 clean / benign recordings) |
-| `eval/out/{replay,sequence,interference,interference_v2,fusion,evasion_near_copy,trust}/` | per-detector reports, evasion, overhead |
-| `docs/PROGRESS.md` | phase-by-phase log, all decisions and their reasons, known limitations |
-| `docs/DATASET_SPEC.md`, `docs/DETECTOR_SPEC.md`, `data/DATA.md` | specifications, datasheet and provenance |
-| `detect/` | detectors (`replay_det`, `sequence_det`, `interference_det`, `line_screen`), fusion, `run.py` (entry point) |
+| [`detect/`](detect/README.md) | detectors, fusion and entry points |
+| [`trust/`](docs/SECURITY.md) | frame envelope, per-pass keys, end-of-pass marker, decision log, signed manifests |
+| [`models/`](models/README.md) | models, thresholds, signed locks, and the status of each version |
+| [`eval/`](eval/README.md) | evaluation scripts, reports (`eval/out/`) and results tables |
+| [`dl/`](dl/README.md) | deep interference detector (candidate) |
 | `attacks/` | attack and benign generators, `run_attack.py` (CLI) |
-| `trust/` | per-frame HMAC envelope (`envelope.py`), Ed25519 manifests and locks (`manifest.py`) |
-| `models/` | frozen models, thresholds, fusion config, signed locks; `keys/public/` pinned verification key |
-| `data/sample/` | 2 demo recordings (sanitized metadata: no names, no coordinates); `data/recipes/`, `data/splits.json` |
+| [`bench/`](bench/README.md) | radio and network bench |
+| `demo/`, `scripts/` | browser interface; demo and tools |
+| [`data/`](data/DATA.md) | dataset scripts, manifests, recipes, 2 sample recordings (sanitized metadata) |
 | `tests/` | pytest suite |
+| [`docs/`](docs/README.md) | report, pitch, security, specifications, decision log |
+
+How they fit together, and which command to use: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## 7. Known limitations (details in `docs/PROGRESS.md`)
 
