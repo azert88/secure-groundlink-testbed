@@ -1,508 +1,666 @@
-<div class="cover">
-<p class="kicker">TSYP14 Technical Challenge · Track 1 · Phase 2 report</p>
-<h1>Ground Truth Under Attack</h1>
-<p class="sub">A secure satellite ground link: <b>sign</b> what you can, <b>detect</b> what you can't, <b>log</b> what happened.</p>
-<p class="team"><b>Team BOUZWIN</b> · IEEE SUP'COM SB · GRSS/AESS joint chapter · December 2026</p>
+<div class="title">
+
+# Authenticating Ground-Link Data, Phase 2: From Stored Recordings to a Signed Link over Radio
+
+<p class="authors"><b>Team BOUZWIN</b><br><i>IEEE SUP'COM Student Branch, GRSS/AESS joint chapter</i><br>TSYP14 Technical Challenge, Track 1, Phase 2 report, December 2026</p>
+
 </div>
 
-## 1. Summary
+<div class="abstract">
 
-Farmers, insurers and disaster teams act on satellite data. If that data is replayed or forged on its way down, the
-pipeline keeps running and nobody notices. We built a defence for that link, tested it on real recordings of two
-satellites (FUNcube-1 and TechSat-1B), and ran it between two Raspberry Pi, over a network and by radio.
+***Abstract*—Can a stored satellite signal or sequence be authenticated? In Phase 1 we built a two-line defence for the
+ground link of an Earth-observation chain: a per-frame cryptographic envelope for signed streams, and a hybrid replay,
+sequence and interference detector for unsigned SatNOGS recordings. Phase 2 turns it into a working prototype and tests it
+on new data. Two Raspberry Pi exchange signed frames over a network that an attacker controls, and over a real 2-FSK radio
+link on a cable. No attack frame was accepted on the network. By radio, 16 of 16 signed frames were accepted, and 16 of
+16 were rejected when the capture was presented again. A single locked run on 106 new observations raised an alarm on all
+183 combined standard attacks. Replays disguised by one changed byte, our main Phase 1 failure, are now named in 0.92
+[0.90, 0.94] of the cases against 0.29 before. The same run shows what still fails: 19.4 % of clean or benign recordings are
+not accepted, 27.2 % at stations never seen before, interference is found in 0.52 [0.46, 0.57] of the cases, and all three
+attacks of the standard scenario are found together in only 0.32. We then attacked our own system, found 19 weaknesses,
+fixed 12 and reduced 3. Signing costs 102 bytes and 23 µs per frame on a Raspberry Pi 4.**
 
-> **Can a stored signal or sequence be authenticated?**<br>
-> **If it was signed when it was sent: yes**, as long as the key stays secret. **If not: no.** We can only look for
-> evidence of an attack, and we measure how often we find it.
+***Index Terms*—satellite ground link, frame authentication, replay detection, narrowband interference, SatNOGS, software-defined
+radio, false alarms**
 
-<table class="tiles">
-<tr>
-<td><span class="big">16/16</span><br>signed frames accepted over a real radio link; 16/16 rejected when replayed</td>
-<td><span class="big">183/183</span><br>combined standard attacks raised an alarm</td>
-<td><span class="big">92.3 %</span><br>of disguised replays found (28.8 % with our Phase 1 detector)</td>
-<td class="weak"><span class="big">19.4 %</span><br>false alarms: our main weakness</td>
-</tr>
-</table>
-<p class="source">Tile 1: bench, 11 December, one pass on a cable. Tiles 2 to 4: held-out test on 106 new observations, detectors
-signed beforehand, run once.</p>
+</div>
 
-**What Phase 2 added to Phase 1**
+## I. Introduction and Problem Definition
 
-- A **hardware prototype**: two Raspberry Pi 4, two ADALM-PLUTO radios, and a PC that plays the attacker (section 7).
-- A **replay detector that resists disguise**, and an **independent held-out test** with 376 clean or benign recordings,
-  against 44 in Phase 1 (section 5).
-- An **attack on our own system**: 19 weaknesses found, 12 fixed, 3 reduced, 4 open (section 6).
-- **Stronger provenance**: one key per pass, freshness, end-of-pass marker, tamper-evident log (section 3).
+### A. Motivation
 
-### Where each criterion is answered
+Earth-observation services rely on data that pass through a ground segment. Replay and spoofing attacks against satellite
+ground systems have become easier as cheap software-defined radios spread [1], [2]. A manipulated recording is dangerous
+mainly because the failure is *silent*: downstream users accept it and nothing signals the change.
 
-| Phase 2 criterion | Points | Section | In one line |
-|---|---|---|---|
-| End-to-end functional prototype | 20 | 7 | signed frames between two Raspberry Pi, by radio and under live attack on a network; one command on a laptop |
-| Provenance / security control | 15 | 3 | signed frames, per-pass keys, tamper-evident log, signed models |
-| Processing and local detection | 15 | 4 | spectral features and frame checks, calibrated scores, CPU only |
-| Held-out standard attack and evasion | 20 | 5, 6 | one locked run on unseen data, then we attacked ourselves |
-| Metrics, efficiency and accessibility | 10 | 8 | detection, false alarms, latency, memory, security overhead |
-| Documentation and reproducibility | 10 | 11 | pinned dependencies, signed locks, every decision logged |
-| Pitch and technical questions | 10 | live | 7-minute script and expected questions in [`PITCH.md`](PITCH.md) |
+### B. Problem Statement
 
-## 2. Threat model and segment analysis
+Track 1 asks whether a stored signal or sequence can be authenticated. The standard test replays a valid subsequence of 5
+to 20 frames, injects one sequence anomaly, and adds narrowband interference at a hidden signal-to-interference ratio
+(SIR). The reported quantities are detection quality, false alarms, latency, memory and security overhead. Phase 2 adds a
+functional end-to-end prototype and a held-out test. Our answer has not changed since Phase 1. If a frame was signed when
+it was sent, it can be authenticated, as long as the key stays secret. If it was not, we can only look for evidence of an
+attack, and we must measure how often we find it.
 
-| Segment | Role | In scope | Trust assumption |
-|---|---|---|---|
-| Space (satellite) | produces and signs frames | signing step, emulated on a Raspberry Pi | the source and its key are trusted |
-| Downlink | radio or network | **yes**: the attacker can listen, record, jam, delay, inject, drop | not trusted |
-| Ground station | receives, verifies, detects, logs | **yes**: junk input, edited files, swapped models, stolen key | partly trusted |
-| Data user | reads verdicts and provenance | receives the verdict and its reason | not modelled |
+### C. Where Phase 1 Ended
 
-<figure>
-<img class="arch" src="figures/architecture.svg" alt="The satellite signs each frame; an attacker sits on the downlink; the ground station prevents, detects and records.">
-<figcaption><b>Figure 1.</b> Three layers on one link: prevention for signed frames, detection for unsigned recordings,
-evidence for both.</figcaption>
-</figure>
+The Phase 1 report [3] described the dataset, the detectors and the envelope, and ended with a list of measured failures.
+A replay with one modified byte per frame was never named as a replay (0 of 133). The end-to-end test had only 11
+observations from 5 stations. Interference weaker than +20 dB SIR was missed. Keys were not managed, and every attack
+existed only as a digital file. Each Phase 2 item answers one of these failures.
 
-### Who can attack
+### D. Contributions of Phase 2
+
+- A *hardware prototype*: two Raspberry Pi 4, two ADALM-PLUTO radios and a PC that plays the attacker, with the signed link
+  running over a hostile network and over a real radio path (Section VII).
+- A *stronger trust layer*: one key per pass, freshness, an end-of-pass marker and a tamper-evident decision log
+  (Section III).
+- A *replay detector that resists disguise*, obtained after a first version failed its own criterion (Section IV).
+- An *independent held-out test*, whose selection rule was signed before any download and which ran once (Section V).
+- An *adversarial review* of our own system, with the attacks reproduced before and after the fixes (Section VI).
+- *Negative results* reported in full, including every detector version that failed.
+
+### E. Paper Organisation
+
+Table I maps the Phase 2 criteria to the sections. Section IX compares the two phases and Section X lists the limits.
+
+<div class="tab">
+<p class="tcap">TABLE I<br>Phase 2 criteria and where they are answered.</p>
+
+| Criterion (points) | Section |
+|---|---|
+| End-to-end functional prototype (20) | VII |
+| Provenance / security control (15) | II, III |
+| Processing and local detection (15) | IV |
+| Held-out standard attack and evasion (20) | V, VI |
+| Metrics, efficiency, accessibility (10) | VIII |
+| Documentation and reproducibility (10) | XI |
+| Pitch and technical questions (10) | live |
+
+</div>
+
+## II. Threat Model and Segment Analysis
+
+### A. Segments and Trust
+
+We consider four segments. The *satellite* produces and signs the frames; a Raspberry Pi emulates this step, and the source
+and its key are trusted. The *downlink*, radio or network, is not trusted: the attacker can listen, record, jam, delay, inject
+and drop. The *ground station* receives, verifies, detects and logs. It is partly trusted: we consider junk input, edited
+files, swapped models and a stolen key. The *data user* receives the verdict and its reason, and is not modelled.
+
+### B. Adversary Model
+
+Phase 1 considered an attacker who modifies a stored recording. Phase 2 extends this to five attackers (Table II). The third
+one, who knows the code and tunes an attack against the learned model [4], [5], was not tested and remains a stated
+limitation.
+
+<div class="tab">
+<p class="tcap">TABLE II<br>Attackers considered and current coverage.</p>
 
 | Attacker | Can do | Covered |
 |---|---|---|
-| Radio only, near the station | jam, replay, forge, record and delay | signed link: yes, except jamming; unsigned: partly |
-| Touches files or packets after reception | edit, rename, drop, backdate | signed streams: yes; raw folders: through `run_secure.py` |
-| Knows our code and thresholds | tune an attack until it passes | **not tested with an optimising attacker** |
-| Contributes data (volunteer stations) | poison the archive or the training data | only because archive and models are frozen |
-| Controls a station or holds the key | forge valid frames | only with the optional source signature |
-
-### Four attacks, and what happens to each
-
-| Attack | How | On the signed link | On an unsigned recording (held-out) |
-|---|---|---|---|
-| **Jamming** | noise or a tone over the downlink | cannot be prevented; missing frames are reported | interference detected 51.5 % (SNR grid: 43.3 %) |
-| **Spoofing** | forged frames imitate the satellite | rejected: `bad_tag` | sequence anomaly detected 78.3 % (6 subtypes; forged frames alone not measured separately) |
-| **Meaconing** | record the real signal, send it later | rejected: `rollback` if the pass was seen, `stale` if it was jammed and held back | cross-pass replay raises an alarm 24/25, named as replay 1/25 |
-| **Frame replay** | send a valid old frame again | rejected: `replay` | 97.9 % inside a pass |
-
-We model replay on downlink frames; no uplink command channel is modelled. Confidentiality is not a goal: the telemetry
-is public. The full analysis is in [`ADVERSARIAL_ANALYSIS.md`](ADVERSARIAL_ANALYSIS.md).
-
-## 3. Architecture, trust anchor and provenance
-
-Every frame carries an HMAC tag, a counter and a timestamp. The station checks them **before** anything else looks at
-the data, and a rejected frame never changes the receiver's state.
-
-| Mechanism | What it guarantees | Since | Code |
-|---|---|---|---|
-| HMAC-SHA256 envelope, 102 bytes per frame | a forged or modified frame is rejected | Phase 1 | `trust/envelope.py` |
-| Counter and hash chain | replayed or spliced frames are rejected | Phase 1 | `trust/envelope.py` |
-| Ed25519-signed locks over models, thresholds and code | detectors refuse to run if a locked file changed | Phase 1 | `eval/lock.py`, `trust/manifest.py` |
-| One key per pass (HKDF) and epoch number | an earlier pass cannot be replayed | **Phase 2** | `trust/session_keys.py` |
-| 300 s freshness window | a jammed, recorded pass cannot be sent more than 300 s later (network link) | **Phase 2** | `bench/link_signed.py` |
-| End-of-pass marker, optional Ed25519 source signature | a cut pass shows as incomplete; a stolen station key cannot sign as the source | **Phase 2** | `trust/pass_end.py` |
-| Chained decision log | an edited, deleted or reordered line is located | **Phase 2** | `trust/provlog.py` |
-
-**Trust anchor.** Software: keys in owner-only files and a pinned public key. The challenge accepts a software or
-emulated anchor. There is no secure element and no key revocation.
-
-**The log, tested on the real one.** The station Pi wrote 155 chained lines during the attack runs of 11 December.
-We checked the original, then two damaged copies:
-
-| Log | Verdict of `python -m trust.provlog` |
-|---|---|
-| original, 155 lines | `intact` |
-| line 20 edited | `ALTERED: line 20 does not match the chain (19 lines before it are intact)` |
-| line 20 deleted | `ALTERED: line 20 does not match the chain (19 lines before it are intact)` |
-
-**Limits of the log.** Lines cut from the very end are not noticed by the chain alone, and anyone who holds the link key
-can rewrite it.
-
-## 4. Signal processing and local detection
-
-The SatNOGS recordings carry no signature, so a second layer looks for evidence in the signal and in the frames. It runs
-on one recording at a time, on a CPU, and never reads a label.
-
-### From audio to features
-
-1. One common front end prepares the audio and cuts it into one-second windows every 0.5 s.
-2. A Welch spectrum is computed per window.
-3. Each window gives features of its **spectral occupancy**: peak-to-median level, peak width, peak persistence,
-   flatness, entropy, kurtosis and deviation from the recording median.
-4. Each feature is compared with a clean template **of the satellite**, learned on training data only, and with the rest
-   of the same recording, so that a gain change cancels out.
-5. A separate line screen looks for a narrow line that persists through the pass.
-
-The demodulated frames go through **sequence analysis**: the same bytes seen twice, counters that go back, reception times
-that do not match the counter.
-
-| Detector | Method | What the operator reads |
-|---|---|---|
-| Replay | SHA-256 history of frames; counter against reception time; v2.1 also matches near copies | which frame was copied and the time shift |
-| Sequence | counter order and timing learned on normal passes | the counter or the timing that broke |
-| Interference | gradient boosting on the window features | the frequency, the width and the feature that stands out |
-| Fusion | rules over all evidence | one verdict (accept, flag, quarantine), a confidence and the reasons |
-
-<figure>
-<img class="spec" src="kali_test/15080917_standard.spectrogram.png" alt="Spectrogram of a recording before and after an attack: a bright horizontal line near 2.8 kHz and seven outlined replayed segments appear.">
-<figcaption><b>Figure 2.</b> A real TechSat-1B recording before and after the standard attack: a tone near 2.8 kHz
-(bright line) and seven replayed segments (green, marked from the truth file for this figure). The detector
-quarantined it, finding the replay and the tone. It missed the third attack, one forged frame.</figcaption>
-</figure>
-
-The station's own words for that recording: *"same bytes as frame … of this pass (+24 s) … 7 frame(s) share this
-shift"* and *"narrowband interference: strongest line at 2812 Hz is 26.9 dB above the band median (clean passes: 4.8 dB),
-23 Hz wide"*.
-
-### Does the learned model earn its place?
-
-<div class="keep">
-
-Phase 1 test stations, never used for training:
-
-| Interference detector | Window AUC | Windows found at 1 % false positives |
-|---|---|---|
-| Energy threshold (baseline) | 0.529 | 3.3 % |
-| Peak-to-median threshold (baseline) | 0.796 | 16.1 % |
-| Gradient boosting, version 1 | 0.844 | 56.4 % |
-| **Gradient boosting, version 2 (deployed)** | **0.864** | **58.0 %** |
+| Radio only | Jam, replay, forge, record and delay | Signed: yes, except jamming. Unsigned: partly |
+| Touches files after reception | Edit, rename, drop, backdate | Signed: yes. Raw folders: hardened entry point |
+| Knows code and thresholds | Tune an attack until it passes | Not tested |
+| Contributes data | Poison archive or training data | Only because both are frozen |
+| Controls a station or the key | Forge valid frames | Only with the optional source signature |
 
 </div>
 
-The last column is read on the test curve, to compare methods. At its own threshold, version 1 gave 34 to 36 % false
-positives on new stations. Version 2 was built after that diagnosis; it gave 0.14 to 0.16 %, with 48.4 % of attacked
-windows found.
+### C. Attack Families
 
-**Calibrated confidence.** Scores are turned into probabilities with isotonic calibration, chosen over Platt scaling on
-cross-validated Brier score. The window calibration error fell from 0.164 (version 1) to 0.056 (version 2) on the Phase 1
-test. The confidence of a **whole recording** is less reliable: its error was 0.168 on development data. This remains
-open, and we did not measure it on the held-out set.
+Table III lists the four downlink attacks and their outcome on each line of defence. *Meaconing* records the genuine signal
+and sends it later. It is the hardest case, because every byte is authentic: only the pass number and the age of the frame
+reveal it. Uplink command injection is out of scope, and confidentiality is not a goal, since the telemetry is public.
 
-**Rigour.** Split by observation, never by window. No threshold set on held-out data. Each new Phase 2 version had its
-pass criterion written before its evaluation, and versions that failed are reported as failed (section 9).
+<div class="tab">
+<p class="tcap">TABLE III<br>Attack families and outcome on each line of defence.</p>
 
-## 5. Held-out standard attack and evasion
-
-### The protocol
-
-<table class="steps">
-<tr>
-<td><b>1. Rule first</b><br>Signed on 20 November, before any held-out download: the eligible November 2026 SatNOGS
-observations of both satellites.</td>
-<td><b>2. Blind split</b><br>197 observations planned. A hash of each id sent <b>145</b> to the held-out set. All were
-downloaded and hash-checked.</td>
-<td><b>3. Attacks drawn</b><br>2,294 recipes: 1,918 attacks, 376 clean or benign. Fixed seed, no detector run yet.</td>
-<td><b>4. Sign, then run</b><br>Script, configuration and recipes locked. <b>One run</b>, 9 December, 23:07 UTC, 0 errors.</td>
-</tr>
-</table>
-
-**What was really evaluated: 106 of the 145 observations** (66 FUNcube-1, 40 TechSat-1B; 34 station numbers). The others
-were left out by the Phase 1 rules, applied unchanged: quality checks, and at most the first 40 good TechSat-1B passes.
-Frame attacks need enough decoded frames, so they rest on 60 observations, 57 of them FUNcube-1. The observations are
-new, but 170 of the 376 clean and benign recordings come from stations already seen in Phase 1: we report both groups.
-
-The standard scenario is the one of the brief: replay 5 to 20 valid frames, inject one sequence anomaly, add narrowband
-interference at a level the detector does not know. By a reduction written before the run, 5 of the 10 recipes per
-observation were run for this scenario and for the SNR grid.
-
-### Detection
-
-<figure>
-<img src="figures/detection.svg" alt="Detection rates on the held-out set: replay attacks 92 to 100 percent, sequence 78 percent, interference 51 percent, interference evasions 0 to 38 percent.">
-<figcaption><b>Figure 3.</b> Share of attacks detected on the held-out set, replay v2.1. Whiskers are 95 % intervals.</figcaption>
-</figure>
-
-| Held-out result | Count | Rate [95 % interval] |
+| Attack | Signed link | Unsigned recording (held-out) |
 |---|---|---|
-| **Standard combined attack raises an alarm** | 183/183 | **100 %** [97.9, 100] |
-| … its replay found | 178/183 | 97.3 % |
-| … its sequence anomaly found | 144/183 | 78.7 % |
-| … its interference found | 70/183 | 38.3 % |
-| … all three found together | 58/183 | 31.7 % [25.4, 38.8] |
-| Replay inside a pass | 95/97 | 97.9 % [92.8, 99.4] |
-| Sequence anomaly alone | 94/120 | 78.3 % [70.2, 84.8] |
-| Interference alone | 139/270 | 51.5 % [45.5, 57.4] |
-| Interference, SNR grid from -10 to 35 dB | 195/450 | 43.3 % [38.8, 47.9] |
-| **False alarms** (clean and benign recordings not accepted) | 73/376 | **19.4 %** [15.7, 23.7] |
+| Jamming | Not prevented; missing frames reported | Interference detected 0.515 |
+| Spoofing | Rejected, `bad_tag` | Sequence anomaly detected 0.783 (six subtypes together) |
+| Meaconing | Rejected, `rollback` or `stale` | Alarm 24/25, named replay 1/25 |
+| Frame replay | Rejected, `replay` | Detected 0.979 |
 
-Every standard attack raises an alarm mainly because its replay is nearly always found. Read that 100 % together with the
-19.4 % of false alarms and the 31.7 % of complete identification.
+</div>
 
-### Evasion: attacks designed to pass
+## III. System Architecture and Trust Mechanism
 
-| Evasion | Phase 1 detector | Phase 2 detector |
-|---|---|---|
-| **Replay disguised by changing one byte** | 134/466 = 28.8 % | **430/466 = 92.3 %** [89.5, 94.4] |
-| Replay from another pass, named as replay | 1/25 | 1/25 |
-| Replay from another pass, any alarm | 24/25 | 24/25 |
-| Interference hidden in the strongest part of the signal | 16/42 = 38 % | same detector |
-| Interference, intermittent | 16/46 = 35 % | same detector |
-| Interference, drifting in frequency | 13/41 = 32 % | same detector |
-| Interference just below threshold | **0/33** | same detector |
+### A. Overview
 
-The disguised replay was our clearest Phase 1 failure. Version 2.1 fixes it on data it had never seen. The price: it gives
-a sequence attack its correct name less often than version 1 (49.2 % against 71.7 %), while detecting it as often.
+Figure 1 shows the system. Signed streams are verified before anything else looks at the data. Unsigned recordings follow the
+Phase 1 detection path, with a new replay detector and an optional input check. Shaded blocks are new in Phase 2.
 
-<figure>
-<img src="figures/snr_grid.svg" alt="Interference detection by strength: 74 to 87 percent from minus 10 to 0 dB, 51 to 58 percent from 5 to 15 dB, 16 percent at 20 dB and near zero above.">
-<figcaption><b>Figure 4.</b> Interference found on the held-out SNR grid (90 observations, about 45 recordings per point).
-The band is the 95 % interval. Above 20 dB, interference is almost never found.</figcaption>
-</figure>
+<div class="wide">
+<img src="figures/paper_architecture.svg" alt="System architecture: signed streams on the left, unsigned recordings on the right; shaded blocks are new in Phase 2.">
+<p class="fcap">Fig. 1. System architecture. Left: a signed stream is verified frame by frame and every decision is logged. Right: an
+unsigned recording goes through the detectors and the fusion, which return one verdict with its reasons. Shaded blocks are new in
+Phase 2. Dashed: the input check is an optional entry point, and the signed lock is verified before the detectors run.</p>
+</div>
 
-### False alarms, our main weakness
+### B. Per-Frame Envelope
 
-<figure>
-<img src="figures/false_alarms.svg" alt="False alarms: 10 percent on stations seen before, 27 percent on new stations, 19 percent overall.">
-<figcaption><b>Figure 5.</b> Clean and benign recordings that were not accepted.</figcaption>
-</figure>
+The Phase 1 envelope is unchanged. Each frame is wrapped with a session identifier, a 64-bit counter, a timestamp in
+milliseconds, the SHA-256 digest of the previous envelope and an HMAC-SHA256 tag [6] over all preceding bytes, for 102 bytes in
+total. The counter plays the role of the anti-replay sequence number of the CCSDS Space Data Link Security protocol [7]. A
+rejected envelope leaves the state of the verifier unchanged. The strict Phase 1 verifier also refused every frame after a loss. On the Phase 2
+link, an authentic frame that follows a loss is accepted, and the skipped counters are reported as missing.
 
-The Phase 1 test gave 0 false alarms in 44 recordings, which could only promise a rate below about 8 %. The larger test
-shows the real problem: **stations the system has never heard**. Two new stations alone give 35 of the 73 false alarms.
-The rate is 28.2 % for FUNcube-1 and 7.5 % for TechSat-1B, whose held-out recordings rarely carry enough frames to check.
-The most frequent false alerts are missing frames and timing shifts: ordinary reception problems that look like an
-attack. This analysis was made after the run; no threshold was changed.
+### C. One Key per Pass
 
-## 6. Adversarial validation and response
+In Phase 1 a single key was shared by hand. The source and the station now share one 32-byte master key *K*<sub>m</sub>, and
+each pass uses its own key, derived with HKDF [8]:
 
-After the held-out run we reviewed the whole system as an attacker and reproduced what we found.
+$$K_s=\mathrm{HKDF}_{\mathrm{SHA256}}\left(K_m,\;\mathrm{sid},\;\mathrm{info}\,\Vert\,\mathrm{NORAD}\right)$$ (1)
 
-<table class="tiles">
-<tr>
-<td><span class="big">19</span><br>weaknesses found</td>
-<td><span class="big">12</span><br>fixed</td>
-<td><span class="big">3</span><br>reduced</td>
-<td class="weak"><span class="big">4</span><br>still open</td>
-</tr>
-</table>
+The 16-byte session identifier sid is the pass number (*epoch*) followed by 8 random bytes. The station keeps the last accepted
+epoch and refuses any lower or equal one when a new pass starts, so an earlier pass is rejected as `rollback` although its tags
+are valid. A leaked pass key exposes one pass only.
 
-| Attack we reproduced | Before | After |
-|---|---|---|
-| Jam a pass, record it, send it later | 16/16 accepted | rejected: `stale` |
-| Cut the end off a pass | looked complete | reported incomplete |
-| One forged packet with an impossible date | **receiver crashed** | rejected, station keeps running |
-| Delete the receiver's replay memory | old passes accepted again | receiver refuses to start |
-| Edit the date or satellite id of a recording to hide a replay | `accept` | not accepted |
-| Submit an empty recording | `accept` | not accepted |
+### D. Freshness and End of Pass
 
-The last two apply to the hardened entry point `detect/run_secure.py`. The held-out numbers are for the locked detectors
-without it. Its three optional content warnings have **no measured false-alarm rate yet**. Still open: interference that
-hides inside the signal or stays weak; false alarms on new stations; protection of future updates to the frame archive;
-hash-pinned dependencies. Details: [`SECURITY_CHANGES.md`](SECURITY_CHANGES.md).
+A counter and an epoch do not stop an attacker who jams a pass, records it, and sends it later: the station has never seen it.
+On the network link, the station therefore rejects as `stale` any frame older than 300 s. An attacker can also cut the end of a
+pass, which looks like a short but valid one. The last envelope now carries the number of frames, so a cut pass is reported as
+incomplete. It can also carry an Ed25519 signature [9] made by the source. This matters because the envelope key is shared: a
+compromised station could forge frames, but not this signature.
 
-### Response: what the operator does
+### E. Tamper-Evident Decision Log
 
-| The station says | Meaning | Operator action |
-|---|---|---|
-| `bad_tag` | forged or damaged packet | keep the log; many in a row means injection |
-| `replay`, `rollback`, `stale` | old data sent again | keep the log; if everything is stale, check the clock |
-| missing frames, incomplete pass | lost or removed | compare with another station; consider jamming |
-| `bad_signature` | end of pass not from the source | distrust the pass; rotate keys |
-| `quarantine` | evidence of attack | do not use the data; keep it unchanged |
-| `flag` | needs a person | read the reasons |
+Each decision of the station is one line, and each line *i* carries a code that covers the previous one:
 
-Data is quarantined, never deleted: deleting automatically would let an attacker erase evidence.
+$$m_i=\mathrm{HMAC}\left(K_{\log},\;m_{i-1}\,\Vert\,\mathrm{line}_i\right)$$ (2)
 
-## 7. The end-to-end prototype
+We tested it on the log written by the station during the runs of Section VII. The original, 155 lines, is reported intact. A copy
+with line 20 edited and a copy with line 20 deleted are both reported as altered at line 20. Two limits apply. Lines removed
+from the very end are not visible from the file alone, and whoever holds the key can rewrite the log.
 
-<figure>
-<img src="figures/bench.svg" alt="The satellite Raspberry Pi seals frames. They reach the station Raspberry Pi by a radio path of two ADALM-PLUTO on a cable, or by a network path through a PC that attacks them.">
-<figcaption><b>Figure 6.</b> The bench. The two paths carry the same signed envelopes and were tested separately.</figcaption>
-</figure>
+### F. Trust Anchor and Signed Locks
 
-| Level | What runs | Result | Evidence |
+The trust anchor is in software: keys in owner-only files and a public key pinned in the repository, which the challenge rules
+accept. There is no secure element and no revocation. As in Phase 1, models, thresholds and detector code are listed in lock
+files signed with Ed25519, and the detectors refuse to start if a locked file has changed.
+
+## IV. Signal Processing and Detection
+
+### A. Front-End and Features
+
+The signal processing is the one of Phase 1 [3], for two satellites: FUNCUBE-1 (BPSK, 1 200 bit/s, 256-byte frames) and TECHSAT 1B (FSK,
+9 600 bit/s, 44-byte beacons). The audio is cut into 1 s windows with a hop of 0.5 s, and each window is analysed with
+Welch's method [10]. The features describe its spectral occupancy: peak-to-median ratio, peak width and persistence, flatness,
+entropy, kurtosis, and the deviations from the recording median and from a clean template of the satellite, learned on
+training data only. Absolute levels are left out, because they depend on the station. A separate screen looks for a narrow
+line that persists through the pass.
+
+### B. Detectors
+
+Exact methods are used wherever an exact test exists. The *replay* detector compares frame contents and checks each counter
+against the reception time. The *sequence* detector scores counters and timing against the natural statistics of clean passes. Only the
+*interference* model is learned: histogram-based gradient boosting, smoothed over 3 of 5 windows. Fusion returns
+accept, flag or quarantine with a reason for each alert. Figure 2 shows one standard attack on a shipped sample. The station reports "same
+bytes as frame … of this pass (+24 s)" and "strongest line at 2812 Hz is 26.9 dB above the band median (clean passes: 4.8 dB)".
+
+<div class="fig">
+<img src="kali_test/15080917_standard.spectrogram.png" alt="Spectrogram of a TECHSAT 1B pass before and after the standard attack.">
+<p class="fcap">Fig. 2. A TECHSAT 1B pass before (top) and after (bottom) the standard attack. Green outlines mark replayed audio; the bright
+line is the added tone. The system found the replay and the tone, and missed the third attack, one forged frame.</p>
+</div>
+
+### C. Replay Version 2.1
+
+Phase 1 relied on byte-identical copies, so one changed byte was enough to escape. Version 2 adds three kinds of evidence: the
+same counter with different bytes; two frames of the same length whose contents differ by at most *d* bytes, counter field
+excluded; and a counter–time line that copies can no longer disturb.
+
+Version 2 **failed** the criterion written before its evaluation. It named every disguised replay on development data (80 of 80),
+but its false-alarm rate per frame rose to 0.39 % for a limit of 0.1 %, and it refused 15.2 % of clean or benign recordings for a
+limit of 13.6 %. Version 2.1 restricts the second evidence to *d* ≤ 5 and requires at least two frames with the same time shift. It
+was given a new criterion, which it passed: 80 of 80, with a false-alarm rate of 0.26 %, equal to version 1. Because
+development data had been seen by then, the held-out run is its first independent test.
+
+### D. Does the Learned Model Earn Its Place?
+
+Table IV compares the interference model with simple baselines on Phase 1 test stations, never used for training. Version 1
+separated attacks well but gave 34 to 36 % false alarms at its own threshold on new stations. Version 2 was built after that
+diagnosis and is the deployed one.
+
+<div class="tab">
+<p class="tcap">TABLE IV<br>Interference detection on Phase 1 test windows. FPR: clean / benign.</p>
+
+| Method | AUC | TPR at 1 % FPR | FPR at threshold (%) |
 |---|---|---|---|
-| Laptop, no hardware | signed link: a clean pass, 6 attack scenarios, 4 protections | all as expected | `python -m bench.demo_link --sim` |
-| Laptop, no hardware | attack a real recording, then detect it | replay and tone found, both clean samples accepted | `python scripts/demo.py` |
-| Two Raspberry Pi and a PC attacker, network | 5 scenarios with the Phase 2 protections | section 7.1 | `docs/BENCH_LOG.md` |
-| Two Raspberry Pi, two ADALM-PLUTO, cable | 16 signed frames by radio | section 7.2 | `docs/BENCH_LOG.md`, `eval/out/radio_link/` |
+| Energy | 0.529 | 0.033 | — |
+| Peak-to-median | 0.796 | 0.161 | — |
+| Gradient boosting v1 | 0.844 | 0.564 | 36.4 / 34.0 |
+| Gradient boosting v2 | 0.864 | 0.580 | 0.14 / 0.16 |
 
-### 7.1 Signed link under live attack
+<p class="tnote">At its operating point, version 2 detects 0.484 of the attacked windows.</p>
+</div>
 
-On 11 December we ran the link with the protections of section 6 on both Raspberry Pi. The frames are the 16 frames of a
-real FUNcube-1 pass; the PC in the middle attacks them while they travel.
+### E. Calibrated Confidence
 
-| Pass | What the attacker did | Accepted | Rejected or reported |
+Scores become probabilities through isotonic regression, chosen over Platt scaling on the cross-validated Brier score. On Phase 1 test
+windows the expected calibration error is 0.056 for version 2, against 0.164 for version 1. The confidence of a whole recording is less
+reliable: its error is 0.168 on development data. We did not improve it in Phase 2, and did not measure it on the held-out set.
+
+## V. Held-Out Standard Attack and Evasion
+
+### A. Protocol
+
+Benchmarks and security evaluations are easily biased by choices made after seeing the data [11], [12]. The selection rule was therefore signed on
+20 November 2026, before any held-out download. It takes the eligible SatNOGS [13] observations of November 2026 for both satellites,
+with the Phase 1 conditions and limits per station. This planned 197 observations. A hash of each identifier, which nobody can tune, sent 145
+of them to the held-out set and the others to the radio bench. All 145 were downloaded and checked.
+
+The Phase 1 generator then drew 2 294 recipes with a new seed: 1 918 attacks and 376 clean or benign variants. Script,
+configuration, recipes and detectors were locked, and the run started on 9 December at 23:07 UTC. It ran **once**, with no error. By a
+reduction written beforehand, 5 of the 10 recipes per observation were used for the standard scenario and for the SIR grid.
+
+### B. What Was Really Evaluated
+
+The evaluation covers **106 of the 145 observations**: 66 of FUNCUBE-1 and 40 of TECHSAT 1B. The others were left out by the
+Phase 1 rules, applied unchanged: quality checks, and at most the first 40 good TECHSAT 1B passes. Frame attacks need enough decoded
+frames and rest on 60 observations, 57 of them FUNCUBE-1. The observations are all new, but 170 of the 376 clean or
+benign recordings come from stations already seen in Phase 1, so we report the two groups separately. Intervals are 95 %
+Wilson intervals [14] over recordings; they treat recordings of one observation as independent, which is optimistic.
+
+### C. Standard Scenario Results
+
+Table V gives the results. Every standard attack raised an alarm. This figure must be read with care, as in Phase 1: the
+replay is nearly always found, so the alarm says little about the other two detectors. The per-attack rates are the honest
+measure. All three attacks are found together in 0.317 of the recordings, and interference is the weakest part.
+
+<div class="tab">
+<p class="tcap">TABLE V<br>Held-out results, replay v2.1 [95 % interval].</p>
+
+| Metric | Count | Rate |
+|---|---|---|
+| **Standard scenario: alarm** | 183/183 | 1.000 [0.979, 1.000] |
+| — replay detected | 178/183 | 0.973 |
+| — sequence anomaly detected | 144/183 | 0.787 |
+| — interference detected | 70/183 | 0.383 |
+| — all three detected | 58/183 | 0.317 [0.254, 0.388] |
+| Replay inside a pass | 95/97 | 0.979 [0.928, 0.994] |
+| Sequence anomaly alone | 94/120 | 0.783 [0.702, 0.848] |
+| Interference alone | 139/270 | 0.515 [0.455, 0.574] |
+| Interference, SIR grid | 195/450 | 0.433 [0.388, 0.479] |
+| **Clean / benign not accepted** | 73/376 | 0.194 [0.157, 0.237] |
+
+</div>
+
+### D. Evasion Experiments
+
+Table VI lists the attacks designed to pass. Version 2.1 names 0.923 of the disguised replays, against 0.288 for version 1 on
+the same recordings. The price is naming: a sequence anomaly receives its correct name in 0.492 of the cases, against 0.717
+for version 1, while it is detected as often. A replay taken from another pass almost always raises an alarm, but rarely under
+the right name.
+
+<div class="tab">
+<p class="tcap">TABLE VI<br>Evasion experiments on the held-out set.</p>
+
+| Evasion | v1 | v2.1 |
+|---|---|---|
+| Near-copy replay (one byte), named | 134/466 | **430/466** |
+| Cross-pass replay, named | 1/25 | 1/25 |
+| Cross-pass replay, any alarm | 24/25 | 24/25 |
+| Interference, strongest bin | 16/42 | same model |
+| Interference, intermittent | 16/46 | same model |
+| Interference, drifting | 13/41 | same model |
+| Interference, near threshold | 0/33 | same model |
+
+</div>
+
+### E. Detection versus Interference Power
+
+Figure 3 shows detection against SIR. The detector finds 0.74 to 0.87 of the interference up to 0 dB, between 0.51 and 0.58 from 5 to 15 dB,
+0.16 at 20 dB and almost nothing above. Weak interference was a stated limit in Phase 1 and remains one.
+
+<div class="fig">
+<img src="figures/paper_sir.svg" alt="Detection probability against signal-to-interference ratio on the held-out grid.">
+<p class="fcap">Fig. 3. Detection probability against SIR on the held-out grid (90 observations, about 45 recordings per point). Bars show
+95 % intervals.</p>
+</div>
+
+### F. False Alarms
+
+False alarms are our main weakness (Table VII). The Phase 1 test found none in 44 recordings, which only bounded the rate at 6.6 % if the
+recordings are treated as independent. The larger test shows the true difficulty: stations the system has never heard. Two new
+stations alone produce 35 of the 73 false alarms. The most frequent false alerts are deletions (30) and timing shifts (23), that is,
+ordinary reception losses that look like an attack. This analysis was made after the run, and no threshold was changed.
+
+<div class="tab">
+<p class="tcap">TABLE VII<br>Recording-level false alarms on the held-out set.</p>
+
+| Group | Not accepted | Rate |
+|---|---|---|
+| Stations seen in Phase 1 | 17/170 | 10.0 % [6.3, 15.4] |
+| New stations | 56/206 | 27.2 % [21.6, 33.6] |
+| FUNCUBE-1 | 61/216 | 28.2 % [22.7, 34.6] |
+| TECHSAT 1B | 12/160 | 7.5 % [4.3, 12.7] |
+| All | 73/376 | 19.4 % [15.7, 23.7] |
+
+</div>
+
+## VI. Adversarial Review and Response
+
+### A. Attacking Our Own System
+
+After the held-out run we reviewed the whole system as an attacker, reproduced the attacks and fixed what we could. We found 19
+weaknesses: 12 are fixed, 3 are reduced and 4 remain open. Table VIII gives the main ones. The last two fixes belong to a hardened
+entry point that checks dates, identifiers and sizes before the detectors run. The held-out figures were obtained without it, and the
+false-alarm rate of its three optional content warnings is **not measured**.
+
+<div class="tab">
+<p class="tcap">TABLE VIII<br>Attacks reproduced on our own system.</p>
+
+| Attack | Before | After |
+|---|---|---|
+| Jam a pass, record it, send it later | 16/16 accepted | `stale` |
+| Cut the end of a pass | Looked complete | Incomplete |
+| One forged packet with an impossible date | Receiver crashed | Rejected, station runs on |
+| Delete the station's replay memory | Old passes accepted | Refuses to start |
+| Edit date or satellite of a recording | `accept` | Not accepted |
+| Submit an empty recording | `accept` | Not accepted |
+
+</div>
+
+Four weaknesses remain open: interference hidden inside the signal band or too weak; false alarms at new stations; the protection of future
+updates to the frame archive; and dependencies that are pinned by version but not by hash.
+
+### B. Response
+
+A verdict is useful only if the operator knows what to do with it (Table IX). Data are quarantined and never deleted: automatic
+deletion would let an attacker erase evidence by raising false alarms.
+
+<div class="tab">
+<p class="tcap">TABLE IX<br>Operator response to each outcome.</p>
+
+| Outcome | Meaning | Action |
+|---|---|---|
+| `bad_tag` | Forged or damaged | Keep the log; many in a row suggest injection |
+| `replay`, `rollback`, `stale` | Old data sent again | Keep the log; if all are stale, check the clock |
+| Incomplete pass | Lost or removed | Compare with another station; consider jamming |
+| `bad_signature` | Not from the source | Distrust the pass; rotate keys |
+| Quarantine | Evidence of attack | Do not use; keep unchanged |
+| Flag | Uncertain | Read the reasons, then decide |
+
+</div>
+
+## VII. End-to-End Prototype
+
+### A. Hardware Bench
+
+Figure 4 shows the bench. One Raspberry Pi 4 plays the satellite and the other the station. The same signed envelopes travel by two
+paths, tested separately: a network path through a PC that attacks them in real time, and a radio path. A third level needs no hardware:
+one command runs the signed link on a laptop against a clean pass, six attack scenarios and four protections, and another attacks a real
+recording and then detects it.
+
+<div class="wide">
+<img src="figures/paper_bench.svg" alt="Hardware bench with a radio path and a network path between two Raspberry Pi.">
+<p class="fcap">Fig. 4. Hardware bench. The frames are the 16 frames of a real FUNCUBE-1 pass. The radio and network paths were tested
+separately; attacks were made on the network path only.</p>
+</div>
+
+### B. Signed Link under Live Attack
+
+On 11 December we ran the link with all Phase 2 protections on both Raspberry Pi, one frame per second (Table X). **No attack frame was
+accepted in any pass.** Passes 4 and 5 did not go as planned: one genuine frame was lost in each without any attack, for a cause we have not
+established. The station reported both passes as incomplete, as it should, and we repeated them. Two earlier attempts at the
+clean pass received nothing and are not counted. The `stale` rule was tested on a laptop only, and the source signature was not enabled.
+
+<div class="tab">
+<p class="tcap">TABLE X<br>Signed link over the network, 11 December 2026.</p>
+
+| Pass | Attacker action | Accepted | Station report |
 |---|---|---|---|
-| 1 | nothing | 16/16 | complete |
-| 2 | sent three frames again | 16/16 | 3 × `replay` |
-| 3 | sent a modified copy of one frame | 16/16 | 1 × `bad_tag` |
-| 4 | removed two frames | 13 | 3 missing, pass incomplete: **one more than the attack removed** |
-| 5 | sent the previous pass again | 15 | 15 × `rollback`, pass incomplete: **one frame lost** |
-| 6 | removed two frames (repeat of pass 4) | 14 | 2 missing, pass incomplete |
-| 7 | sent the previous pass again (repeat of pass 5) | 16/16 | 16 × `rollback`, complete |
+| 1 | None | 16/16 | Complete |
+| 2 | Three frames sent again | 16/16 | 3 `replay` |
+| 3 | One modified copy | 16/16 | 1 `bad_tag` |
+| 4 | Two frames removed | 13/16 | 3 missing, incomplete |
+| 5 | Previous pass sent again | 15/16 | 15 `rollback`, incomplete |
+| 6 | As pass 4, repeated | 14/16 | 2 missing, incomplete |
+| 7 | As pass 5, repeated | 16/16 | 16 `rollback`, complete |
 
-**No attack frame was accepted in any pass.** In passes 4 and 5 one genuine frame was lost without any attack; the cause
-is not established. The station reported both passes as incomplete, as it should, and we repeated them. Two earlier
-attempts at the clean pass received nothing at the station and are not counted. The `stale` rule was tested on a laptop,
-not on the Raspberry Pi. A first campaign on 10 December, before these protections, gave the expected result in all five
-scenarios, and a clean pass through a phone hotspot gave 16/16.
+</div>
 
-<figure>
-<img class="shot" src="figures/demo_ui_replay.png" alt="Demo interface: frames 4, 5 and 6 re-sent by the attacker are rejected as replays; 16 genuine frames accepted.">
-<figcaption><b>Figure 7.</b> The demo interface, replaying the 10 December session between the two Raspberry Pi (network,
-no radio). Frames 4, 5 and 6, sent again by the attacker, are rejected; the 16 genuine ones are accepted.</figcaption>
-</figure>
+A first campaign on 10 December, before these protections, gave the expected result in all five scenarios, and a clean pass through a phone
+hotspot gave 16 of 16. Figure 5 shows the demonstration interface replaying one of these sessions.
 
-### 7.2 Signed link by radio
+<div class="fig">
+<img src="figures/demo_ui_replay.png" alt="Demonstration interface: three replayed frames rejected, sixteen accepted.">
+<p class="fcap">Fig. 5. Demonstration interface, session of 10 December (network, no radio). Frames 4, 5 and 6, sent again by the attacker, are
+rejected; the 16 genuine frames are accepted.</p>
+</div>
 
-On 11 December the satellite Pi sealed the same 16 frames. Its ADALM-PLUTO sent them once, at 433.92 MHz, on our own
-2-FSK link at 9,600 bit/s, through an SMA cable with no antenna.
+### C. Signed Link over Radio
 
-<figure>
-<img src="figures/radio_link.svg" alt="Received level against time: transmitter start-up spikes, then sixteen bursts well above the noise floor, numbered 0 to 15.">
-<figcaption><b>Figure 8.</b> The station's capture. Each block is one signed frame, decoded and accepted. The spikes
-appear when the transmitter starts; we did not measure their cause.</figcaption>
-</figure>
+The radio path uses our own packet format: continuous-phase 2-FSK at 9 600 bit/s with a deviation of ±4.8 kHz, a 96-bit preamble, a
+32-bit synchronisation word and a CRC-32. With a modulation index of 1 the two tones are orthogonal over one bit, so the receiver needs no carrier
+phase. It estimates the carrier offset of each burst on the preamble.
 
-| Check | Result |
+On 11 December the satellite sent its 16 signed frames once, at 433.92 MHz, through an SMA cable with no antenna (Fig. 6). The station
+decoded and accepted all 16, identical byte for byte to what was sent (Table XI). The same capture, presented a second time, was rejected 16 times out of 16
+as `rollback`.
+
+<div class="tab">
+<p class="tcap">TABLE XI<br>Signed link over radio, 11 December 2026.</p>
+
+| Quantity | Value |
 |---|---|
-| Signed frames decoded and accepted | **16/16**, identical byte for byte to what was sent |
-| Same capture presented a second time | **16/16 rejected**: `rollback` |
-| Received level / noise floor in the link band | -54.3 / -79.0 dBFS |
-| Carrier offset between the two radios | 1,173 Hz, corrected by the receiver |
-| Transmit gain | -60 dB, under a software limit of -40 dB |
+| Frames accepted, first presentation | 16/16 |
+| Frames rejected, second presentation | 16/16 (`rollback`) |
+| Received level / noise floor in band | −54.3 / −79.0 dBFS |
+| Carrier offset between the radios | 1 173 Hz |
+| Transmit gain (software limit) | −60 dB (−40 dB) |
 
-**How we got there.** The first test, with unsigned frames, put only 8 of 16 on air because the file length did not fit
-the radio's block size. The station decoded all 8. With the file corrected, 16/16 arrived intact. Both tests are in the
-bench log.
+</div>
 
-**Limits.** One clean pass on a clean cable. The attacks were not sent by radio: the replay was made by presenting the
-capture again. Frames were sealed before and verified after the transmission, not in real time, and the freshness check
-was not used on this path.
+The first attempt, with unsigned frames, had put only 8 of 16 frames on air, because the file length did not match the block size of the
+radio. The station decoded all 8, and the corrected file gave 16 of 16. **Limits:** this is one clean pass on a clean cable. No attack was sent by radio, frames were
+sealed before and verified after the transmission, and the freshness check was not used on this path.
 
-### 7.3 An unsigned recording by radio
+<div class="fig">
+<img src="figures/paper_radio.svg" alt="Received level against time with sixteen numbered bursts.">
+<p class="fcap">Fig. 6. Level received by the station. Each numbered burst is one signed frame, decoded and accepted. The first spikes appear when the
+transmitter starts; their cause was not measured.</p>
+</div>
 
-On 9 December we also sent 40 s of a TechSat-1B recording, with a 2,800 Hz tone added, through the two radios. The
-detector, run later on the **received** signal, quarantined it and placed the line at 2,789 Hz. **Negative result:** the
-reference decoder (gr-satellites) recovered **no frame** of the satellite's original signal after the radio path, and we
-did not find out why.
+### D. An Unsigned Recording over Radio
 
-**Safety.** Cable only, never an antenna. Each transmission lasts at most 20 s and needs the operator's written
-confirmation (rule since 11 December). There is no fixed attenuator: the power limit is enforced in software
-(`bench/safety.py`) and the gain is reset after each use.
+On 9 December we also sent 40 s of a TECHSAT 1B recording with an added 2 800 Hz tone through the two radios. The detector, run later on
+the received signal, quarantined it and placed the line at 2 789 Hz. The negative result matters as much: the reference decoder recovered **no frame**
+of the original satellite signal after the radio path, and we did not find the cause.
 
-## 8. Metrics, efficiency and accessibility
+### E. Transmission Safety
 
-The cost of signing, measured on a Raspberry Pi 4:
+Transmission is conducted only, never radiated. There is no fixed attenuator: the limit on transmit gain is enforced in software, and the gain is
+reset after each use. Since 11 December each transmission also needs a log entry and a written confirmation from the operator, and lasts at most 20 s.
 
-<table class="tiles">
-<tr>
-<td><span class="big">22.8 µs</span><br>to sign a frame</td>
-<td><span class="big">26.3 µs</span><br>to verify it</td>
-<td><span class="big">0.015 %</span><br>of the frame's airtime spent computing</td>
-<td class="weak"><span class="big">+102 B</span><br>per frame: +36.6 % airtime (FUNcube-1)</td>
-</tr>
-</table>
+## VIII. Metrics, Efficiency and Accessibility
 
-| Required metric | Value | Where measured | Source |
-|---|---|---|---|
-| Detection quality, false alarms | section 5 | held-out set | `eval/out/holdout_p2/report.md` |
-| Detection latency, replay | at the first copied frame | Phase 1 test | `eval/results.md` |
-| Detection latency, interference | median 9 s, maximum 226 s; line screen decides at end of pass | Phase 1 test | `eval/results.md` |
-| Runtime per recording | 35 to 40 s (replay v1) | Raspberry Pi 4, single runs | `docs/BENCH_LOG.md` |
-| Memory, detector | about 590 to 620 MiB | Raspberry Pi 4 | `docs/BENCH_LOG.md` |
-| Memory, signed link | about 95 MiB | Raspberry Pi 4 | `docs/BENCH_LOG.md` |
-| Receive and check one frame, offline benchmark | 33 µs median | Raspberry Pi 4 | `docs/BENCH_LOG.md` |
-| Receive and check one frame, live network run | 252 µs median, 103 frames | Raspberry Pi 4 | `docs/BENCH_LOG.md`, 11 December |
-| Security overhead | 102 bytes per frame | by design | `trust/envelope.py` |
+### A. Security Overhead
 
-The overhead is heavy for very small frames: a 44-byte TechSat-1B frame more than triples in size. The live figure is
-about eight times the offline one; we did not measure why. Both are far below the one second between two frames.
+Table XII gives the cost of the trust layer on a Raspberry Pi 4. Computing time is negligible: 0.015 % of the airtime of a frame. Size is
+not: 102 bytes add 36.6 % of airtime to a 256-byte FUNCUBE-1 frame on our link, and 232 % to the size of a 44-byte TECHSAT 1B beacon.
+In the live network run the receiving step took a median of 252 µs, about eight times the offline figure, for a reason we did not measure. It stays far below the second that separates two frames.
 
-**Accessibility and cost.** CPU only, no GPU, open data, open-source dependencies. Everything except the radio bench runs
-on a laptop with no purchase, and the detector runs on a Raspberry Pi 4 with 1.8 GiB of memory. Each alert is a sentence
-an operator can read.
+<div class="tab">
+<p class="tcap">TABLE XII<br>Cost of the trust layer, Raspberry Pi 4 (medians).</p>
 
-## 9. From Phase 1 to Phase 2
+| Operation | Cost |
+|---|---|
+| Seal one frame | 22.8 µs |
+| Verify one frame | 26.3 µs |
+| Full reception, offline | 33 µs |
+| Full reception, live network run | 252 µs |
+| Derive the pass key, once per pass | 70 µs |
+| Envelope | 102 bytes per frame |
+| Memory of the process | 95 MiB |
 
-Phase 1 delivered the detectors, the signed envelope, the dataset and a list of measured weaknesses. Phase 2 worked
-through that list.
+</div>
 
-| Phase 1 weakness | What we did in Phase 2 | Status |
+### B. Latency, Runtime and Memory
+
+Table XIII covers the detectors. A replay alert fires on the first copied frame. The interference model needs a median of 9 s, and the
+line screen decides at the end of the pass.
+
+<div class="tab">
+<p class="tcap">TABLE XIII<br>Latency, runtime and memory of the detectors.</p>
+
+| Metric | Value | Measured on |
 |---|---|---|
-| A replay with one byte changed escapes (named 0/133) | replay v2.1 | **solved**: 92.3 % held-out |
-| No key management | one key per pass, anti-rollback, freshness | **solved** in software; no revocation |
-| Small test: 11 observations, 5 stations | held-out test on 106 observations | **solved** |
-| Interference v2 was built after reading the Phase 1 test | independent held-out run | **solved**: 51.5 %, reported as it is |
-| Attacks exist only as digital files | Raspberry Pi and radio bench | **partly**: clean pass by radio, attacks by network |
-| No attacker who adapts | one-byte evasion, then our own review | **partly**: no optimising attacker |
-| Weak or whole-pass interference missed | versions 3, 3.1 and 4, then v5 | **open**: three failures, one candidate |
-| Wideband jamming | `jam_v1` on simulated radio samples | **open**: failed one of its two criteria (8 % false alarms) |
-| False alarms at some stations | per-station templates (versions 3, 3.1) | **open**: both failed |
-| Removed frames, swaps, small time shifts | no new detector passed | **open** on unsigned data; caught on the signed link, except small time shifts |
-| Confidence of a recording poorly calibrated | no new work | **open** |
+| Replay latency | First copy (0 s) | Phase 1 test |
+| Interference latency | 9 s median, 226 s max | Phase 1 test |
+| Runtime per recording | 28.9 s median | Phase 1 test, PC |
+| Runtime per recording | 35 and 40 s | Raspberry Pi 4, two runs |
+| Memory | 591 and 617 MiB | Raspberry Pi 4, two runs |
 
-**Phase 1 and Phase 2 side by side.** The two tests use different recordings, so this shows the state of the system at
-each stage, not a controlled comparison:
+</div>
 
-| Standard scenario | Phase 1 test (110 attacks) | Phase 2 held-out (183 attacks) |
+### C. Accessibility
+
+Processing uses a CPU only, open data and open-source software. Everything except the radio bench runs on a laptop, with no purchase. The detectors
+also run on a Raspberry Pi 4 with 1.8 GiB of memory. Each alert is a sentence an operator can read.
+
+## IX. From Phase 1 to Phase 2
+
+### A. Status of the Phase 1 Weaknesses
+
+Table XIV follows the Phase 1 failures. Four are solved, two are partly solved and five remain open.
+
+### B. Versions That Failed
+
+Each version had a criterion written before its evaluation. Interference versions 3 and 3.1 built a template per station from earlier passes. They raised the false-alarm rate per window of the worst station to 7.9 % and 11.0 %, for a limit of 2 %. Version 4 added features and adversarial examples and found fewer recordings than the model it was meant to replace (0.309 against 0.396). The wide-band detector `jam_v1` gave 8 % false alarms when the noise floor rises, because a rise that causes losses looks like jamming. The neural network of Section IX-D also failed when used alone (12.4 % at the worst station in its first run). None of them is deployed.
+
+<div class="tab">
+<p class="tcap">TABLE XIV<br>Phase 1 weaknesses and their status.</p>
+
+| Weakness | Phase 2 work | Status |
 |---|---|---|
-| Alarm raised | 100 % | 100 % |
-| Replay found | 100 % | 97.3 % |
-| Sequence anomaly found | 30.9 % | 78.7 % |
-| Interference found | 58.2 % | 38.3 % |
-| All three found | 13.6 % | 31.7 % |
-| False alarms | 0/44 | 73/376 |
+| Near-copy replay escapes | Replay v2.1 | **Solved** (0.923) |
+| No key management | Pass keys, epoch, freshness | **Solved**, no revocation |
+| Small test set | Held-out run | **Solved** |
+| Interference v2 not tested independently | Held-out run | **Solved** (0.515) |
+| Digital attacks only | Pi and radio bench | Partly |
+| No adaptive attacker | Near-copy, own review | Partly |
+| Weak or whole-pass interference | v3, v3.1, v4, v5 | Open, one candidate |
+| Wide-band jamming | `jam_v1` | Open, failed |
+| False alarms by station | v3, v3.1 | Open, failed |
+| Deletions, swaps, small shifts | No new version passed | Open if unsigned |
+| Recording confidence | None | Open |
 
-### A candidate for the weakest detector
+</div>
 
-Interference is our weakest point, so after the held-out run we trained a small neural network and averaged its score with
-the deployed gradient boosting (version 5).
+### C. Both Phases Side by Side
 
-<figure>
-<img src="figures/v5_strength.svg" alt="On development data, adding the network raises detection at every interference strength, most for medium and weak interference.">
-<figcaption><b>Figure 9.</b> Interference recordings found at 5 % recording false alarms, by interference strength.
-<b>Development data only</b> (765 recordings, 22 stations, whole stations held out).</figcaption>
-</figure>
+Table XV sets the two standard tests next to each other. The recordings differ, so this is the state of the system at each
+stage and not a controlled comparison. The fall in interference detection and the rise in false alarms show how optimistic the small Phase 1 test was.
 
-| Development data | Deployed method | With the network |
+<div class="tab">
+<p class="tcap">TABLE XV<br>Standard scenario in both phases.</p>
+
+| Metric | Phase 1 (n = 110) | Phase 2 (n = 183) |
 |---|---|---|
-| Interference recordings found, at 5 % recording false alarms | 37.3 % | **78.1 %** |
-| Attacked windows found, at 1 % window false positives | 40.9 % | **83.7 %** |
-| Worst-station window false alarms | 1.9 % | 1.9 % |
-| Evasion just below threshold | 2 % | 43 % |
-| Evasion, intermittent | 13 % | 12 % |
+| Alarm raised | 1.000 | 1.000 |
+| Replay detected | 1.000 | 0.973 |
+| Sequence anomaly detected | 0.309 | 0.787 |
+| Interference detected | 0.582 | 0.383 |
+| All three detected | 0.136 | 0.317 |
+| Clean / benign not accepted | 0/44 | 73/376 |
 
-It passed a criterion written beforehand, but **this is not an independent result**: the way of combining the two models
-was chosen on the same stations. It is unsigned, was not part of the held-out run, is not the default, uses about twice
-the memory (1.1 GB) and has not run on the Raspberry Pi. It needs one locked run on new observations.
+<p class="tnote">Phase 1: mean per observation. Phase 2: pooled over recordings.</p>
+</div>
 
-## 10. What it does not do
+### D. A Candidate for Interference
 
-1. False alarms are high on stations the system has not seen (27.2 %).
-2. Interference detection is partial, and 0 % just below the threshold.
-3. Only 3 TechSat-1B held-out observations had enough frames for frame attacks: the frame results are mostly FUNcube-1.
-4. Unsigned data cannot be authenticated; a careful forgery can pass.
-5. A shared link key: a stolen station can forge frames unless the source signature is used. It was not enabled in the
-   bench runs.
-6. Radio: the signed link was shown for one clean pass on a cable, with our own modulation; no frame of the satellite's
-   original signal was decoded over the radio path.
-7. Software trust anchor, no revocation.
-8. Two satellites only; results may not transfer to other modulations.
+After the held-out run we trained a small neural network on the spectrogram and averaged its score with the deployed model. This
+version 5 finds 0.781 of the interference recordings at 5 % recording false alarms, against 0.373 for gradient boosting alone (Fig. 7), with the same
+window false-alarm rate at the worst station (1.9 %). Just below the threshold, detection rises from 0.02 to 0.43; on intermittent interference it does not improve (0.12 against 0.13).
 
-**Next steps, in order:** one locked held-out run of version 5 on new observations; a clean reference per station to cut
-false alarms, with a new criterion; attacks sent by radio on the cable; a hardware key store.
+**This is not an independent result.** The figures come from development data (765 recordings, 22 stations, whole stations left out), and the way to
+combine the two models was chosen on the same stations. Version 5 is not signed, not deployed and not part of the held-out run. It needs about twice the memory and has not run on the Raspberry Pi.
 
-## 11. Documentation and reproducibility
+<div class="fig">
+<img src="figures/paper_v5.svg" alt="Interference recordings found by strength, gradient boosting alone and version 5.">
+<p class="fcap">Fig. 7. Interference recordings found at 5 % recording false alarms, by SIR. Development data only.</p>
+</div>
 
-```bash
-./setup.sh && make demo                          # pinned dependencies, Python 3.11 to 3.14
-python -m bench.demo_link --sim                  # the signed link under attack, no hardware
-python eval/lock.py check --name replay_v21      # models and code are the ones that were tested
-python -m pytest -q                              # the test suite
+## X. Limitations and Next Steps
+
+### A. Limitations
+
+*Evaluation.* Frame results rest mostly on FUNCUBE-1: only 3 TECHSAT 1B observations had enough frames. Two satellites are covered, so transfer to
+other modulations is not established.
+
+*Detectors.* One clean or benign recording in five is not accepted, and more than one in four at a new station. Interference is found in about half of the cases, and never just
+below the threshold. An unsigned recording cannot be authenticated, and a careful forgery can pass.
+
+*Trust layer.* The anchor is in software and keys cannot be revoked. The link key is shared, so a stolen station can forge frames unless the source signature
+is enabled.
+
+*Prototype.* The radio test is one clean pass on a cable with our own modulation. Attacks were not sent by radio. A station that rejects data can also be attacked through jamming, which makes genuine frames fail [15]; we did not measure this.
+
+### B. Next Steps
+
+- *Interference version 5*: one locked run on observations never read before.
+- *False alarms*: a clean reference per station, with a new criterion, since the first two attempts failed.
+- *Radio*: attacks sent on the cable, and verification in real time.
+- *Keys*: a hardware key store and revocation.
+
+## XI. Reproducibility
+
+The repository contains the code, the models, the signed locks, the attack recipes and the evaluation reports. Dependencies are pinned and install
+on Python 3.11 to 3.14:
+
+```text
+./setup.sh && make demo
+python -m bench.demo_link --sim
+python eval/lock.py check --name replay_v21
+python -m pytest -q
 ```
 
-| You want to check | Look at |
-|---|---|
-| the numbers of this report | `eval/results.md`, `eval/results_p2.md` and the files named next to them |
-| that criteria came before results | `docs/GATES_PHASE2*.md`; signing times in `models/gates_p2*/lock.json` |
-| every decision, including the failures | [`PROGRESS.md`](PROGRESS.md) |
-| what happened on the hardware | [`BENCH_LOG.md`](BENCH_LOG.md) |
-| the code, folder by folder | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
-| how to repeat the Raspberry Pi demo | [`DEMO_DAY_NETWORK.md`](DEMO_DAY_NETWORK.md) |
+The first line runs the offline demonstration, the second the signed link under attack, the third checks that models and code are the ones that were
+tested, and the last runs the test suite (399 tests passed and 4 were skipped on 11 December, on Windows).
 
-**Official reference dataset.** All recordings come from the SatNOGS Network (CC BY-SA 4.0): FUNcube-1 (BPSK, 1,200 bit/s)
-and TechSat-1B (FSK, 9,600 bit/s). Phase 1 used 77 observations, with training and test stations separated; Phase 2 added
-the held-out ones. Raw files are not redistributed: the manifests give each URL and SHA-256, and the tables are rebuilt
-with the steps in [`../README.md`](../README.md). Stations appear by number only; see [`../data/DATA.md`](../data/DATA.md).
+*Data.* All recordings come from the SatNOGS Network [13] under CC BY-SA 4.0. Raw files are not redistributed. A manifest gives the address and the
+SHA-256 of each file, and a datasheet [16] describes the derived tables. Stations appear by number only.
 
-**Figures.** The result charts are drawn from the result files by `scripts/report_figures.py`.
+*Traceability.* Results are in `eval/results.md` and `eval/results_p2.md`, criteria in `docs/GATES_PHASE2*.md`, hardware sessions in `docs/BENCH_LOG.md`, and
+every decision, failures included, in `docs/PROGRESS.md`. Charts are drawn from the result files by a script.
 
-**Known gap.** Some older locks no longer verify on a fresh Linux checkout: three list a file that was later replaced, and
-two were hashed with Windows line endings. The two that cover the tested detectors, `fusion` and `replay_v21`, do verify.
-The list is in [`../models/README.md`](../models/README.md).
+*Known gap.* Five older locks do not verify on a fresh Linux checkout: three list a file that was replaced later, and two were hashed with Windows line endings. The
+two that cover the tested detectors do verify.
+
+## XII. Conclusion
+
+We asked whether a stored signal or sequence can be authenticated. For signed data the answer is yes, and it now holds outside a simulation: two
+small computers exchanged signed frames through an attacker and over a real radio link, and no replayed, modified or outdated frame was accepted. For unsigned recordings the answer
+remains no, and the best a system can do is to find inconsistencies and say why.
+
+The held-out run was worth its cost. It confirmed the correction of our main Phase 1 failure on data nobody had seen, and it showed that our false-alarm rate, zero on the small
+Phase 1 test, is close to one in five. The practical lesson is simple: sign at the source. It costs 102 bytes and 23 microseconds per frame, and it
+replaces a doubt with a proof.
+
+<div class="refs">
+
+## References
+
+1. E. Salkield, M. Szakály, J. Smailes, S. Birnbach, S. Köhler, M. Strohmeier, and I. Martinovic, "Satellite spoofing from A to Z: On the requirements of satellite downlink overshadowing attacks," in *Proc. ACM Conf. Security and Privacy in Wireless and Mobile Networks (WiSec)*, 2023.
+2. J. Smailes, S. Köhler, S. Birnbach, M. Strohmeier, and I. Martinovic, "Watch this space: Securing satellite communication through resilient transmitter fingerprinting," in *Proc. ACM SIGSAC Conf. Computer and Communications Security (CCS)*, 2023.
+3. Team BOUZWIN, "Authenticating stored ground-link recordings: A hybrid cryptographic and behavioural detection testbed built on SatNOGS observations," TSYP14 Technical Challenge, Phase 1 report, Nov. 2026.
+4. M. Sadeghi and E. G. Larsson, "Adversarial attacks on deep-learning based radio signal classification," *IEEE Wireless Communications Letters*, 2019, arXiv:1808.07713.
+5. B. Flowers, R. M. Buehrer, and W. C. Headley, "Evaluating adversarial evasion attacks in the context of wireless communications," *IEEE Transactions on Information Forensics and Security*, vol. 15, pp. 1102–1113, 2020.
+6. H. Krawczyk, M. Bellare, and R. Canetti, "HMAC: Keyed-hashing for message authentication," RFC 2104, IETF, 1997.
+7. Consultative Committee for Space Data Systems, "Space data link security protocol," CCSDS, Recommended Standard (Blue Book) CCSDS 355.0-B, 2015.
+8. H. Krawczyk and P. Eronen, "HMAC-based extract-and-expand key derivation function (HKDF)," RFC 5869, IETF, 2010.
+9. S. Josefsson and I. Liusvaara, "Edwards-curve digital signature algorithm (EdDSA)," RFC 8032, IETF, 2017.
+10. P. D. Welch, "The use of fast Fourier transform for the estimation of power spectra: A method based on time averaging over short, modified periodograms," *IEEE Transactions on Audio and Electroacoustics*, vol. 15, no. 2, pp. 70–73, 1967.
+11. R. Wu and E. J. Keogh, "Current time series anomaly detection benchmarks are flawed and are creating the illusion of progress," *IEEE Transactions on Knowledge and Data Engineering*, 2023, arXiv:2009.13807.
+12. D. Arp, E. Quiring, F. Pendlebury, A. Warnecke, F. Pierazzi, C. Wressnegger, L. Cavallaro, and K. Rieck, "Dos and don'ts of machine learning in computer security," in *Proc. USENIX Security Symposium*, 2022.
+13. Libre Space Foundation, "SatNOGS network," https://network.satnogs.org, 2026, observations under CC BY-SA 4.0.
+14. E. B. Wilson, "Probable inference, the law of succession, and statistical inference," *Journal of the American Statistical Association*, vol. 22, no. 158, pp. 209–212, 1927.
+15. J. Smailes, E. Salkield, S. Köhler, S. Birnbach, M. Strohmeier, and I. Martinovic, "Sticky fingers: Resilience of satellite fingerprinting against jamming attacks," in *Proc. Workshop on the Security of Space and Satellite Systems (SpaceSec), co-located with NDSS*, 2024.
+16. T. Gebru, J. Morgenstern, B. Vecchione, J. W. Vaughan, H. Wallach, H. Daumé III, and K. Crawford, "Datasheets for datasets," *Communications of the ACM*, vol. 64, no. 12, pp. 86–92, 2021.
+
+</div>

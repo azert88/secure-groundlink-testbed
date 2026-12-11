@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" font-family="Times New Roman, Times, serif" font-size="13.5" text-anchor="middle" role="img" aria-labelledby="t d">
+  <title id="t">System architecture after Phase 2</title>
+  <desc id="d">Signed streams go through the envelope verifier, the epoch and freshness checks, the end-of-pass check and the chained log. Unsigned recordings go through input checks, the frame and audio detectors and the fusion. Shaded blocks are new in Phase 2.</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9L2.5 5z"/></marker></defs>
+  <g fill="#fff" stroke="#000" stroke-width="1.1">
+    <rect x="20" y="10" width="270" height="48" rx="3"/>
+    <rect x="20" y="92" width="270" height="62" rx="3"/>
+    <rect x="20" y="188" width="270" height="62" rx="3" fill="#dcdcdc"/>
+    <rect x="20" y="284" width="270" height="62" rx="3" fill="#dcdcdc"/>
+    <rect x="20" y="430" width="270" height="62" rx="3" fill="#dcdcdc"/>
+    <rect x="430" y="10" width="360" height="48" rx="3"/>
+    <rect x="430" y="80" width="360" height="42" rx="3" fill="#dcdcdc" stroke-dasharray="5 3"/>
+    <rect x="390" y="156" width="205" height="60" rx="3"/>
+    <rect x="655" y="156" width="225" height="60" rx="3"/>
+    <rect x="345" y="262" width="125" height="68" rx="3" fill="#dcdcdc"/>
+    <rect x="480" y="262" width="125" height="68" rx="3"/>
+    <rect x="620" y="262" width="130" height="68" rx="3"/>
+    <rect x="762" y="262" width="125" height="68" rx="3"/>
+    <rect x="345" y="366" width="542" height="38" rx="3"/>
+    <rect x="345" y="438" width="300" height="46" rx="3"/>
+    <rect x="690" y="432" width="197" height="58" rx="3" stroke-dasharray="5 3"/>
+  </g>
+  <g fill="none" stroke="#000" stroke-width="1.1" marker-end="url(#a)">
+    <path d="M155 58V91"/><path d="M155 154V187"/><path d="M155 250V283"/><path d="M155 346V429"/>
+    <path d="M610 58V79"/><path d="M492 122V155"/><path d="M767 122V139"  marker-end="none"/><path d="M767 122V155"/>
+    <path d="M492 216V238H408V261"/><path d="M492 216V238H542V261"/><path d="M767 216V238H685V261"/><path d="M767 216V238H824V261"/>
+    <path d="M408 330V365"/><path d="M542 330V365"/><path d="M685 330V365"/><path d="M824 330V365"/>
+    <path d="M495 404V437"/><path d="M788 432V405" stroke-dasharray="5 3"/>
+  </g>
+  <g font-weight="bold">
+    <text x="155" y="30">Signed stream</text><text x="155" y="112">Envelope verifier</text><text x="155" y="208">Pass checks</text>
+    <text x="155" y="304">End-of-pass check</text><text x="155" y="450">Chained decision log</text>
+    <text x="610" y="30">Unsigned SatNOGS observation folder</text><text x="610" y="97">Input checks (run_secure)</text>
+    <text x="492" y="176">Canonical frame stream</text><text x="767" y="176">Audio front-end</text>
+    <text x="408" y="282">Replay v2.1</text><text x="542" y="282">Sequence</text><text x="685" y="282">Interference model</text><text x="824" y="282">Line screen</text>
+    <text x="495" y="458">Verdict per recording</text><text x="788" y="451">Signed lock</text>
+  </g>
+  <g font-size="12.5">
+    <text x="155" y="48">UDP datagrams or 2-FSK radio bursts</text>
+    <text x="155" y="129">HMAC-SHA256 tag, counter, hash chain</text><text x="155" y="145">reject: bad tag, replay; report gaps</text>
+    <text x="155" y="225">HKDF key per pass, epoch, 300 s freshness</text><text x="155" y="241">reject: rollback, stale</text>
+    <text x="155" y="321">frame count, optional source signature</text><text x="155" y="337">report: missing frames, incomplete pass</text>
+    <text x="155" y="390" text-anchor="start" dx="8">every decision, with its reason</text>
+    <text x="155" y="467">HMAC over the previous line</text><text x="155" y="483">locates an edited or deleted line</text>
+    <text x="610" y="48">audio.ogg, demoddata/, metadata.json</text><text x="610" y="114">dates, identifiers, sizes; can only raise a verdict</text>
+    <text x="492" y="193">rewrites merged;</text><text x="492" y="208">counters decoded</text>
+    <text x="767" y="193">1 s windows; Welch PSD;</text><text x="767" y="208">window features</text>
+    <text x="408" y="299">exact and near</text><text x="408" y="315">copies, counter line</text>
+    <text x="542" y="299">natural statistics of</text><text x="542" y="315">counters and timing</text>
+    <text x="685" y="299">gradient-boosted</text><text x="685" y="315">trees, calibrated</text>
+    <text x="824" y="299">persistent narrow</text><text x="824" y="315">line</text>
+    <text x="616" y="390"><tspan font-weight="bold">Fusion:</tspan> alert naming, calibrated confidence, two-tier rule</text>
+    <text x="495" y="475">accept / flag / quarantine, with reasons</text>
+    <text x="788" y="467">Ed25519 over models,</text><text x="788" y="482">thresholds and code</text>
+  </g>
+</svg>
