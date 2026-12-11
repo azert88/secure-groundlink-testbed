@@ -1,0 +1,16 @@
+{
+ "iq": "out/bench/rx_phy_ctrl",
+ "samples": 5280000,
+ "seconds": 10.0,
+ "full_scale": 2048.0,
+ "rx_gain_db": 30,
+ "capture_utc": "2026-12-11T12:13:09.670116Z",
+ "peak_int16": 3,
+ "clipped_samples": 0,
+ "wideband_median_dbfs": -67.65,
+ "wideband_max_50ms_dbfs": -67.4,
+ "linkband_floor_dbfs": -79.03,
+ "bursts_detected": 0,
+ "bursts_crc_ok": 0,
+ "bursts": []
+}

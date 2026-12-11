@@ -1,0 +1,90 @@
+{
+ "source": "out/bench_link_hardening/pia/pia_rx.jsonl (git-ignored)",
+ "passes_in_order": [
+  {
+   "scenario": "clean",
+   "pass_summary": {
+    "received": 16,
+    "accepted": 16,
+    "missing": 0,
+    "rejected": {}
+   },
+   "complete": true,
+   "source_signature": "unsigned"
+  },
+  {
+   "scenario": "replay",
+   "pass_summary": {
+    "received": 19,
+    "accepted": 16,
+    "missing": 0,
+    "rejected": {
+     "replay": 3
+    }
+   },
+   "complete": true,
+   "source_signature": "unsigned"
+  },
+  {
+   "scenario": "forged frame",
+   "pass_summary": {
+    "received": 17,
+    "accepted": 16,
+    "missing": 0,
+    "rejected": {
+     "bad_tag": 1
+    }
+   },
+   "complete": true,
+   "source_signature": "unsigned"
+  },
+  {
+   "scenario": "frames dropped",
+   "pass_summary": {
+    "received": 13,
+    "accepted": 13,
+    "missing": 3,
+    "rejected": {}
+   },
+   "complete": false,
+   "source_signature": "unsigned"
+  },
+  {
+   "scenario": "old pass",
+   "pass_summary": {
+    "received": 30,
+    "accepted": 15,
+    "missing": 0,
+    "rejected": {
+     "rollback": 15
+    }
+   },
+   "complete": false,
+   "source_signature": "unsigned"
+  },
+  {
+   "scenario": "frames dropped (retry)",
+   "pass_summary": {
+    "received": 14,
+    "accepted": 14,
+    "missing": 2,
+    "rejected": {}
+   },
+   "complete": false,
+   "source_signature": "unsigned"
+  },
+  {
+   "scenario": "old pass (retry)",
+   "pass_summary": {
+    "received": 32,
+    "accepted": 16,
+    "missing": 0,
+    "rejected": {
+     "rollback": 16
+    }
+   },
+   "complete": true,
+   "source_signature": "unsigned"
+  }
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "iq": "out/bench/rx_signed_1",
+ "bursts": 16,
+ "crc_ok": 16,
+ "received": 16,
+ "accepted": 0,
+ "missing": 0,
+ "rejected": {
+  "rollback": 16
+ },
+ "rows": [
+  {
+   "rx_s": 4.8289,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 0,
+   "t_ms": 1788501671000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 5.2464,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 1,
+   "t_ms": 1788501716000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 5.6639,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 2,
+   "t_ms": 1788501736000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 6.0814,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 3,
+   "t_ms": 1788501751000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 6.4989,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 4,
+   "t_ms": 1788501756000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 6.9164,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 5,
+   "t_ms": 1788501761000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 7.3339,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 6,
+   "t_ms": 1788501766000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 7.7514,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 7,
+   "t_ms": 1788501771000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 8.1689,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 8,
+   "t_ms": 1788501776000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 8.5864,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 9,
+   "t_ms": 1788501781000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 9.0039,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 10,
+   "t_ms": 1788501786000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 9.4214,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 11,
+   "t_ms": 1788501791000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 9.8389,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 12,
+   "t_ms": 1788501796000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 10.2564,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 13,
+   "t_ms": 1788501801000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 10.6739,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 14,
+   "t_ms": 1788501806000,
+   "epoch": 13
+  },
+  {
+   "rx_s": 11.0914,
+   "verdict": "rollback",
+   "accepted": false,
+   "counter": 15,
+   "t_ms": 1788501816000,
+   "epoch": 13
+  }
+ ],
+ "sent": 16,
+ "identical_to_sent": 16,
+ "same_order": true
+}

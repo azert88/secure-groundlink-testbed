@@ -31,7 +31,7 @@ Confidentiality is **not** a goal: the telemetry is public amateur-radio data an
 
 | Attacker | Example | Signed link | Unsigned recording |
 |---|---|---|---|
-| Radio only | replay, forge, jam, record and delay | rejected, except jamming (detected as missing frames) | detectors; partial |
+| Radio only | replay, forge, jam, record and delay | rejected, except jamming (detected as missing frames); tested on the network link and in simulation only; the radio file mode has no freshness check | detectors; partial |
 | Touches packets or files afterwards | edit, rename, drop, backdate | rejected / visible | input checks; a consistent rewrite passes |
 | Knows our code and thresholds | tunes an attack to stay under them | no help without the key | **weak**, never tested systematically |
 | Poisons data | bad passes in an archive or training set | not applicable | models frozen and signed; no automatic updates |
@@ -52,7 +52,7 @@ HMAC-SHA256. 102 bytes per frame; about 23 us to seal and 26 us to verify on a R
 | Hash chain | splicing | `chain` | `trust/envelope.py` |
 | Fresh key per pass (HKDF) | one leaked session key exposing others | - | `trust/session_keys.py` |
 | Epoch number, stored on disk and in memory | replay of an earlier pass | `rollback` | `session_keys.py`, `link_signed.py` |
-| Freshness window (300 s) | a jammed, recorded pass sent later | `stale` | `link_signed.py` |
+| Freshness window (300 s) | a jammed, recorded pass sent more than 300 s later (network link) | `stale` | `link_signed.py` |
 | End-of-pass marker | a pass cut short | pass `complete: false` | `trust/pass_end.py` |
 | Source signature (Ed25519, optional) | a stolen station key closing a forged pass | `bad_signature` | `trust/pass_end.py` |
 | Missing counters reported | silent deletion | `ok_after_gap`, `missing: n` | `link_signed.py` |
@@ -103,6 +103,8 @@ python -m detect.run_secure --obs-dir <folder> --strict --out report.json
 
 Fingerprint of the current public key (copy it to the station once, from a checkout you trust):
 `df62cb7eefed68491b9bc06cbabc7f028ca27027ad81754f328f72e8b17bc484`
+(SHA-256 of the file as committed, LF line endings; `.gitattributes` keeps `keys/public/*.pem` byte-exact. A checkout
+made before that rule may hold CRLF and give another hash: check it out again.)
 
 Signed network link (the first run of a new receiver needs `--init-state`):
 

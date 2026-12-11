@@ -16,7 +16,7 @@ from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC, OUT = ROOT / "docs/PHASE2_REPORT.md", ROOT / "docs/PHASE2_REPORT.pdf"
-BASE = "https://github.com/azert88/secure-groundlink-testbed/blob/security-hardening/"   # links must work from the PDF
+BASE = "https://github.com/azert88/secure-groundlink-testbed/blob/final/"   # links must work from the PDF
 CSS = """
 @page { size: A4; margin: 14mm 15mm 16mm; @bottom-left { content: "Ground Truth Under Attack · Track 1"; font: 7.5pt sans-serif; color: #8a8a8a; }
         @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt sans-serif; color: #8a8a8a; } }
@@ -32,7 +32,7 @@ h2, h3 { break-after: avoid; }
 p, ul, ol { margin: 0 0 7pt; } li { margin-bottom: 2pt; } ul, ol { padding-left: 17pt; }
 blockquote { background: #eaf3fd; border-left: 4.5pt solid #257de0; border-radius: 0 6pt 6pt 0; margin: 8pt 0 10pt; padding: 8pt 13pt; font-size: 10.5pt; }
 blockquote p { margin: 0; }
-table { border-collapse: collapse; width: 100%; margin: 3pt 0 9pt; font-size: 8.7pt; line-height: 1.35; }
+table { border-collapse: collapse; width: 100%; margin: 3pt 0 9pt; font-size: 8.7pt; line-height: 1.35; break-inside: avoid; }
 th, td { border-bottom: 0.7pt solid #dbe2ea; padding: 4pt 6pt; text-align: left; vertical-align: top; }
 th { background: #0b2a4a; color: #fff; font-weight: bold; } tbody tr:nth-child(even) td { background: #f5f8fb; }
 tr { break-inside: avoid; }
@@ -45,6 +45,8 @@ table.tiles td.weak { border-top-color: #f47230; }
 figure { margin: 8pt 0 11pt; break-inside: avoid; text-align: center; }
 figure img { max-width: 100%; max-height: 88mm; }
 img.spec { max-height: 74mm; }
+table.steps { table-layout: fixed; border-collapse: separate; border-spacing: 6pt 0; width: calc(100% + 12pt); margin: 4pt -6pt 8pt; }
+table.steps td, table.steps tr:nth-child(even) td { background: #f4f7fb; border: 0; border-left: 3pt solid #257de0; border-radius: 3pt; padding: 6pt 7pt; }
 img.shot { width: 76%; max-height: none; border-radius: 6pt; }
 img.arch { max-height: 100mm; }
 figcaption { font-size: 8.2pt; color: #555; text-align: left; margin-top: 4pt; }
@@ -68,7 +70,8 @@ def html(markdown: str) -> str:
 
 
 def main() -> int:
-    browser = next(filter(None, map(shutil.which, ("chromium", "chromium-browser", "google-chrome-stable", "chrome"))), None)
+    browser = next(filter(None, map(shutil.which, ("chromium", "chromium-browser", "google-chrome-stable", "chrome",
+                                                 "C:/Program Files/Google/Chrome/Application/chrome.exe"))), None)
     if browser is None:
         raise SystemExit("Chromium or Chrome not found")
     with tempfile.TemporaryDirectory() as d:

@@ -1,6 +1,6 @@
 """Charts of docs/PHASE2_REPORT.md, drawn from the result files, so no number is typed by hand.
 
-    python scripts/report_figures.py     -> docs/figures/{detection,false_alarms,v5_strength}.svg
+    python scripts/report_figures.py     -> docs/figures/{detection,false_alarms,v5_strength,snr_grid,radio_link}.svg
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "figures"
 BLUE, ORANGE, INK, MUTED, GRID = "#257de0", "#f47230", "#191919", "#666666", "#e7e7e7"
-plt.rcParams.update({"font.family": ["Liberation Sans", "DejaVu Sans"], "font.size": 10, "text.color": INK,
+plt.rcParams.update({"font.family": ["Liberation Sans", "Arial", "DejaVu Sans"], "font.size": 10, "text.color": INK,
                      "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": INK, "svg.hashsalt": "report"})
 
 
@@ -101,11 +101,49 @@ def v5_strength(v: dict) -> None:
     save(fig, "v5_strength.svg")
 
 
+def snr_grid(h: dict) -> None:
+    by = h["detection_known"]["v2.1"]["interference_snrgrid"]["by_snr_db"]
+    xs = sorted(int(k) for k in by)
+    rate, lo, hi = ([100 * by[str(x)][i] for x in xs] for i in range(3))
+    fig, ax = plt.subplots(figsize=(7.4, 2.6))
+    ax.fill_between(xs, lo, hi, color=BLUE, alpha=0.16, linewidth=0)
+    ax.plot(xs, rate, color=BLUE, linewidth=2, marker="o", markersize=8, markeredgecolor="white", markeredgewidth=1.5, clip_on=False)
+    for x in (-5, 10, 20, 35):
+        ax.annotate(f"{rate[xs.index(x)]:.0f} %", (x, hi[xs.index(x)]), textcoords="offset points", xytext=(0, 4), ha="center", fontsize=9, fontweight="bold")
+    ax.set_xticks(xs)
+    ax.set_xlabel("Signal-to-interference level (dB): strong interference on the left, weak on the right")
+    ax.set_ylim(-3, 108)
+    ax.set_yticks([0, 25, 50, 75, 100], ["0", "25 %", "50 %", "75 %", "100 %"])
+    bare(ax, "y")
+    save(fig, "snr_grid.svg")
+
+
+def radio_link(p: dict, v: dict) -> None:
+    y = p["level_dbfs"]
+    t = [i * p["step_s"] for i in range(len(y))]
+    keep = [i for i, x in enumerate(t) if 2.4 <= x <= 13.0]
+    fig, ax = plt.subplots(figsize=(7.4, 2.7))
+    ax.plot([t[i] for i in keep], [y[i] for i in keep], color=BLUE, linewidth=1.3)
+    for r in v["rows"]:
+        ax.text(r["rx_s"] + (0.13 if r["counter"] < 15 else 0.03), -50.5, str(r["counter"]), ha="center", fontsize=8, color=INK)
+    ax.text(7.95, -43.5, f"{v['accepted']} signed frames, {v['accepted']} accepted (number = frame counter)", ha="center", fontsize=9.5, fontweight="bold")
+    ax.annotate("transmitter start-up", (3.45, max(y[i] for i in keep)), textcoords="offset points", xytext=(12, -8), fontsize=9, color=MUTED)
+    ax.text(12.95, -76.5, "noise floor", ha="right", fontsize=9, color=MUTED)
+    ax.set_xlim(2.4, 13)
+    ax.set_xlabel("Time in the station capture (s)")
+    ax.set_ylabel("Received level (dBFS)")
+    bare(ax, "y")
+    save(fig, "radio_link.svg")
+
+
 def main() -> int:
     h = json.loads((ROOT / "eval/out/holdout_p2.json").read_text(encoding="utf-8"))
     detection(h)
     false_alarms(h)
     v5_strength(json.loads((ROOT / "eval/out/v5/report.json").read_text(encoding="utf-8")))
+    snr_grid(h)
+    link = ROOT / "eval/out/radio_link"
+    radio_link(*(json.loads((link / f).read_text(encoding="utf-8")) for f in ("rx_signed_1.power_10ms.json", "rx_signed_1.verify.json")))
     print(f"written {OUT.relative_to(ROOT)}/")
     return 0
 

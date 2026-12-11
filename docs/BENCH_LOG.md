@@ -155,3 +155,37 @@ Result (13:15 UTC, one emission, status completed, process 9.9 s; gain read back
 - In-band burst level -54.3 dBFS (-54.31 to -54.27), CFO +1172.2 to +1173.6 Hz (median +1173.0 Hz), in-band floor -79.0 dBFS, wideband median -67.6 dBFS. Start-up transient before the first burst: 3119 clipped complex samples between 3.19 and 3.65 s of the capture [cause not measured]. Stop rule (-10 dBFS) not reached by the bursts or the wideband median.
 - Limits: one clean pass, clean cable, no attack sent over the radio; sealing before the emission and verification after the capture (not in real time); envelopes carry the recorded frame times, so the freshness check (`max_age_s`) was not used.
 - Files (git-ignored): `out/bench/rx_signed_1` (sha256 5f1e9dd7...cbb28), `rx_signed_1.verify.json`, `rx_signed_1.replay.json`, `rx_signed_1.report.json`.
+
+### 2026-12-11 - Signed link over the network with the Phase 2 protections (pib -> PC -> pia), no radio
+
+Entry written afterwards from the log files, not during the session. No transmission, no Pluto opened.
+
+- Code: `~/gl_final` (commit 962ff03) on both Pis: freshness window 300 s, end-of-pass marker, in-memory epoch. No source signature (`unsigned`).
+- Frames: 16 frames of pass 14932721, one per second. Passes listed in the order of `pia_rx.jsonl`; relay logs 12:43 to 12:51 local.
+
+| Epoch | Relay scenario | Received / accepted | Missing | Rejected | Pass complete | Expected |
+|---|---|---|---|---|---|---|
+| 1 | none (third attempt) | 16 / 16 | 0 | - | yes | yes |
+| 2 | replay | 19 / 16 | 0 | replay 3 | yes | yes |
+| 3 | modify | 17 / 16 | 0 | bad_tag 1 | yes | yes |
+| 4 | drop (counters 6 and 7) | 13 / 13 | 3 | - | no | **no: one frame more than the attack removed** |
+| 5 | oldpass | 30 / 15 | 0 | rollback 15 | no | **no: one live frame lost, reported by the end marker only** |
+| 6 | drop, repeated | 14 / 14 | 2 | - | no | yes |
+| 7 | oldpass, repeated | 32 / 16 | 0 | rollback 16 | yes | yes |
+
+- First two attempts of `none`: nothing received on pia [cause not established].
+- Epoch 4: the relay received 15 envelopes from pib instead of 16, so that frame was lost before the relay [cause not established].
+- Receive time per accepted envelope: median 251.7 us over 103 frames.
+- Decision log checked on pia the same day: 155 lines, `intact`; a copy with line 20 edited and a copy with line 20 deleted are both reported `ALTERED` at line 20.
+- Not tested on the Pis: `stale` (jammed pass sent later), source signature.
+- Logs (git-ignored): `out/bench_link_hardening/`. Committed summary: `eval/out/radio_link/network_protected_2026-12-11.json`.
+
+### 2026-12-09 - Unsigned recording by radio (pib -> SMA cable -> pia)
+
+Entry written on 2026-12-11 from `out/bench/sessions.jsonl` and the capture files, not during the session.
+
+- 433.92 MHz, TX gain -60 dB for the recordings used (control runs at -89.75 and -70 dB), RX gain 30 dB, SMA cable, no antenna, no fixed attenuator (software cap, P2-42).
+- Source of the attack run: 40 s of TECHSAT 1B observation 15080917 with a 2800 Hz tone added (`tx_att`, sent 15:20 UTC).
+- Receiver noise floor -77.1 dBFS; received in-band median -55.0 dBFS; carrier offset 947 to 1190 Hz over five captures.
+- Detector on the received signal (`detect/run.py`, run on the PC on 2026-12-11): quarantine, confidence 1.0, line at 2789 Hz, 47 Hz wide.
+- **Negative result:** gr-satellites decoded 0 frames after the radio path [cause not identified].

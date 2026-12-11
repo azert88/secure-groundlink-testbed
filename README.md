@@ -13,7 +13,7 @@ with a plain-language reason: **accept / flag / quarantine**. CPU only, runs on 
 
 ```bash
 ./setup.sh                          # once; Windows: see section 1
-make link-demo                      # 15 s: forged, replayed, late and cut passes, junk packet, edited log: all blocked
+make link-demo                      # 15 s: forged, replayed, late and cut passes, junk packet, edited log: all rejected or reported
 make demo                           # 1-2 min: attack two real recordings, then detect
 make ui                             # presentation interface: http://127.0.0.1:8765/
 ```
@@ -21,7 +21,7 @@ make ui                             # presentation interface: http://127.0.0.1:8
 Windows (PowerShell): `.venv\Scripts\python -m bench.demo_link --sim`, `.venv\Scripts\python scripts\demo.py`,
 `.venv\Scripts\python -m demo.server`.
 
-## Held-out results (145 observations, detectors locked beforehand, run once)
+## Held-out results (145 observations set aside, 106 evaluated, detectors locked beforehand, run once)
 
 | | |
 |---|---|
@@ -33,8 +33,9 @@ Windows (PowerShell): `.venv\Scripts\python -m bench.demo_link --sim`, `.venv\Sc
 
 Intervals, per-station figures and every miss: [`eval/out/holdout_p2/report.md`](eval/out/holdout_p2/report.md).
 
-**In development:** a deep interference detector finds 78 % of interference recordings against 37 % for the current
-method, on development data only (not independent, not part of the numbers above): [`dl/README.md`](dl/README.md).
+**In development:** the v5 candidate (gradient boosting + small network, unsigned) finds 78 % of interference
+recordings at 5 % recording false alarms, against 37 % for the current method, on development data only (not
+independent, not part of the numbers above): [`dl/README.md`](dl/README.md).
 
 ## Where each scoring criterion is answered
 
@@ -64,7 +65,7 @@ Development log and every decision: [`docs/PROGRESS.md`](docs/PROGRESS.md). Data
 
 **Supported Python: 3.11, 3.12, 3.13 and 3.14** (64-bit, CPU only). All dependencies are pinned in `requirements.txt` and
 install from binary wheels (no compiler, no system libraries: `soundfile` bundles libsndfile).
-Tested end to end (demo + all 151 tests, dataset tables present) on Windows with Python 3.14 in a fresh environment built from `requirements.txt`,
+Tested end to end on 2026-11-02, Phase 1 test suite (demo + all 151 tests, dataset tables present) on Windows with Python 3.14 in a fresh environment built from `requirements.txt`,
 and on Kali Linux with Python 3.13 (demo + 150 of the 151 tests, see below); on Linux the pinned set resolves to binary wheels for Python 3.11–3.14
 (checked with `pip download --platform manylinux…`).
 
@@ -97,7 +98,7 @@ If `./setup.sh` reports "Permission denied" (an archive tool may drop the execut
 
 Fresh clone, then `bash setup.sh` and `make demo`, Python 3.13 (`.venv` interpreter 3.13.12; `setup.sh` picks `python3.13`
 before the system default `python3`, 3.14.8). Demo done in 58 s: both clean recordings accepted, both attacked recordings
-quarantined. Tests: 151 tests; on this fresh clone `.venv/bin/python -m pytest -q` gives **150 passed, 1 skipped** in about 30 s.
+quarantined. Tests (Phase 1 suite, 2026-11-02; Phase 2 added more): 151 tests; on this fresh clone `.venv/bin/python -m pytest -q` gives **150 passed, 1 skipped** in about 30 s.
 The skipped test is `tests/test_replay_det.py:207` (`test_rows_reader_reproduces_table_counters`): it needs the dataset tables in `data/tables/`,
 which are rebuilt by the reproduction steps (section 5.2) and not stored in the repository.
 
@@ -296,7 +297,10 @@ Byte-identical rebuild of the dataset is checked by the SHA-256 fingerprints in 
 
 How they fit together, and which command to use: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-## 7. Known limitations (details in `docs/PROGRESS.md`)
+## 7. Phase 1 limitations (details in `docs/PROGRESS.md`)
+
+These describe the Phase 1 test split. Phase 2 held-out results and limits: [`docs/PHASE2_REPORT.md`](docs/PHASE2_REPORT.md)
+sections 5 and 10 (e.g. replay v2.1 names 92.3 % of near-copies; the per-station template attempt failed its gate).
 
 - Small test set: 11 test observations from 5 stations; 0 / 44 recording false alarms bounds the rate at about 6.6 % (95 %).
 - Sequence anomalies: 0.31 recall on the standard test; TECHSAT 1B cannot alert (decision 81); deletions look like natural losses.
