@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Secure Ground-Link Testbed</title>
+  <desc id="d">TSYP14 Track 1, Phase 2. A satellite sends signed frames to a ground station; the station accepts the genuine frames and rejects the one an attacker altered.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b16"/>
+      <stop offset="1" stop-color="#11284a"/>
+    </linearGradient>
+    <radialGradient id="earth" cx="0.42" cy="0.08" r="0.9">
+      <stop offset="0" stop-color="#2f7fd0"/>
+      <stop offset="0.35" stop-color="#174a86"/>
+      <stop offset="1" stop-color="#07152b"/>
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <clipPath id="frame"><rect width="1280" height="320" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="320" fill="url(#bg)"/>
+    <g fill="#ffffff">
+      <circle cx="880" cy="40" r="1.2" opacity="0.7"/><circle cx="930" cy="150" r="1" opacity="0.5"/>
+      <circle cx="1230" cy="30" r="1.4" opacity="0.8"/><circle cx="1250" cy="140" r="1" opacity="0.5"/>
+      <circle cx="840" cy="110" r="1" opacity="0.4"/><circle cx="1060" cy="24" r="1.2" opacity="0.6"/>
+      <circle cx="610" cy="30" r="1" opacity="0.35"/><circle cx="700" cy="275" r="1" opacity="0.3"/>
+      <circle cx="1210" cy="90" r="1" opacity="0.5"/><circle cx="960" cy="70" r="1.3" opacity="0.6"/>
+    </g>
+    <!-- Earth limb -->
+    <circle cx="1080" cy="780" r="572" fill="#4cc9f0" opacity="0.35" filter="url(#glow)"/>
+    <circle cx="1080" cy="780" r="560" fill="url(#earth)"/>
+    <circle cx="1080" cy="780" r="560" fill="none" stroke="#7fdcff" stroke-width="1.5" opacity="0.7"/>
+    <!-- signal path, satellite to station -->
+    <line x1="1150" y1="78" x2="990" y2="212" stroke="#7fdcff" stroke-width="2" stroke-dasharray="6 6" opacity="0.8"/>
+    <g>
+      <rect x="1102" y="108" width="20" height="20" rx="3" fill="#3ddc97"/>
+      <path d="M1107 118l4 4 7-8" fill="none" stroke="#07152b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="1062" y="142" width="20" height="20" rx="3" fill="#ff5c5c"/>
+      <path d="M1067 147l10 10M1077 147l-10 10" stroke="#07152b" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="1022" y="176" width="20" height="20" rx="3" fill="#3ddc97"/>
+      <path d="M1027 186l4 4 7-8" fill="none" stroke="#07152b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <!-- attacker -->
+    <path d="M960 118l14 14-14 14-14-14z" fill="#ff5c5c" opacity="0.9"/>
+    <line x1="975" y1="134" x2="1058" y2="151" stroke="#ff5c5c" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <text x="960" y="166" font-size="12" fill="#ff9b9b" text-anchor="middle">attacker</text>
+    <!-- satellite -->
+    <g transform="translate(1158 66) rotate(-35)">
+      <rect x="-34" y="-7" width="22" height="14" fill="#7fdcff" opacity="0.9"/>
+      <rect x="12" y="-7" width="22" height="14" fill="#7fdcff" opacity="0.9"/>
+      <rect x="-10" y="-10" width="20" height="20" rx="3" fill="#e6edf7"/>
+    </g>
+    <text x="1196" y="108" font-size="12" fill="#b8c4d9" text-anchor="middle">signs</text>
+    <!-- station -->
+    <g transform="translate(986 214)">
+      <path d="M-14 -2a16 16 0 0 0 26 -16z" fill="#e6edf7"/>
+      <line x1="-2" y1="-8" x2="-6" y2="8" stroke="#e6edf7" stroke-width="3"/>
+    </g>
+    <text x="986" y="246" font-size="12" fill="#b8c4d9" text-anchor="middle">verifies</text>
+    <!-- text -->
+    <text x="64" y="86" font-size="15" font-weight="600" letter-spacing="3" fill="#4cc9f0">TSYP14 · TRACK 1 · PHASE 2 · GROUND TRUTH UNDER ATTACK</text>
+    <text x="62" y="148" font-size="54" font-weight="700" fill="#ffffff">Secure Ground-Link Testbed</text>
+    <text x="64" y="188" font-size="20" fill="#b8c4d9">Authenticating Earth-observation data, from the satellite to the analyst</text>
+    <rect x="64" y="214" width="268" height="34" rx="17" fill="#3ddc97" fill-opacity="0.14" stroke="#3ddc97"/>
+    <text x="198" y="236" font-size="15" font-weight="600" fill="#3ddc97" text-anchor="middle">Signed at the source → proven</text>
+    <rect x="344" y="214" width="320" height="34" rx="17" fill="#f4b740" fill-opacity="0.12" stroke="#f4b740"/>
+    <text x="504" y="236" font-size="15" font-weight="600" fill="#f4b740" text-anchor="middle">Not signed → evidence of attack</text>
+    <text x="64" y="286" font-size="14" fill="#7f8ea8">Team BOUZWIN · IEEE SUP'COM Student Branch · GRSS/AESS joint chapter</text>
+  </g>
+</svg>

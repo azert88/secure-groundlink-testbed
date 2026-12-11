@@ -24,7 +24,7 @@ All in [`figures/`](figures/). The diagrams are hand-written SVG. The charts are
 | [`paper_radio.svg`](figures/paper_radio.svg) | 16 signed frames received over radio | Fig. 6 |
 | [`paper_v5_arch.svg`](figures/paper_v5_arch.svg), [`paper_srnet.svg`](figures/paper_srnet.svg) | interference v5 and SRNet | Fig. 7, 8 |
 | [`paper_v5.svg`](figures/paper_v5.svg) | v5 against gradient boosting, by SIR | Fig. 9 |
-| [`demo_ui_replay.png`](figures/demo_ui_replay.png) | presentation interface, in-pass replay rejected | README |
+| [`readme_banner.svg`](figures/readme_banner.svg), [`readme_stats.svg`](figures/readme_stats.svg) | README banner and results card (numbers copied from the report) | README |
 
 ## Security
 

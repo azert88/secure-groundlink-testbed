@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 352" width="1280" height="352" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Phase 2 results at a glance</title>
+  <desc id="d">Signed link: 0 attack frames accepted in 14 live passes; 16 of 16 signed frames accepted over radio and 16 of 16 rejected when replayed; 22.8 microseconds to seal a frame. Held-out detection: 183 of 183 standard attacks raise an alarm; replay 97.9 %; one-byte replay named 92.3 %; interference 51.5 %; 19.4 % of clean or benign recordings not accepted.</desc>
+  <rect width="1280" height="352" rx="18" fill="#0b1220"/>
+  <text x="32" y="30" font-size="13" font-weight="600" letter-spacing="2" fill="#7f8ea8">SIGNED LINK · PREVENTION · LIVE HARDWARE, 11 DEC 2026</text>
+  <rect x="32.0" y="44" width="292.0" height="112" rx="12" fill="#111a2e" stroke="#24324d"/>
+  <rect x="32.0" y="44" width="4" height="112" rx="2" fill="#3ddc97"/>
+  <text x="54.0" y="94" font-size="38" font-weight="700" fill="#3ddc97">0</text>
+  <text x="54.0" y="122" font-size="15" fill="#e6edf7">attack frames accepted</text>
+  <text x="54.0" y="142" font-size="12.5" fill="#7f8ea8">14 live passes, attacker on the link</text>
+  <rect x="340.0" y="44" width="292.0" height="112" rx="12" fill="#111a2e" stroke="#24324d"/>
+  <rect x="340.0" y="44" width="4" height="112" rx="2" fill="#3ddc97"/>
+  <text x="362.0" y="94" font-size="38" font-weight="700" fill="#3ddc97">16 / 16</text>
+  <text x="362.0" y="122" font-size="15" fill="#e6edf7">signed frames accepted over radio</text>
+  <text x="362.0" y="142" font-size="12.5" fill="#7f8ea8">433.92 MHz, conducted, no antenna</text>
+  <rect x="648.0" y="44" width="292.0" height="112" rx="12" fill="#111a2e" stroke="#24324d"/>
+  <rect x="648.0" y="44" width="4" height="112" rx="2" fill="#3ddc97"/>
+  <text x="670.0" y="94" font-size="38" font-weight="700" fill="#3ddc97">16 / 16</text>
+  <text x="670.0" y="122" font-size="15" fill="#e6edf7">replayed radio capture rejected</text>
+  <text x="670.0" y="142" font-size="12.5" fill="#7f8ea8">verdict: rollback</text>
+  <rect x="956.0" y="44" width="292.0" height="112" rx="12" fill="#111a2e" stroke="#24324d"/>
+  <rect x="956.0" y="44" width="4" height="112" rx="2" fill="#e6edf7"/>
+  <text x="978.0" y="94" font-size="38" font-weight="700" fill="#e6edf7">22.8 µs</text>
+  <text x="978.0" y="122" font-size="15" fill="#e6edf7">to seal one frame on a Pi 4</text>
+  <text x="978.0" y="142" font-size="12.5" fill="#7f8ea8">102-byte envelope · 26.3 µs to verify</text>
+  <text x="32" y="200" font-size="13" font-weight="600" letter-spacing="2" fill="#7f8ea8">UNSIGNED RECORDINGS · DETECTION · HELD-OUT SET, 106 OBSERVATIONS, RUN ONCE</text>
+  <rect x="32.0" y="214" width="230.4" height="112" rx="12" fill="#111a2e" stroke="#24324d"/>
+  <rect x="32.0" y="214" width="4" height="112" rx="2" fill="#3ddc97"/>
+  <text x="54.0" y="264" font-size="38" font-weight="700" fill="#3ddc97">183 / 183</text>
+  <text x="54.0" y="292" font-size="15" fill="#e6edf7">standard attacks → alarm</text>
+  <text x="54.0" y="312" font-size="12.5" fill="#7f8ea8">95 % CI [0.979, 1.000]</text>
+  <rect x="278.4" y="214" width="230.4" height="112" rx="12" fill="#111a2e" stroke="#24324d"/>
+  <rect x="278.4" y="214" width="4" height="112" rx="2" fill="#3ddc97"/>
+  <text x="300.4" y="264" font-size="38" font-weight="700" fill="#3ddc97">97.9 %</text>
+  <text x="300.4" y="292" font-size="15" fill="#e6edf7">replay in a pass detected</text>
+  <text x="300.4" y="312" font-size="12.5" fill="#7f8ea8">95 of 97 recordings</text>
+  <rect x="524.8" y="214" width="230.4" height="112" rx="12" fill="#111a2e" stroke="#24324d"/>
+  <rect x="524.8" y="214" width="4" height="112" rx="2" fill="#3ddc97"/>
+  <text x="546.8" y="264" font-size="38" font-weight="700" fill="#3ddc97">92.3 %</text>
+  <text x="546.8" y="292" font-size="15" fill="#e6edf7">one-byte replay named</text>
+  <text x="546.8" y="312" font-size="12.5" fill="#7f8ea8">v1: 28.8 % on the same set</text>
+  <rect x="771.2" y="214" width="230.4" height="112" rx="12" fill="#111a2e" stroke="#24324d"/>
+  <rect x="771.2" y="214" width="4" height="112" rx="2" fill="#f4b740"/>
+  <text x="793.2" y="264" font-size="38" font-weight="700" fill="#f4b740">51.5 %</text>
+  <text x="793.2" y="292" font-size="15" fill="#e6edf7">interference detected</text>
+  <text x="793.2" y="312" font-size="12.5" fill="#7f8ea8">near threshold: 0 of 33</text>
+  <rect x="1017.6" y="214" width="230.4" height="112" rx="12" fill="#111a2e" stroke="#24324d"/>
+  <rect x="1017.6" y="214" width="4" height="112" rx="2" fill="#f4b740"/>
+  <text x="1039.6" y="264" font-size="38" font-weight="700" fill="#f4b740">19.4 %</text>
+  <text x="1039.6" y="292" font-size="15" fill="#e6edf7">clean / benign not accepted</text>
+  <text x="1039.6" y="312" font-size="12.5" fill="#7f8ea8">27.2 % at unseen stations</text>
+</svg>
