@@ -27,6 +27,9 @@ if str(ROOT) not in sys.path:
 from demo import model as M  # noqa: E402
 
 STATIC = Path(__file__).resolve().parent / "static" / "index.html"
+# The only other files served (fixed allow-list, no path from the request reaches the file system).
+ASSETS = {"/scene.js": ("scene.js", "text/javascript"), "/scene-model.js": ("scene-model.js", "text/javascript"),
+          "/vendor/three.module.min.js": ("vendor/three.module.min.js", "text/javascript")}
 DETECT_TIMEOUT_S = 3600
 _job = threading.Lock()
 
@@ -112,6 +115,9 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path in ("/", "/index.html"):
             return self._send(200, STATIC.read_bytes(), "text/html")
+        if u.path in ASSETS:
+            name, ctype = ASSETS[u.path]
+            return self._send(200, (STATIC.parent / name).read_bytes(), ctype)
         if u.path == "/api/index":
             return self._send(200, index(Handler.lock))
         if u.path in ("/api/session", "/api/detect"):
