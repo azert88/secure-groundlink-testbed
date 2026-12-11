@@ -18,7 +18,8 @@ link on a cable. No attack frame was accepted on the network. By radio, 16 of 16
 [0.90, 0.94] of the cases against 0.29 before. The same run shows what still fails: 19.4 % of clean or benign recordings are
 not accepted, 27.2 % at stations never seen before, interference is found in 0.52 [0.46, 0.57] of the cases, and all three
 attacks of the standard scenario are found together in only 0.32. We then attacked our own system, found 19 weaknesses,
-fixed 12 and reduced 3. Signing costs 102 bytes and 23 µs per frame on a Raspberry Pi 4.**
+fixed 12 and reduced 3. A new interference model that adds a small neural network finds 0.78 of the interference against 0.37, on development data
+only; it is not deployed. Signing costs 102 bytes and 23 µs per frame on a Raspberry Pi 4.**
 
 ***Index Terms*—satellite ground link, frame authentication, replay detection, narrowband interference, SatNOGS, software-defined
 radio, false alarms**
@@ -58,11 +59,13 @@ existed only as a digital file. Each Phase 2 item answers one of these failures.
 - A *replay detector that resists disguise*, obtained after a first version failed its own criterion (Section IV).
 - An *independent held-out test*, whose selection rule was signed before any download and which ran once (Section V).
 - An *adversarial review* of our own system, with the attacks reproduced before and after the fixes (Section VI).
+- A *new interference model* and the architecture it belongs to, evaluated on development data and not yet deployed
+  (Section X).
 - *Negative results* reported in full, including every detector version that failed.
 
 ### E. Paper Organisation
 
-Table I maps the Phase 2 criteria to the sections. Section IX compares the two phases and Section X lists the limits.
+Table I maps the Phase 2 criteria to the sections. Section IX compares the two phases, Section X presents the new interference model and the target architecture, and Section XI lists the limits.
 
 <div class="tab">
 <p class="tcap">TABLE I<br>Phase 2 criteria and where they are answered.</p>
@@ -71,10 +74,10 @@ Table I maps the Phase 2 criteria to the sections. Section IX compares the two p
 |---|---|
 | End-to-end functional prototype (20) | VII |
 | Provenance / security control (15) | II, III |
-| Processing and local detection (15) | IV |
+| Processing and local detection (15) | IV, X |
 | Held-out standard attack and evasion (20) | V, VI |
 | Metrics, efficiency, accessibility (10) | VIII |
-| Documentation and reproducibility (10) | XI |
+| Documentation and reproducibility (10) | XII |
 | Pitch and technical questions (10) | live |
 
 </div>
@@ -132,13 +135,6 @@ reveal it. Uplink command injection is out of scope, and confidentiality is not 
 Figure 1 shows the system. Signed streams are verified before anything else looks at the data. Unsigned recordings follow the
 Phase 1 detection path, with a new replay detector and an optional input check. Shaded blocks are new in Phase 2.
 
-<div class="wide">
-<img src="figures/paper_architecture.svg" alt="System architecture: signed streams on the left, unsigned recordings on the right; shaded blocks are new in Phase 2.">
-<p class="fcap">Fig. 1. System architecture. Left: a signed stream is verified frame by frame and every decision is logged. Right: an
-unsigned recording goes through the detectors and the fusion, which return one verdict with its reasons. Shaded blocks are new in
-Phase 2. Dashed: the input check is an optional entry point, and the signed lock is verified before the detectors run.</p>
-</div>
-
 ### B. Per-Frame Envelope
 
 The Phase 1 envelope is unchanged. Each frame is wrapped with a session identifier, a 64-bit counter, a timestamp in
@@ -161,10 +157,15 @@ are valid. A leaked pass key exposes one pass only.
 ### D. Freshness and End of Pass
 
 A counter and an epoch do not stop an attacker who jams a pass, records it, and sends it later: the station has never seen it.
-On the network link, the station therefore rejects as `stale` any frame older than 300 s. An attacker can also cut the end of a
-pass, which looks like a short but valid one. The last envelope now carries the number of frames, so a cut pass is reported as
-incomplete. It can also carry an Ed25519 signature [9] made by the source. This matters because the envelope key is shared: a
-compromised station could forge frames, but not this signature.
+On the network link, the station therefore rejects as `stale` any frame older than 300 s. An attacker can also cut the end of a pass. The last envelope now carries the number of frames, so a cut pass is reported as
+incomplete. It can also carry an Ed25519 signature [9] made by the source. A compromised station, which holds the shared key, cannot forge it.
+
+<div class="wide">
+<img src="figures/paper_architecture.svg" alt="System architecture: signed streams on the left, unsigned recordings on the right; shaded blocks are new in Phase 2.">
+<p class="fcap">Fig. 1. System architecture. Left: a signed stream is verified frame by frame and every decision is logged. Right: an
+unsigned recording goes through the detectors and the fusion, which return one verdict with its reasons. Shaded blocks are new in
+Phase 2. Dashed: the input check is an optional entry point, and the signed lock is verified before the detectors run.</p>
+</div>
 
 ### E. Tamper-Evident Decision Log
 
@@ -197,7 +198,7 @@ line that persists through the pass.
 
 Exact methods are used wherever an exact test exists. The *replay* detector compares frame contents and checks each counter
 against the reception time. The *sequence* detector scores counters and timing against the natural statistics of clean passes. Only the
-*interference* model is learned: histogram-based gradient boosting, smoothed over 3 of 5 windows. Fusion returns
+*interference* model is learned: histogram-based gradient boosting, smoothed over 3 of 5 windows. Section X describes its candidate successor. Fusion returns
 accept, flag or quarantine with a reason for each alert. Figure 2 shows one standard attack on a shipped sample. The station reports "same
 bytes as frame … of this pass (+24 s)" and "strongest line at 2812 Hz is 26.9 dB above the band median (clean passes: 4.8 dB)".
 
@@ -531,7 +532,7 @@ Table XIV follows the Phase 1 failures. Four are solved, two are partly solved a
 
 ### B. Versions That Failed
 
-Each version had a criterion written before its evaluation. Interference versions 3 and 3.1 built a template per station from earlier passes. They raised the false-alarm rate per window of the worst station to 7.9 % and 11.0 %, for a limit of 2 %. Version 4 added features and adversarial examples and found fewer recordings than the model it was meant to replace (0.309 against 0.396). The wide-band detector `jam_v1` gave 8 % false alarms when the noise floor rises, because a rise that causes losses looks like jamming. The neural network of Section IX-D also failed when used alone (12.4 % at the worst station in its first run). None of them is deployed.
+Each version had a criterion written before its evaluation. Interference versions 3 and 3.1 built a template per station from earlier passes. They raised the false-alarm rate per window of the worst station to 7.9 % and 11.0 %, for a limit of 2 %. Version 4 added features and adversarial examples and found fewer recordings than the model it was meant to replace (0.309 against 0.396). The wide-band detector `jam_v1` gave 8 % false alarms when the noise floor rises, because a rise that causes losses looks like jamming. The neural network of Section X also failed when used alone: 12.4 % at the worst station in its first form, and 2.4 % in its final form. None of them is deployed.
 
 <div class="tab">
 <p class="tcap">TABLE XIV<br>Phase 1 weaknesses and their status.</p>
@@ -544,7 +545,7 @@ Each version had a criterion written before its evaluation. Interference version
 | Interference v2 not tested independently | Held-out run | **Solved** (0.515) |
 | Digital attacks only | Pi and radio bench | Partly |
 | No adaptive attacker | Near-copy, own review | Partly |
-| Weak or whole-pass interference | v3, v3.1, v4, v5 | Open, one candidate |
+| Weak or whole-pass interference | v3, v3.1, v4, v5 | Open, v5 candidate |
 | Wide-band jamming | `jam_v1` | Open, failed |
 | False alarms by station | v3, v3.1 | Open, failed |
 | Deletions, swaps, small shifts | No new version passed | Open if unsigned |
@@ -572,21 +573,87 @@ stage and not a controlled comparison. The fall in interference detection and th
 <p class="tnote">Phase 1: mean per observation. Phase 2: pooled over recordings.</p>
 </div>
 
-### D. A Candidate for Interference
+## X. New Interference Model and Target Architecture
 
-After the held-out run we trained a small neural network on the spectrogram and averaged its score with the deployed model. This
-version 5 finds 0.781 of the interference recordings at 5 % recording false alarms, against 0.373 for gradient boosting alone (Fig. 7), with the same
-window false-alarm rate at the worst station (1.9 %). Just below the threshold, detection rises from 0.02 to 0.43; on intermittent interference it does not improve (0.12 against 0.13).
+### A. Why a New Model
 
-**This is not an independent result.** The figures come from development data (765 recordings, 22 stations, whole stations left out), and the way to
-combine the two models was chosen on the same stations. Version 5 is not signed, not deployed and not part of the held-out run. It needs about twice the memory and has not run on the Raspberry Pi.
+Interference is the weakest detector of the held-out run (Section V). The deployed model sees only 12 numbers per window. Version 5 also reads the spectrogram itself, where an interferer can be followed in time at its own frequency.
+
+### B. Architecture of Version 5
+
+Figure 7 shows the model. The first branch is the gradient boosting of version 2, refitted. The second is *SRNet*, a fully convolutional network of 23 937 parameters. Its kernels are long in time, because an interferer lasts, and short in frequency, because it is narrow. It accepts any duration and any bandwidth. It gives one score per time–frequency cell, so an alert says when and at which frequency the interference is.
+
+The two window scores are put on the same scale and averaged:
+
+$$s=\dfrac{1}{2}\left(\dfrac{g-m_g}{q_g-m_g}+\dfrac{n-m_n}{q_n-m_n}\right)$$ (3)
+
+where *g* and *n* are the scores of the boosting and of the network, and *m* and *q* are the median and the 99th percentile of each on clean and benign windows. The rest of the chain is unchanged: 3 of 5 windows, isotonic confidence, line screen and fusion rules. If PyTorch is absent, the station falls back to version 2 and says so.
+
+<div class="wide">
+<img src="figures/paper_v5_arch.svg" alt="Version 5: gradient boosting and a convolutional network read the same audio and their scores are averaged; the layers of the network are shown below.">
+<p class="fcap">Fig. 7. Interference version 5. Top: the two branches and their average. Bottom: the layers of SRNet. Shaded blocks do not exist in version 2.</p>
+</div>
+
+### C. Training
+
+The network is trained only on clean and benign spectrograms, to which we add synthetic effects at each step: zero to two interferers (tones, or noise bands of 20 to 200 Hz, SIR from −10 to 30 dB), and harmless gain steps, noise rises and fading. It trains for 2 000 steps on crops of 128 windows by 192 bins. Evaluation uses the recordings of the attack generator, not these synthetic ones. Drifting, intermittent and near-threshold interference never appear in its training.
+
+### D. Results
+
+The criterion was written before the final models were scored. The data are 765 development recordings from 22 stations, in five folds that leave whole stations out. Table XVI compares the three models and Fig. 8 gives the detail by SIR.
+
+<div class="tab">
+<p class="tcap">TABLE XVI<br>Interference models on development data, stations left out.</p>
+
+| Metric | Boosting | SRNet | Version 5 |
+|---|---|---|---|
+| **Recordings found** | 0.373 | 0.823 | **0.781** |
+| — short segment | 0.278 | 0.742 | 0.706 |
+| — whole pass | 0.500 | 0.929 | 0.881 |
+| — FUNCUBE-1 | 0.216 | 0.846 | 0.819 |
+| — TECHSAT 1B | 0.493 | 0.805 | 0.752 |
+| Attacked windows found | 0.409 | 0.878 | 0.837 |
+| Window AUC | 0.811 | 0.972 | 0.966 |
+| Worst-station false alarms | 1.9 % | 2.4 % | 1.9 % |
+| Evasion: strongest bin | 0.33 | 0.72 | 0.72 |
+| Evasion: near threshold | 0.02 | 0.60 | 0.43 |
+| Evasion: drifting | 0.43 | 0.50 | 0.52 |
+| Evasion: intermittent | 0.13 | 0.13 | 0.12 |
+
+<p class="tnote">Recordings and evasions at 5 % recording false alarms; windows and worst station at 1 % window false alarms.</p>
+</div>
 
 <div class="fig">
 <img src="figures/paper_v5.svg" alt="Interference recordings found by strength, gradient boosting alone and version 5.">
-<p class="fcap">Fig. 7. Interference recordings found at 5 % recording false alarms, by SIR. Development data only.</p>
+<p class="fcap">Fig. 8. Interference recordings found at 5 % recording false alarms, by SIR. Development data only.</p>
 </div>
 
-## X. Limitations and Next Steps
+Version 5 passes the four conditions of its criterion. SRNet alone finds more, but exceeds the limit of 2 % false alarms at the worst station; the average stays below it. This is why we keep both models. Intermittent interference does not improve.
+
+**This is not an independent result.** The averaging rule was chosen on the same stations, after comparing nine combinations. The false-alarm rate of 5 % is set by the threshold on these recordings. It cannot be compared with the 19.4 % of the held-out run, which covers all detectors together. On a shipped clean sample, version 5 raises a flag on a faint line that is really in the recording.
+
+### E. Cost
+
+On a PC, in one run each, the complete detection takes 11.2 and 14.1 s on our two samples, against 5.2 and 7.0 s with version 2. Memory rises from about 600 to 1 100 MiB. No GPU is needed to run it. It has not been measured on the Raspberry Pi 4, whose 1.8 GiB leave little margin.
+
+### F. Target Architecture
+
+The system of Fig. 1 keeps its structure, and each block can be replaced alone. Table XVII gives what runs today, what we plan, and the condition before the change. No planned block is counted in the results of this report.
+
+<div class="tab">
+<p class="tcap">TABLE XVII<br>From the tested system to the target architecture.</p>
+
+| Block | Today | Target | Condition |
+|---|---|---|---|
+| Interference | Version 2, signed | Version 5 | One locked run on new data |
+| Station reference | One template per satellite | One per station | New criterion; two attempts failed |
+| Radio link | Checked after capture | Checked live, under attack | Tests on the cable |
+| Meaconing, unsigned | Frame contents only | Radio fingerprint | Study written, nothing measured |
+| Keys | Software files | Hardware store, revocation | Not started |
+
+</div>
+
+## XI. Limitations and Next Steps
 
 ### A. Limitations
 
@@ -603,12 +670,12 @@ is enabled.
 
 ### B. Next Steps
 
-- *Interference version 5*: one locked run on observations never read before.
+- *Interference version 5*: sign it, then one locked run on observations never read before.
 - *False alarms*: a clean reference per station, with a new criterion, since the first two attempts failed.
 - *Radio*: attacks sent on the cable, and verification in real time.
 - *Keys*: a hardware key store and revocation.
 
-## XI. Reproducibility
+## XII. Reproducibility
 
 The repository contains the code, the models, the signed locks, the attack recipes and the evaluation reports. Dependencies are pinned and install
 on Python 3.11 to 3.14:
@@ -632,7 +699,7 @@ every decision, failures included, in `docs/PROGRESS.md`. Charts are drawn from 
 *Known gap.* Five older locks do not verify on a fresh Linux checkout: three list a file that was replaced later, and two were hashed with Windows line endings. The
 two that cover the tested detectors do verify.
 
-## XII. Conclusion
+## XIII. Conclusion
 
 We asked whether a stored signal or sequence can be authenticated. For signed data the answer is yes, and it now holds outside a simulation: two
 small computers exchanged signed frames through an attacker and over a real radio link, and no replayed, modified or outdated frame was accepted. For unsigned recordings the answer
