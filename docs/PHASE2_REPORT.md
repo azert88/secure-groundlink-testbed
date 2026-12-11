@@ -207,17 +207,19 @@ attacker's PC re-sent frames 4, 5 and 6; the station rejected all three and acce
 | Laptop, no hardware | attack a real recording, then detect, 1 to 2 minutes | `python scripts/demo.py` |
 | Laptop | the interface above, with recorded sessions | `python -m demo.server` |
 | Two Raspberry Pi 4 and a PC attacker, network | clean, replay inside pass, forged frame, dropped frames, old pass: **all 5 as expected**; a clean pass also through a phone hotspot (16/16) | `docs/BENCH_LOG.md`, 2026-12-10 |
-| Two Raspberry Pi 4, two ADALM-PLUTO, wired cable | a recording sent by radio and judged on the received signal | operator-reported, below [TO DECIDE: radio session not in BENCH_LOG]. |
+| Two Raspberry Pi 4, two ADALM-PLUTO, SMA cable | an unsigned recording sent by radio, demodulated and judged on its audio; **0 frames decoded through the radio chain** | below |
 
-**Radio bench** (operator-reported; **not yet entered in `docs/BENCH_LOG.md`**): 433.92 MHz, wired, no antenna;
-carrier offset 1,031 Hz; noise floor -77.1 dBFS against a clean in-band median of -55.0 dBFS. The clean recording was
-accepted; a 2,800 Hz tone injected at 0 dB SNR was quarantined. **Negative result:** the reference decoder recovers 4
-packets from the original audio, 2 after re-encoding and 0 over the radio chain, so no frame was decoded end to end
-over radio. The transmit level is limited in software only (-40 dB, decision P2-42). [TO DECIDE: radio session not in
-BENCH_LOG].
+**Conducted radio test** (2026-12-09; not yet entered in `docs/BENCH_LOG.md`): pib Pluto TX -> SMA cable -> pia Pluto
+RX, 433.92 MHz, TX gain -60 dB, RX gain 30 dB, no antenna, no attenuator (software cap only, decision P2-42). Receiver
+noise floor -77.1 dBFS; received in-band level -55.0 dBFS (median, clean captures at TX -60 dB); carrier offset about
+1 kHz (947 to 1,190 Hz across five captures). **0 frames were decoded through the radio chain** by gr-satellites
+(cause not identified). Our detector, run on the demodulated audio of the tone-attack capture (2026-12-11, 16.6 s on
+the PC): verdict quarantine, confidence 1.0. The detector places the line at 2,789 Hz (width 47 Hz) for the 2,800 Hz
+tone (2026-12-11 run of detect/run.py on the demodulated audio of rx_att).
 
-The network test used the link as it was before the protections of section 6; those are tested on a laptop and have
-**not yet been re-run on the Raspberry Pi**.
+The signed link was tested **over the network only**, never through the radios. That network test used the link as it
+was before the protections of section 6; those are tested on a laptop and have **not yet been re-run on the Raspberry
+Pi**.
 
 <div class="keep">
 
@@ -281,7 +283,8 @@ Source: `eval/out/v5/report.md`.
 3. Only 3 of 78 TechSat-1B held-out observations had enough frames for frame attacks.
 4. Unsigned data cannot be authenticated; a careful forgery can pass.
 5. A shared link key: a stolen station can forge frames unless the source signature is used.
-6. No frame decoded end to end over radio.
+6. 0 frames decoded through the radio chain (cause not identified); the signed link was tested over the network only,
+   never through the radios.
 7. Software trust anchor, no revocation.
 8. Replay v2.1 was designed after seeing development data; the held-out run is its first independent test.
 

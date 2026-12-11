@@ -69,8 +69,12 @@ Raspberry Pi. For tiny beacons the size cost is much higher (232 % on 44 bytes),
 No. We notice it: missing counters on the signed link, spectral detection on recordings.
 
 **Did it work over real radio?**
-Partly. The recording went from one Pluto to the other over cable and the detector judged the received signal. We did
-not manage to decode frames end to end: the problem is in our audio path. [TO DECIDE: radio session not in BENCH_LOG].
+Partly. On 2026-12-09 an unsigned recording went from one Pluto to the other over an SMA cable (433.92 MHz, TX gain
+-60 dB, RX gain 30 dB, no antenna, no attenuator: software cap only). Noise floor -77.1 dBFS, received level -55.0 dBFS,
+carrier offset about 1 kHz (947 to 1,190 Hz across five captures). **0 frames were decoded through the radio chain**
+(cause not identified). Our detector judged the demodulated audio of the tone-attack capture: quarantine, confidence
+1.0. The detector places the line at 2,789 Hz (width 47 Hz) for the 2,800 Hz tone (2026-12-11 run of detect/run.py on
+the demodulated audio of rx_att). The signed link was tested over the network only, never through the radios.
 
 **Why trust a software anchor?**
 The challenge allows it. It protects against changed models and forged data, not against someone who controls the
