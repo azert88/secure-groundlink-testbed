@@ -69,8 +69,10 @@ Raspberry Pi. For tiny beacons the size cost is much higher (232 % on 44 bytes),
 No. We notice it: missing counters on the signed link, spectral detection on recordings.
 
 **Did it work over real radio?**
-Partly. The recording went from one Pluto to the other over cable and the detector judged the received signal. We did
-not manage to decode frames end to end: the problem is in our audio path.
+Yes for the signed link, on a cable: 16 signed frames sent once from one Pluto to the other, 16 accepted, and the same
+capture presented again was rejected 16 times out of 16. That is one clean pass, with our own modulation and no attack
+sent by radio. Re-sending the satellite's original recording is only partial: the detector judged the received signal,
+but we did not decode its frames; the problem is in our audio path.
 
 **Why trust a software anchor?**
 The challenge allows it. It protects against changed models and forged data, not against someone who controls the

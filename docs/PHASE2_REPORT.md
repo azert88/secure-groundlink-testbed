@@ -36,7 +36,7 @@ satellites, FUNcube-1 and TechSat-1B.
 
 | Phase 2 criterion | Points | Section | In one line |
 |---|---|---|---|
-| End-to-end functional prototype | 20 | 7 | one command on a laptop; network test on two Raspberry Pi |
+| End-to-end functional prototype | 20 | 7 | one command on a laptop; signed frames between two Raspberry Pi, over the network and by radio on a cable |
 | Provenance / security control | 15 | 3 | signed frames, tamper-evident log, signed models |
 | Processing and local detection | 15 | 4 | spectral features and frame checks, CPU only |
 | Held-out standard attack and evasion | 20 | 5, 6 | a locked run on unseen data, then we attacked ourselves |
@@ -204,13 +204,22 @@ attacker's PC re-sent frames 4, 5 and 6; the station rejected all three and acce
 | Laptop, no hardware | attack a real recording, then detect, 1 to 2 minutes | `python scripts/demo.py` |
 | Laptop | the interface above, with recorded sessions | `python -m demo.server` |
 | Two Raspberry Pi 4 and a PC attacker, network | clean, replay inside pass, forged frame, dropped frames, old pass: **all 5 as expected**; a clean pass also through a phone hotspot (16/16) | `docs/BENCH_LOG.md`, 2026-12-10 |
+| Two Raspberry Pi 4, two ADALM-PLUTO, wired cable | **16 signed frames sent by radio: 16/16 accepted**; the same capture presented again: 16/16 rejected as `rollback` | `docs/BENCH_LOG.md`, 2026-12-11 |
 | Two Raspberry Pi 4, two ADALM-PLUTO, wired cable | a recording sent by radio and judged on the received signal | operator-reported, below |
 
-**Radio bench** (operator-reported; **not yet entered in `docs/BENCH_LOG.md`**): 433.92 MHz, wired, no antenna;
+**Signed link by radio** (11 December, `docs/BENCH_LOG.md`, decision P2-66): the satellite Pi sealed the 16 frames of a
+real FUNcube-1 pass and its Pluto sent them once on our own 2-FSK link, at 433.92 MHz and -60 dB transmit gain, over an
+SMA cable with no antenna. The station Pi decoded all 16, byte for byte, and accepted them: signature, counter, chain and
+pass number all valid. Received level -54.3 dBFS against a floor of -79.0 dBFS in the link band; carrier offset 1,173 Hz.
+**Limits:** one clean pass on a clean cable; the attacks were not sent by radio; frames were sealed before and verified
+after the transmission, not in real time; the freshness window was not exercised. A first test with unsigned frames put
+only 8 of 16 on air because of a badly sized file; all 8 were received, and the corrected file gave 16/16.
+
+**Recorded signal by radio** (operator-reported; **not yet entered in `docs/BENCH_LOG.md`**): 433.92 MHz, wired, no antenna;
 carrier offset 1,031 Hz; noise floor -77.1 dBFS against a clean in-band median of -55.0 dBFS. The clean recording was
 accepted; a 2,800 Hz tone injected at 0 dB SNR was quarantined. **Negative result:** the reference decoder recovers 4
-packets from the original audio, 2 after re-encoding and 0 over the radio chain, so no frame was decoded end to end
-over radio. The transmit level is limited in software only (-40 dB, decision P2-42).
+packets from the original audio, 2 after re-encoding and 0 over the radio chain, so no frame of the
+satellite's **original** signal was decoded end to end over radio. The transmit level is limited in software only (-40 dB, decision P2-42).
 
 The network test used the link as it was before the protections of section 6; those are tested on a laptop and have
 **not yet been re-run on the Raspberry Pi**.
@@ -277,7 +286,8 @@ Source: `eval/out/v5/report.md`.
 3. Only 3 of 78 TechSat-1B held-out observations had enough frames for frame attacks.
 4. Unsigned data cannot be authenticated; a careful forgery can pass.
 5. A shared link key: a stolen station can forge frames unless the source signature is used.
-6. No frame decoded end to end over radio.
+6. Radio: the signed link was shown for one clean pass on a cable, with our own modulation; no frame of the satellite's
+   original signal was decoded over the radio chain.
 7. Software trust anchor, no revocation.
 8. Replay v2.1 was designed after seeing development data; the held-out run is its first independent test.
 

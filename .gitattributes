@@ -72,3 +72,4 @@ models/gates_p2_s4/lock.json -text
 
 # unsigned candidate model; byte-exact so it can be signed later
 models/interference_v5/** -text
+demo/static/vendor/** -text
