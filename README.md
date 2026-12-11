@@ -15,6 +15,9 @@
 
 </div>
 
+> [!NOTE]
+> **Backup slides:** [Canva presentation](https://www.canva.com/design/DAHdc-rfI2g/Gn4AsgQdaCS-TPxNkj8aAw/edit). Use it only in the extreme case where the PowerPoint file had issues while being sent.
+
 <br>
 
 <img src="docs/figures/mission_control_oldpass.png" alt="Mission control dashboard at the end of a live pass: a globe with the satellite, the ground station and the attacker; the side panel shows 16 frames accepted and 16 rejected as rollback, log chain verified." width="100%">
