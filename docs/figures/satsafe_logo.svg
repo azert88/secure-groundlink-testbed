@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SatSAFE logo">
+  <circle cx="32" cy="32" r="29" fill="none" stroke="#17212B" stroke-width="3.5"/>
+  <g transform="rotate(-40 32 32)" fill="#17212B">
+    <rect x="26" y="24.5" width="12" height="13" rx="2"/>
+    <path d="M24 31h2M38 31h2" stroke="#17212B" stroke-width="2.4"/>
+    <rect x="6.5" y="25" width="17" height="12" rx="1.2"/>
+    <rect x="40.5" y="25" width="17" height="12" rx="1.2"/>
+    <path d="M15 25v12M49 25v12" stroke="#FFFFFF" stroke-width="1.6"/>
+    <path d="M32 37.5v4" stroke="#17212B" stroke-width="2.4"/>
+    <path d="M26.5 44.5a5.5 5.5 0 0 0 11 0z"/>
+  </g>
+</svg>

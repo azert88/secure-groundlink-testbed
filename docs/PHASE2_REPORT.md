@@ -1,5 +1,7 @@
 <div class="title">
 
+<p class="brand"><img src="figures/satsafe_logo.svg" alt="SatSAFE logo" width="64" height="64"><br><b>Sat<span>SAFE</span></b></p>
+
 # Authenticating Ground-Link Data, Phase 2: From Stored Recordings to a Signed Link over Radio
 
 <p class="authors"><b>Team BOUZWIN</b><br><i>IEEE SUP'COM Student Branch, GRSS/AESS joint chapter</i><br>TSYP14 Technical Challenge, Track 1, Phase 2 report, December 2026</p>

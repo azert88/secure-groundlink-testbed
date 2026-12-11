@@ -30,6 +30,8 @@ body { font: 10pt/11.9pt "Times New Roman", "Nimbus Roman", "Liberation Serif", 
        columns: 2; column-gap: 0.17in; text-align: justify; hyphens: auto; orphans: 2; widows: 2; }
 .title, .wide { column-span: all; text-align: center; hyphens: none; }
 .title h1 { font-size: 23pt; line-height: 27pt; font-weight: normal; margin: 4pt 0 13pt; }
+.brand { text-indent: 0; text-align: center; margin: 0 0 6pt; line-height: 1; } .brand img { width: 0.62in; height: 0.62in; }
+.brand b { font: bold 20pt/1 Arial, "Liberation Sans", sans-serif; letter-spacing: 0.02em; } .brand span { color: #13968A; }
 .authors { text-indent: 0; text-align: center; font-size: 11pt; line-height: 14pt; margin: 0 0 20pt; }
 p { margin: 0; text-indent: 1em; }
 .abstract p { font-size: 9pt; line-height: 10.4pt; } .abstract { margin-bottom: 4pt; }
@@ -78,7 +80,7 @@ def html(markdown: str) -> str:
     body = re.sub(r'href="(?!https?:|#)([^"]+)"', lambda m: f'href="{BASE}{posixpath.normpath("docs/" + m.group(1))}"', body)
     body = re.sub(r'src="(?!https?:)([^"]+)"', lambda m: f'src="{(SRC.parent / m.group(1)).resolve().as_uri()}"', body)
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
-            f"<title>Authenticating Ground-Link Data, Phase 2 (TSYP14, Track 1)</title><style>{CSS}</style></head>"
+            f"<title>SatSAFE: Authenticating Ground-Link Data, Phase 2 (TSYP14, Track 1)</title><style>{CSS}</style></head>"
             f"<body>{body}</body></html>")
 
 
