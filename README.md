@@ -299,10 +299,9 @@ sequenceDiagram
 
 <p align="center"><sub>The 16 frames of a real FUNCUBE-1 pass. The radio and network paths were tested separately, and attacks were made on the network path. Radio: 433.92 MHz, 2-FSK at 9 600 bit/s, conducted over a cable, no antenna.</sub></p>
 
-<table>
-<tr>
-<td width="40%" align="center"><img src="docs/figures/bench_photo.jpg" alt="The physical prototype on a desk: two Raspberry Pi 4 boards, each connected by USB to an ADALM-PLUTO software-defined radio; a thin coaxial SMA cable joins the TX port of one PLUTO to the RX port of the other; no antenna." width="100%"><br><sub><b>The physical prototype.</b></sub></td>
-<td width="60%" valign="top">
+<p align="center"><img src="docs/figures/bench_photo.jpg" alt="The physical prototype on a desk: two Raspberry Pi 4 boards, each connected by USB to an ADALM-PLUTO software-defined radio; a thin coaxial SMA cable joins the TX port of one PLUTO to the RX port of the other; no antenna." width="560"></p>
+
+<p align="center"><sub><b>The physical prototype.</b></sub></p>
 
 **What is on the desk**
 
@@ -315,10 +314,6 @@ sequenceDiagram
 
 The station decoded the 16 signed frames sent over this cable, byte for byte, and rejected the same capture when it was
 presented again ([results below](#radio)).
-
-</td>
-</tr>
-</table>
 
 There are three levels, and the first needs no hardware:
 
