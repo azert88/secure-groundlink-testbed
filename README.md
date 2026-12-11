@@ -299,6 +299,27 @@ sequenceDiagram
 
 <p align="center"><sub>The 16 frames of a real FUNCUBE-1 pass. The radio and network paths were tested separately, and attacks were made on the network path. Radio: 433.92 MHz, 2-FSK at 9 600 bit/s, conducted over a cable, no antenna.</sub></p>
 
+<table>
+<tr>
+<td width="40%" align="center"><img src="docs/figures/bench_photo.jpg" alt="The physical prototype on a desk: two Raspberry Pi 4 boards, each connected by USB to an ADALM-PLUTO software-defined radio; a thin coaxial SMA cable joins the TX port of one PLUTO to the RX port of the other; no antenna." width="100%"><br><sub><b>The physical prototype.</b></sub></td>
+<td width="60%" valign="top">
+
+**What is on the desk**
+
+| | Hardware | Role |
+|:-:|---|---|
+| 🍓 | **2 × Raspberry Pi 4** | `pib` plays the satellite: it seals each frame with a new key and epoch for each pass. `pia` is the ground station: it verifies every frame, keeps the last epoch and writes the chained log. |
+| 📻 | **2 × ADALM-PLUTO** | One per Pi, over USB: transmit gain −60 dB on one side, receive gain 30 dB on the other. |
+| 🔌 | **SMA coaxial cable** | Joins TX to RX. The link is **conducted only, with no antenna**. |
+| 💻 | **PC** *(not in the photo)* | Network relay and attacker, and the host of the mission-control dashboard. |
+
+The station decoded the 16 signed frames sent over this cable, byte for byte, and rejected the same capture when it was
+presented again ([results below](#radio)).
+
+</td>
+</tr>
+</table>
+
 There are three levels, and the first needs no hardware:
 
 1. **Laptop:** `make link-demo` runs the signed link against a clean pass, six attack scenarios and four protections.
@@ -319,6 +340,8 @@ There are three levels, and the first needs no hardware:
 lost without any attack, and the station correctly reported those passes as incomplete. In pass 9, reception stopped
 after one frame. In pass 11, the modified copy never reached the station. We have not established the cause of these
 failures. All 14 passes are in [`docs/BENCH_LOG.md`](docs/BENCH_LOG.md) and in Table X of the report.
+
+<a id="radio"></a>
 
 ### 📻 The signed link over radio
 

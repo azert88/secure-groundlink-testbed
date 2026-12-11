@@ -20,6 +20,7 @@ All in [`figures/`](figures/). The diagrams are hand-written SVG. The charts are
 | [`paper_architecture.svg`](figures/paper_architecture.svg) | system architecture, signed and unsigned paths | Fig. 1 |
 | [`paper_sir.svg`](figures/paper_sir.svg) | held-out detection against SIR | Fig. 3 |
 | [`paper_bench.svg`](figures/paper_bench.svg) | hardware bench, radio and network paths | Fig. 4 |
+| [`bench_photo.jpg`](figures/bench_photo.jpg) | the physical prototype: two Raspberry Pi 4, two ADALM-PLUTO, SMA cable | README |
 | [`mission_control_oldpass.png`](figures/mission_control_oldpass.png) | mission control dashboard, live pass 14 | Fig. 5 |
 | [`paper_radio.svg`](figures/paper_radio.svg) | 16 signed frames received over radio | Fig. 6 |
 | [`paper_v5_arch.svg`](figures/paper_v5_arch.svg), [`paper_srnet.svg`](figures/paper_srnet.svg) | interference v5 and SRNet | Fig. 7, 8 |
