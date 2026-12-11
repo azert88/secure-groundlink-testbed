@@ -76,9 +76,31 @@ canvas { width:100%; height:240px; display:block; background:var(--bg); border-r
 #results th, #results td { padding:10px 14px; }
 #results h2 { font-size:22px; margin-top:20px; }
 #results .note { font-size:20px; }
+.vis-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+#btn-scene { font-size:18px; padding:2px 12px; margin-bottom:6px; }
+#btn-scene[hidden], #scene-box[hidden], #scene-stage[hidden], #scene-msg[hidden] { display:none; }
+#scene-stage { position:relative; height:300px; border-radius:6px; overflow:hidden; background:var(--panel); }
+#scene-stage canvas { position:absolute; inset:0; width:100%; height:100%; background:var(--panel); }
+#scene-labels { position:absolute; inset:0; pointer-events:none; }
+#scene-labels .lbl { position:absolute; font-size:18px; line-height:1.15; white-space:nowrap; color:var(--fg);
+  text-shadow:0 0 3px var(--panel), 0 0 6px var(--panel); }
+#scene-labels .lbl.dim { color:var(--dim); } #scene-labels .lbl.org { color:var(--org); }
+#scene-labels .lbl.rf { color:var(--dim); pointer-events:auto; cursor:pointer; text-decoration:underline dotted; }
+#scene-labels .lbl.pile { text-align:right; } #scene-labels .lbl.pile.forged b { color:#F07F6E; }
+#scene-labels .lbl.pile.replayed b, #scene-labels .lbl.pile.stopped b { color:#D9A39B; }
+#scene-labels .lbl.tag { right:8px; bottom:4px; color:var(--dim); font-style:italic; text-align:right; }
+#scene-foot { display:flex; flex-wrap:wrap; gap:2px 18px; font-size:18px; margin-top:6px; align-items:center; }
+#scene-foot .leg { display:flex; gap:14px; color:var(--dim); flex-wrap:wrap; }
+#scene-foot .sw i { display:inline-block; width:16px; height:16px; border-radius:3px; vertical-align:-2px; margin-right:6px; }
+#scene-msg { font-size:18px; color:var(--dim); padding:16px 4px; }
+body.present #scene-stage { height:24vh; }
+body.present header h1, body.present section h2, body.present #verdict .reason { font-size:18px; }
 body.present .controls, body.present #txsec, body.present .tech { display:none !important; }
 body.present { height:100vh; overflow:hidden; display:flex; flex-direction:column; }
-body.present header { padding:8px 20px; flex:none; }
+body.present header { padding:8px 20px; flex:none; flex-wrap:nowrap; }
+body.present header > * { flex:none; }
+body.present header #st-link, body.present header #st-emitter, body.present header #st-receiver { flex:0 1 auto; min-width:0;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 body.present main#page-demo { flex:1; min-height:0; gap:10px; padding:10px 20px;
   grid-template-rows: auto auto auto auto minmax(0, 1fr); }
 body.present main#page-results { flex:1; min-height:0; overflow:auto; }
@@ -136,7 +158,9 @@ body.present #journal-box { flex:1; min-height:0; max-height:none; }
   </section>
 
   <section id="vis">
-    <h2 id="vis-title">Frames</h2>
+    <div class="vis-head"><h2 id="vis-title">Frames</h2><button id="btn-scene" hidden>Hide scene</button></div>
+    <div id="scene-box" hidden><div id="scene-stage"><canvas id="scene-canvas"></canvas><div id="scene-labels"></div></div>
+      <div id="scene-msg" hidden></div><div id="scene-foot"></div></div>
     <div id="strip-box" hidden><div id="strip"></div>
       <div class="legend"><span><i style="background:var(--acc)"></i>accepted</span><span><i style="background:var(--red)"></i>rejected (reason)</span>
         <span><i style="border:2px dashed var(--org)"></i>missing (lost or jammed)</span></div></div>
@@ -189,6 +213,7 @@ function shortName(sc) {
 }
 if (PRESENT) document.body.classList.add("present");
 let IDX = null, VIEW = null, SCEN = 0, TIMER = null;
+let SCENE_ON = QS.get("scene") !== "0";          // schematic scene (scene.js) instead of the frame tiles; ?scene=0 or the button turns it off
 
 async function getJSON(url, opt) {
   const r = await fetch(url, opt);
@@ -201,7 +226,7 @@ function fillSelect(sel, items, label) {
     : `<option value="">${esc(label)}</option>`;
   sel.disabled = !items.length;
 }
-function pill(id, html) { const p = $(id); p.hidden = !html; if (html) p.querySelector("span").innerHTML = html; }
+function pill(id, html) { const p = $(id); p.hidden = !html; if (html) { p.querySelector("span").innerHTML = html; p.title = p.textContent; } }
 
 function renderStatus(st) {
   const netMode = VIEW && VIEW.mode && VIEW.mode.startsWith("NETWORK");     // network session: no radio chip at all
@@ -305,8 +330,7 @@ function showLinkScenario(i, upto) {
   $("journal").querySelector("tbody").innerHTML = journalRows(rows) || `<tr><td class="na" colspan="7">…</td></tr>`;
   $("journal-note").innerHTML = `<span class="tech">frames: ${na(VIEW.frames_source)}${VIEW.network ? " · relay IP seen by pia: " + esc((VIEW.network.relay_source_ips_seen_by_pia || []).join(", ")) : ""}</span>` +
     (VIEW.substitute_frames ? ' · <span class="warn">substitute frames: scenarios differ from bench.demo_link</span>' : "");
-  $("vis-title").textContent = "Frames, in reception order";
-  $("strip-box").hidden = false; $("spec-box").hidden = true;
+  showFrames(s, n);
   strip(rows);
   renderAlerts(s.alerts.filter((a) => rows.some((r) => r.rx_s === a.rx_s)));
   const exp = s.as_expected === true ? '<span class="ok">as expected</span>' : s.as_expected === false ? '<span class="bad">UNEXPECTED (differs from the expected rejections)</span>' : "";
@@ -323,6 +347,18 @@ function showLinkScenario(i, upto) {
     ["simulation run time", [m.runtime_s, "s"]], ["peak memory (tracemalloc)", [m.peak_mb, "MB"]],
     ["channel", [VIEW.channel && !missing(VIEW.channel.snr_db) ? `CFO sat ${VIEW.channel.cfo_sat_hz} Hz, attacker ${VIEW.channel.cfo_attacker_hz} Hz, SNR ${VIEW.channel.snr_db} dB` : null]]]);
 }
+
+// Frame view of a link scenario: the scene (scene.js, same journal rows, same replay step) or the tiles.
+function showFrames(s, n) {
+  $("spec-box").hidden = true; $("btn-scene").hidden = false;
+  $("btn-scene").textContent = SCENE_ON ? "Hide scene" : "Show scene";
+  $("strip-box").hidden = SCENE_ON; $("scene-box").hidden = !SCENE_ON;
+  $("vis-title").textContent = SCENE_ON ? "Frames, schematic scene" : "Frames, in reception order";
+  window.SCENE_LAST = {key: `${$("sel-session").value}|${SCEN}`, mode: VIEW.mode, scenario: s, upto: n,
+    replaying: TIMER !== null, tickMs: +$("sel-speed").value};
+  if (SCENE_ON && window.SCENE) window.SCENE.update(window.SCENE_LAST);
+}
+$("btn-scene").onclick = () => { stopReplay(); SCENE_ON = !SCENE_ON; if (VIEW && VIEW.kind === "link") showLinkScenario(SCEN); };
 
 function stopReplay() { if (TIMER) { clearInterval(TIMER); TIMER = null; } const b = $("btn-replay"); if (b) b.textContent = "▶ Replay"; }
 function replay() {
@@ -343,13 +379,15 @@ function drawSpectrum(sp, msg, lines) {
   const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = 240 * devicePixelRatio;
   g.clearRect(0, 0, W, H);
   if (!sp || !sp.freq_hz || !sp.freq_hz.length) { $("spec-note").innerHTML = esc(msg || "n/a"); return; }
-  const L = 46 * devicePixelRatio, B = 26 * devicePixelRatio, T = 10 * devicePixelRatio, R = 10 * devicePixelRatio;
+  const fpx = PRESENT ? 18 : 13;                                       // axis text: 18 px on the projector
+  const L = (PRESENT ? 66 : 46) * devicePixelRatio, B = (PRESENT ? 30 : 26) * devicePixelRatio, T = 10 * devicePixelRatio, R = 10 * devicePixelRatio;
   const f = sp.freq_hz, y = sp.level_db, f0 = f[0], f1 = f[f.length - 1];
   const ymax = Math.max(sp.threshold_db + 4, ...y), ymin = Math.min(-3, ...y);
   const X = (v) => L + (v - f0) / (f1 - f0 || 1) * (W - L - R), Y = (v) => T + (ymax - v) / (ymax - ymin) * (H - T - B);
-  g.font = `${13 * devicePixelRatio}px system-ui`; g.fillStyle = "#A9B3C2"; g.strokeStyle = "#24385A"; g.lineWidth = 1;
+  g.font = `${fpx * devicePixelRatio}px system-ui`; g.fillStyle = "#A9B3C2"; g.strokeStyle = "#24385A"; g.lineWidth = 1;
   for (let v = Math.ceil(ymin / 5) * 5; v <= ymax; v += 5) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(v + " dB", 2, Y(v) + 4); }
-  for (let k = 0; k <= 5; k++) { const v = f0 + k * (f1 - f0) / 5; g.fillText((v / 1000).toFixed(1) + " kHz", X(v) - 18 * devicePixelRatio, H - 6 * devicePixelRatio); }
+  for (let k = 0; k <= 5; k++) { const v = f0 + k * (f1 - f0) / 5; g.textAlign = k === 0 ? "left" : k === 5 ? "right" : "center";
+    g.fillText((v / 1000).toFixed(1) + " kHz", X(v), H - 6 * devicePixelRatio); g.textAlign = "left"; }
   (lines || []).forEach((ln) => {
     g.fillStyle = ln.flag ? "rgba(240,169,59,.25)" : "rgba(169,179,194,.12)";
     const a = X(ln.f_lo_hz), b = Math.max(X(ln.f_hi_hz), a + 2);
@@ -376,7 +414,7 @@ function showDetect(v) {
   $("journal-note").innerHTML = "";
   renderMetrics([["pass duration (audio)", [v.metrics.duration_s, "s"]], ["detect.run time", [v.metrics.runtime_s, "s"]], ["peak memory (tracemalloc)", [v.metrics.peak_mb, "MB"]]]);
   $("vis-title").textContent = "Spectrum: line screen statistic and threshold";
-  $("strip-box").hidden = true; $("spec-box").hidden = false;
+  $("strip-box").hidden = true; $("spec-box").hidden = false; $("scene-box").hidden = true; $("btn-scene").hidden = true;
   drawSpectrum(v.spectrum, v.spectrum ? "" : "n/a: no spectrum file for this result (no audio, or JSON not written by demo.detect_capture).", v.lines);
   renderStatus(IDX.status);
 }
@@ -399,6 +437,7 @@ async function refresh(keep) {
   $("btn-detect").disabled = !IDX.captures.length;
   renderStatus(IDX.status); renderResults(IDX.holdout); renderTx(IDX.tx_sessions);
   if (keep) { $("sel-detect").value = keep; await loadDetect(keep); }
+  else if (QS.get("detect") && IDX.detect.includes(QS.get("detect"))) { $("sel-detect").value = QS.get("detect"); await loadDetect(QS.get("detect")); }
   else if (QS.get("session") && IDX.sessions.includes(QS.get("session"))) await loadSession(QS.get("session"));
   else if (IDX.default_session) await loadSession(IDX.default_session);
 }
@@ -427,7 +466,8 @@ document.addEventListener("keydown", (e) => {
 });
 function err(e) { $("busy").innerHTML = `<span class="bad">${esc(e.message || e)}</span>`; if (PRESENT) console.error(e); }
 window.onresize = () => { if (VIEW && VIEW.kind === "detect") drawSpectrum(VIEW.spectrum, "", VIEW.lines); };
-refresh().catch(err);
+refresh().then(() => { if (QS.get("autoplay") === "1" && VIEW && VIEW.kind === "link") replay(); }).catch(err);   // ?autoplay=1: replay on load
 </script>
+<script type="module" src="/scene.js"></script>
 </body>
 </html>
