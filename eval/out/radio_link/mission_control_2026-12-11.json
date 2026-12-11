@@ -1,0 +1,151 @@
+{
+ "what": "Signed link over the network driven from the mission control page, 2026-12-11, no radio",
+ "passes": [
+  {
+   "start_utc": "2026-12-11T14:13:46.205Z",
+   "scenario": "none",
+   "expected": "16 accepted",
+   "attack_frames_sent_by_relay": 0,
+   "frames_dropped_by_relay": 0,
+   "frames_logged_by_station": 16,
+   "epoch": 13,
+   "journal": "20261211T141115Z.jsonl",
+   "summary": {
+    "received": 16,
+    "accepted": 16,
+    "missing": 0,
+    "rejected": {}
+   },
+   "complete": true,
+   "log_chain": "intact: 18 lines",
+   "accepted_verify_us_median": 268.4,
+   "first_frame_us": 13065.2
+  },
+  {
+   "start_utc": "2026-12-11T14:20:03.338Z",
+   "scenario": "none",
+   "expected": "16 accepted",
+   "attack_frames_sent_by_relay": 0,
+   "frames_dropped_by_relay": 0,
+   "frames_logged_by_station": 1,
+   "epoch": 14,
+   "journal": "20261211T141919Z.jsonl",
+   "log_chain": "intact: 19 lines",
+   "accepted_verify_us_median": 7041.9,
+   "first_frame_us": 7041.9,
+   "summary": null
+  },
+  {
+   "start_utc": "2026-12-11T14:24:19.972Z",
+   "scenario": "replay",
+   "expected": "replay 3",
+   "attack_frames_sent_by_relay": 3,
+   "frames_dropped_by_relay": 0,
+   "frames_logged_by_station": 19,
+   "epoch": 15,
+   "journal": "20261211T142232Z.jsonl",
+   "summary": {
+    "received": 19,
+    "accepted": 16,
+    "missing": 0,
+    "rejected": {
+     "replay": 3
+    }
+   },
+   "complete": true,
+   "log_chain": "intact: 40 lines",
+   "accepted_verify_us_median": 286.3,
+   "first_frame_us": 8287.9
+  },
+  {
+   "start_utc": "2026-12-11T14:25:27.998Z",
+   "scenario": "modify",
+   "expected": "bad_tag 1, 16 accepted",
+   "attack_frames_sent_by_relay": 1,
+   "frames_dropped_by_relay": 0,
+   "frames_logged_by_station": 16,
+   "epoch": 16,
+   "journal": "20261211T142232Z.jsonl",
+   "summary": {
+    "received": 16,
+    "accepted": 16,
+    "missing": 0,
+    "rejected": {}
+   },
+   "complete": true,
+   "log_chain": "intact: 58 lines",
+   "accepted_verify_us_median": 278.9,
+   "first_frame_us": 5294.0
+  },
+  {
+   "start_utc": "2026-12-11T14:26:32.433Z",
+   "scenario": "drop",
+   "expected": "0 rejections, 2 missing (resync)",
+   "attack_frames_sent_by_relay": 0,
+   "frames_dropped_by_relay": 2,
+   "frames_logged_by_station": 14,
+   "epoch": 17,
+   "journal": "20261211T142232Z.jsonl",
+   "summary": {
+    "received": 14,
+    "accepted": 14,
+    "missing": 2,
+    "rejected": {}
+   },
+   "complete": false,
+   "log_chain": "intact: 74 lines",
+   "accepted_verify_us_median": 270.1,
+   "first_frame_us": 10599.4
+  },
+  {
+   "start_utc": "2026-12-11T14:27:22.899Z",
+   "scenario": "oldpass",
+   "expected": "rollback 16",
+   "attack_frames_sent_by_relay": 16,
+   "frames_dropped_by_relay": 0,
+   "frames_logged_by_station": 32,
+   "epoch": 18,
+   "journal": "20261211T142232Z.jsonl",
+   "summary": {
+    "received": 32,
+    "accepted": 16,
+    "missing": 0,
+    "rejected": {
+     "rollback": 16
+    }
+   },
+   "complete": true,
+   "log_chain": "intact: 108 lines",
+   "accepted_verify_us_median": 267.9,
+   "first_frame_us": 7197.5
+  },
+  {
+   "start_utc": "2026-12-11T14:28:00.993Z",
+   "scenario": "oldpass",
+   "expected": "rollback 16",
+   "attack_frames_sent_by_relay": 16,
+   "frames_dropped_by_relay": 0,
+   "frames_logged_by_station": 32,
+   "epoch": 19,
+   "journal": "20261211T142232Z.jsonl",
+   "summary": {
+    "received": 32,
+    "accepted": 16,
+    "missing": 0,
+    "rejected": {
+     "rollback": 16
+    }
+   },
+   "complete": true,
+   "log_chain": "intact: 142 lines",
+   "accepted_verify_us_median": 272.1,
+   "first_frame_us": 6709.1
+  }
+ ],
+ "accepted_frames": 95,
+ "verify_us_median_accepted": 273.1,
+ "first_frame_us_range": [
+  5294.0,
+  13065.2
+ ]
+}

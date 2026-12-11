@@ -53,7 +53,7 @@ existed only as a digital file. Each Phase 2 item answers one of these failures.
 ### D. Contributions of Phase 2
 
 - A *hardware prototype*: two Raspberry Pi 4, two ADALM-PLUTO radios and a PC that plays the attacker, with the signed link
-  running over a hostile network and over a real radio path (Section VII).
+  running over a hostile network and over a real radio path, and a live dashboard to operate it (Section VII).
 - A *stronger trust layer*: one key per pass, freshness, an end-of-pass marker and a tamper-evident decision log
   (Section III).
 - A *replay detector that resists disguise*, obtained after a first version failed its own criterion (Section IV).
@@ -405,8 +405,8 @@ separately; attacks were made on the network path only.</p>
 
 ### B. Signed Link under Live Attack
 
-On 11 December we ran the link with all Phase 2 protections on both Raspberry Pi, one frame per second (Table X). **No attack frame was
-accepted in any pass.** Passes 4 and 5 did not go as planned: one genuine frame was lost in each without any attack, for a cause we have not
+On 11 December we ran the link with all Phase 2 protections on both Raspberry Pi, one frame per second (Table X): passes 1 to 7 from the
+command line, then passes 8 to 14 from the live dashboard described below. **No attack frame was accepted in any pass.** Passes 4 and 5 did not go as planned: one genuine frame was lost in each without any attack, for a cause we have not
 established. The station reported both passes as incomplete, as it should, and we repeated them. Two earlier attempts at the
 clean pass received nothing and are not counted. The `stale` rule was tested on a laptop only, and the source signature was not enabled.
 
@@ -422,19 +422,40 @@ clean pass received nothing and are not counted. The `stale` rule was tested on 
 | 5 | Previous pass sent again | 15/16 | 15 `rollback`, incomplete |
 | 6 | As pass 4, repeated | 14/16 | 2 missing, incomplete |
 | 7 | As pass 5, repeated | 16/16 | 16 `rollback`, complete |
+| 8 | None | 16/16 | Complete |
+| 9 | None | 1/16 | Reception stopped |
+| 10 | Three frames sent again | 16/16 | 3 `replay` |
+| 11 | One modified copy | 16/16 | Copy never received |
+| 12 | Two frames removed | 14/16 | 2 missing, incomplete |
+| 13 | Previous pass sent again | 16/16 | 16 `rollback`, complete |
+| 14 | As pass 13, repeated | 16/16 | 16 `rollback`, complete |
+
+<p class="tnote">Passes 1 to 7: command line. Passes 8 to 14: live dashboard.</p>
 
 </div>
 
-A first campaign on 10 December, before these protections, gave the expected result in all five scenarios, and a clean pass through a phone
-hotspot gave 16 of 16. Figure 5 shows the demonstration interface replaying one of these sessions.
+Two dashboard passes did not go as planned either. In pass 9 the station recorded one frame and then nothing. It was still running the receiver of pass 8,
+whose connection to the dashboard had dropped; with a new receiver, the next passes ran. In pass 11 the PC sent the modified copy, but the station never recorded it. That pass therefore says
+nothing about forged frames; pass 3 does. We have not established the cause of either.
 
-<div class="fig">
-<img src="figures/demo_ui_replay.png" alt="Demonstration interface: three replayed frames rejected, sixteen accepted.">
-<p class="fcap">Fig. 5. Demonstration interface, session of 10 December (network, no radio). Frames 4, 5 and 6, sent again by the attacker, are
-rejected; the 16 genuine frames are accepted.</p>
+A first campaign on 10 December, before these protections, gave the expected result in all five scenarios, and a clean pass through a phone hotspot gave 16 of 16.
+
+### C. Live Dashboard
+
+The *mission control* page (Fig. 5) drives the bench from one screen. The operator picks a scenario; the page starts the sender, the relay and the
+receiver on the three machines, and shows each frame as the station decides on it. At the end of a pass it compares the result with the one expected and
+checks the chained log, which was intact after all seven passes. It reported pass 11 as "unexpected", so a failed test is not hidden from the operator.
+
+The page only displays decisions; the verification stays on the station. It can also drive the radio, with a separate arming step, a confirmation and a stop button, but this part has
+not been used on the hardware: every pass in Table X is on the network. The orbit and the globe are illustrations.
+
+<div class="wide">
+<img src="figures/mission_control_oldpass.png" alt="Mission control page: a globe with the satellite, the station and the attacker, and a panel with 16 frames accepted and 16 rejected as rollback.">
+<p class="fcap">Fig. 5. Live dashboard at the end of pass 14 (network, no radio). The attacker sent the 16 frames of the previous pass again: all are rejected as
+<code>rollback</code>, and the 16 genuine frames are accepted. Earth images: NASA.</p>
 </div>
 
-### C. Signed Link over Radio
+### D. Signed Link over Radio
 
 The radio path uses our own packet format: continuous-phase 2-FSK at 9 600 bit/s with a deviation of ±4.8 kHz, a 96-bit preamble, a
 32-bit synchronisation word and a CRC-32. With a modulation index of 1 the two tones are orthogonal over one bit, so the receiver needs no carrier
@@ -467,13 +488,13 @@ sealed before and verified after the transmission, and the freshness check was n
 transmitter starts; their cause was not measured.</p>
 </div>
 
-### D. An Unsigned Recording over Radio
+### E. An Unsigned Recording over Radio
 
 On 9 December we also sent 40 s of a TECHSAT 1B recording with an added 2 800 Hz tone through the two radios. The detector, run later on
 the received signal, quarantined it and placed the line at 2 789 Hz. The negative result matters as much: the reference decoder recovered **no frame**
 of the original satellite signal after the radio path, and we did not find the cause.
 
-### E. Transmission Safety
+### F. Transmission Safety
 
 Transmission is conducted only, never radiated. There is no fixed attenuator: the limit on transmit gain is enforced in software, and the gain is
 reset after each use. Since 11 December each transmission also needs a log entry and a written confirmation from the operator, and lasts at most 20 s.
@@ -484,7 +505,7 @@ reset after each use. Since 11 December each transmission also needs a log entry
 
 Table XII gives the cost of the trust layer on a Raspberry Pi 4. Computing time is negligible: 0.015 % of the airtime of a frame. Size is
 not: 102 bytes add 36.6 % of airtime to a 256-byte FUNCUBE-1 frame on our link, and 232 % to the size of a 44-byte TECHSAT 1B beacon.
-In the live network run the receiving step took a median of 252 µs, about eight times the offline figure, for a reason we did not measure. It stays far below the second that separates two frames.
+In the live network run the receiving step took a median of 252 µs, about eight times the offline figure, for a reason we did not measure. The dashboard passes confirm it: 273 µs, but 5 to 13 ms for the first frame of each pass. It stays far below the second that separates two frames.
 
 <div class="tab">
 <p class="tcap">TABLE XII<br>Cost of the trust layer, Raspberry Pi 4 (medians).</p>
