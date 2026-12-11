@@ -72,3 +72,6 @@ models/gates_p2_s4/lock.json -text
 
 # unsigned candidate model; byte-exact so it can be signed later
 models/interference_v5/** -text
+
+# Public key: its SHA-256 is pinned in docs/SECURITY.md (GROUNDLINK_PUBKEY_SHA256)
+keys/public/*.pem -text

@@ -20,7 +20,7 @@ Numbers come from [`PHASE2_REPORT.md`](PHASE2_REPORT.md). Say nothing that is no
 | 3 | 1:30–2:30 | **Two lines of defence** (architecture diagram). | "If the satellite signs each frame, we don't guess: we reject. If it doesn't, like the real recordings we use, we detect, explain why, and measure how often we are right." |
 | 4 | 2:30–4:30 | **Live: attack it.** Terminal. | See below. |
 | 5 | 4:30–5:30 | **Tested once on data we had never seen** (145 observations). | "Replay: 98 %. A replay we changed by one byte to evade us: 92 %. The full standard attack raised an alarm 183 times out of 183." |
-| 6 | 5:30–6:20 | **Where it fails.** 19 % false alarms; jamming 52 %, 0 % just under threshold. | "False alarms are 19 %, mostly on stations we had never seen. Weak jamming gets through. We would rather tell you than have you find it." |
+| 6 | 5:30–6:20 | **Where it fails.** 19 % false alarms; jamming 52 % (43 % on the SNR grid, 195/450), 0 % just under threshold. | "False alarms are 19 %, mostly on stations we had never seen. Weak jamming gets through. We would rather tell you than have you find it." |
 | 7 | 6:20–7:00 | **We attacked ourselves:** 19 weaknesses, 12 fixed, 3 reduced, 4 open. | "Signed data can be verified. Unsigned data can only be questioned. Sign at the source: it costs 102 bytes and 23 microseconds." |
 
 ## Live demo (2 minutes)
@@ -33,7 +33,7 @@ It scrolls; stop on three lines and read them aloud:
 
 1. **(c) forged frame** → `REJECT bad_tag`: "One byte changed. Rejected."
 2. **(f) jammed, then replayed an hour later** → `BLOCKED stale`: "This is how car key fobs get stolen. It doesn't work here."
-3. **(i) edited log** → `BLOCKED, fails at line 3`: "Even if you get into the station, you cannot quietly rewrite history."
+3. **(i) edited log** → `BLOCKED, fails at line 3`: "Editing a line without the key is detected at that line."
 
 Then switch to the browser tab and show one held-out result and the frame-by-frame log.
 
@@ -42,8 +42,8 @@ If the terminal fails, stay in the browser: it replays recorded sessions with no
 ## Questions to expect
 
 **Why is the false-alarm rate so high?**
-Two stations we had never seen produce 35 of the 73. On stations we had seen it is 10 %. The fix is a clean template
-per station; our attempt failed its own pass criterion, so we did not ship it.
+Two stations we had never seen produce 35 of the 73. On stations we had seen it is 10 %. A likely fix is a clean
+template per station; our attempt failed its own pass criterion, so we did not ship it.
 
 **Did you try deep learning?**
 Yes. A small network averaged with our gradient boosting found 78 % of jamming recordings on development data, against
@@ -70,7 +70,7 @@ No. We notice it: missing counters on the signed link, spectral detection on rec
 
 **Did it work over real radio?**
 Partly. The recording went from one Pluto to the other over cable and the detector judged the received signal. We did
-not manage to decode frames end to end: the problem is in our audio path.
+not manage to decode frames end to end: the problem is in our audio path. [TO DECIDE: radio session not in BENCH_LOG].
 
 **Why trust a software anchor?**
 The challenge allows it. It protects against changed models and forged data, not against someone who controls the
@@ -80,5 +80,6 @@ station's operating system.
 Test the new network once on recordings it has never seen, per-station enrollment to cut false alarms, and a secure
 element for the keys.
 
-**Is the radio transmission legal and safe?**
-Cable only, no antenna, transmit gain limited in software and reset after each use.
+**Is the radio transmission safe?**
+Cable only, no antenna, transmit gain limited in software and reset after each use. No fixed attenuator: the
+-40 dB cap is in software only.

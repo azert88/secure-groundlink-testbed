@@ -1,7 +1,7 @@
 <div class="cover">
 <p class="kicker">TSYP14 Technical Challenge · Track 1 · Phase 2</p>
 <h1>Ground Truth Under Attack</h1>
-<p class="sub">A secure satellite ground link: <b>sign</b> what you can, <b>detect</b> what you can't, <b>prove</b> what happened.</p>
+<p class="sub">A secure satellite ground link: <b>sign</b> what you can, <b>detect</b> what you can't, <b>log</b> what happened.</p>
 <p class="team">Secure Ground-Link Testbed · Team: [team name and members: to fill]</p>
 </div>
 
@@ -56,9 +56,9 @@ satellites, FUNcube-1 and TechSat-1B.
 
 | Attack | How | On the signed link | On an unsigned recording (held-out) |
 |---|---|---|---|
-| **Jamming** | noise or a tone over the downlink | cannot be prevented; missing frames are reported | interference detected 51.5 % |
-| **Spoofing** | forged frames imitate the satellite | rejected: `bad_tag` | sequence anomaly detected 78.3 % |
-| **Meaconing** | record the real signal, send it later | rejected: `rollback` if the pass was seen, `stale` if it was jammed and held back | cross-pass replay raises an alarm 24/25 |
+| **Jamming** | noise or a tone over the downlink | cannot be prevented; missing frames are reported | interference detected 51.5 % (SNR grid: 43.3 %) |
+| **Spoofing** | forged frames imitate the satellite | rejected: `bad_tag` | sequence anomaly detected 78.3 % (6 subtypes, forged frame included; forged frames alone not measured separately) |
+| **Meaconing** | record the real signal, send it later | rejected: `rollback` if the pass was seen, `stale` if it was jammed and held back | cross-pass replay raises an alarm 24/25 (named replay 1/25) |
 | **Frame replay** | send a valid old frame again | rejected: `replay` | 97.9 % inside a pass |
 
 Replay is modelled on downlink frames; no uplink command channel is modelled. Attacks on the station itself are covered
@@ -66,17 +66,17 @@ in section 6. Confidentiality is not a goal: the telemetry is public.
 
 ## 3. Architecture and trust anchor
 
-Every frame carries a keyed signature, a counter and a timestamp. The station checks them before anything else looks at
-the data.
+On the signed link (network and simulation), every frame carries an HMAC tag, a counter and a timestamp. The station
+checks them before anything else looks at the data.
 
 | Mechanism | What it guarantees | Code |
 |---|---|---|
 | HMAC-SHA256 envelope, 102 bytes per frame | a forged or modified frame is rejected | `trust/envelope.py` |
 | Counter and hash chain | replayed or spliced frames are rejected | `trust/envelope.py` |
 | One key per pass (HKDF) and epoch number | an earlier pass cannot be replayed | `trust/session_keys.py` |
-| 300 s freshness window | a jammed, recorded pass cannot be sent later | `bench/link_signed.py` |
+| 300 s freshness window | a jammed, recorded pass cannot be sent more than 300 s later (network link; the radio file mode has no freshness check) | `bench/link_signed.py` |
 | End-of-pass marker, optional Ed25519 source signature | a cut pass shows as incomplete; a stolen station key cannot sign as the source | `trust/pass_end.py` |
-| Chained decision log | an edited, deleted or reordered log line is located | `trust/provlog.py` |
+| Chained decision log | an edited, deleted or reordered log line is located, except lines removed from the end; anyone holding the link key can rewrite it | `trust/provlog.py` |
 | Ed25519-signed locks over models, thresholds and code | detectors refuse to run if anything changed | `eval/lock.py`, `trust/manifest.py` |
 
 **Trust anchor:** software (keys in owner-only files, a pinned public key). The challenge rules accept a software
@@ -95,7 +95,7 @@ narrow line. On the radio bench, the receiver first estimates the carrier offset
 | Detector | Method | Explains itself with |
 |---|---|---|
 | Replay | SHA-256 history of frames; counter against reception time. v2.1 also matches near copies | which frame was copied and the time shift |
-| Sequence | counter order, timing, byte profile learned on normal passes | the counter or field that broke |
+| Sequence | counter order and timing learned on normal passes (the byte-profile check is computed but disabled in the fusion, decision 100) | the counter or field that broke |
 | Interference | gradient boosting on the window features, calibrated; threshold for at most 1 % false-alarm windows on development data, station held out | the feature that stands out, frequency and width |
 | Fusion | rules over all evidence | one verdict (accept, flag, quarantine), confidence, reasons |
 
@@ -106,15 +106,17 @@ narrow line. On the radio bench, the receiver first estimates the carrier offset
 quarantined it, finding the replay and the tone. It missed the third attack, one forged frame.</figcaption>
 </figure>
 
-**Rigour.** Split by observation, with test stations disjoint from training stations; no threshold set on test data;
+**Rigour.** Split by observation. Phase 1: test stations disjoint from training stations. Phase 2 held-out: new
+observations, of which 170 of the 376 clean and benign recordings come from stations already seen in Phase 1; no threshold set on test data;
 each Phase 2 version's pass criterion written before its evaluation; versions that failed their criterion are reported
 as failed (replay v2, interference v3 and v3.1, sequence v2).
 
 ## 5. Results on data we had never seen
 
-The rule was written before the data existed: all eligible November 2026 SatNOGS observations of both satellites. 197
-were downloaded and hash-checked; a hash of each observation id sent **145** to the held-out set. 2,294 attacks were
-generated with a fixed seed before any detector ran. Script, configuration and recipes were signed, then the run
+The rule was written before any held-out download (2026-11-20): all eligible November 2026 SatNOGS observations of both
+satellites, 197 planned. A hash of each observation id sent **145** to the held-out set; those 145 were downloaded and
+hash-checked (0 failures). 2,294 recipes (1,918 attacks, 376 clean or benign) were generated with a fixed seed before
+any detector ran. Script, configuration and recipes were signed, then the run
 executed **once** (9 December, 23:07 UTC).
 
 <figure>
@@ -130,6 +132,7 @@ executed **once** (9 December, 23:07 UTC).
 | All three attacks of the standard scenario identified together | 58/183 | 31.7 % [25.4, 38.8] |
 | Cross-pass replay raises some alarm (named as replay in only 1) | 24/25 | 96 % [80.5, 99.3] |
 | Interference detected | 139/270 | 51.5 % [45.5, 57.4] |
+| Interference detected, SNR grid | 195/450 | 43.3 % [38.8, 47.9] |
 | Interference just below threshold | 0/33 | 0 % [0, 10.4] |
 | **False alarms** (clean and benign recordings not accepted) | 73/376 | **19.4 %** [15.7, 23.7] |
 
@@ -194,23 +197,24 @@ Data is quarantined, never deleted: deleting automatically would let an attacker
 
 <figure>
 <img class="shot" src="figures/demo_ui_replay.png" alt="Demo interface: frames 4, 5 and 6 re-sent by the attacker are rejected as replays; 16 genuine frames accepted.">
-<figcaption><b>Figure 5.</b> The demo interface showing the recorded test between two Raspberry Pi (10 December). The
+<figcaption><b>Figure 5.</b> The demo interface showing the recorded test between two Raspberry Pi (10 December), over the network, no radio. The
 attacker's PC re-sent frames 4, 5 and 6; the station rejected all three and accepted the 16 genuine ones.</figcaption>
 </figure>
 
 | Level | What runs | Command or evidence |
 |---|---|---|
-| Laptop, no hardware | signed link: 7 attack scenarios and 4 protections, about 15 s | `python -m bench.demo_link --sim` |
+| Laptop, no hardware | signed link: a clean pass, 6 attack scenarios and 4 protections | `python -m bench.demo_link --sim` |
 | Laptop, no hardware | attack a real recording, then detect, 1 to 2 minutes | `python scripts/demo.py` |
 | Laptop | the interface above, with recorded sessions | `python -m demo.server` |
 | Two Raspberry Pi 4 and a PC attacker, network | clean, replay inside pass, forged frame, dropped frames, old pass: **all 5 as expected**; a clean pass also through a phone hotspot (16/16) | `docs/BENCH_LOG.md`, 2026-12-10 |
-| Two Raspberry Pi 4, two ADALM-PLUTO, wired cable | a recording sent by radio and judged on the received signal | operator-reported, below |
+| Two Raspberry Pi 4, two ADALM-PLUTO, wired cable | a recording sent by radio and judged on the received signal | operator-reported, below [TO DECIDE: radio session not in BENCH_LOG]. |
 
 **Radio bench** (operator-reported; **not yet entered in `docs/BENCH_LOG.md`**): 433.92 MHz, wired, no antenna;
 carrier offset 1,031 Hz; noise floor -77.1 dBFS against a clean in-band median of -55.0 dBFS. The clean recording was
 accepted; a 2,800 Hz tone injected at 0 dB SNR was quarantined. **Negative result:** the reference decoder recovers 4
 packets from the original audio, 2 after re-encoding and 0 over the radio chain, so no frame was decoded end to end
-over radio. The transmit level is limited in software only (-40 dB, decision P2-42).
+over radio. The transmit level is limited in software only (-40 dB, decision P2-42). [TO DECIDE: radio session not in
+BENCH_LOG].
 
 The network test used the link as it was before the protections of section 6; those are tested on a laptop and have
 **not yet been re-run on the Raspberry Pi**.
