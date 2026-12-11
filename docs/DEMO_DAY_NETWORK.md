@@ -50,6 +50,13 @@ Both Pis need the same `keys/private/link_bench.key` (32 bytes, already in place
 New-NetFirewallRule -DisplayName "gl relay UDP 5600" -Direction Inbound -Protocol UDP -LocalPort 5600 -Action Allow
 ```
 
+## 5b. One screen for all of section 4: Mission control (P2-62) [all five scenarios run on the Pis on 2026-12-11; `modify` to repeat, its modified copy never reached pia]
+After steps 1-3 (and 5), on the PC:
+```
+.venv\Scripts\python -m demo.mission --pia pia@medayouba.local --pib pib@medayoubb.local --pia-ip <PIA_IP> --pc-ip <PC_IP>
+```
+then open http://127.0.0.1:8766/?present=1. Add `--remote-dir '~/gl_net'` for the network-only copy installed on both Pis on 2026-12-11 (current `bench/link_net.py` and `trust/`, keys and replay state linked to `~/gl`; no TX program in it); the `trust/` code in `~/gl` is older and has no `provlog`. The start takes about 12 s (name lookup). The page starts `link_net recv` on pia if none runs (the first run still needs `--init-state` by hand), runs the relay on the PC and the sender on pib for the scenario clicked, and checks pia's log chain after each pass. The ssh keys must already work without a password (`ssh pia@medayouba.local true`). If the page cannot reach the Pis it switches to RECORDED (replays only). Esc = STOP.
+
 ## 6. Plan B: the hotspot does not work
 Show the recorded network session (2026-12-10, bench LAN) in the demo UI, on the PC alone:
 ```

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission control - Secure Ground-Link Testbed</title>
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports": {"three": "/vendor/three.module.min.js", "three/addons/": "/vendor/addons/"}}</script>
+</head>
+<body>
+<header class="top">
+  <h1>Ground-link mission control</h1>
+  <span id="mode-badge" class="badge">connecting</span>
+  <span class="hosts" aria-label="Pi reachability">
+    <span class="host" id="host-pia"><i class="dot"></i>pia</span>
+    <span class="host" id="host-pib"><i class="dot"></i>pib</span>
+  </span>
+  <span id="lock" class="lock" title="Signed-model check of detect.run">models lock <b>n/a</b></span>
+  <span id="tx-state" class="tx" data-state="IDLE" aria-live="assertive">TX <b>IDLE</b></span>
+  <time id="clock" class="clock" aria-label="UTC time">--:--:-- UTC</time>
+</header>
+
+<main>
+  <section id="stage" aria-label="3D view of the link">
+    <canvas id="scene"></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <p id="scene-msg" class="scene-msg" hidden></p>
+    <div class="views" role="group" aria-label="Camera">
+      <button data-preset="1" title="Key 1">1 Overview</button>
+      <button data-preset="2" title="Key 2">2 Link</button>
+      <button data-preset="3" title="Key 3">3 Station</button>
+      <label class="follow"><input type="checkbox" id="follow"> Follow action <kbd>F</kbd></label>
+    </div>
+    <p class="caption">Orbit illustrative, not to scale. Pulse travel 0.9 s: visual, not propagation delay.</p>
+  </section>
+
+  <aside id="panel" aria-label="Explanation">
+    <div role="tablist" aria-label="Panel">
+      <button role="tab" data-tab="live" aria-selected="true">Live</button>
+      <button role="tab" data-tab="pass" aria-selected="false" tabindex="-1">Pass</button>
+      <button role="tab" data-tab="rf" aria-selected="false" tabindex="-1">RF analysis</button>
+      <button role="tab" data-tab="system" aria-selected="false" tabindex="-1">System</button>
+    </div>
+    <section role="tabpanel" id="tab-live">
+      <p id="live-empty" class="empty">Nothing yet. Pick a network scenario below, or replay a recorded session.</p>
+      <ol id="live-list" aria-live="polite"></ol>
+      <details class="rawlog"><summary>Raw log (every unparsed line)</summary><ol id="raw-list"></ol></details>
+    </section>
+    <section role="tabpanel" id="tab-pass" hidden><div class="body"></div></section>
+    <section role="tabpanel" id="tab-rf" hidden><div class="body"></div></section>
+    <section role="tabpanel" id="tab-system" hidden><div class="body"></div></section>
+  </aside>
+</main>
+
+<div id="error-bar" class="error-bar" role="alert" hidden>
+  <div><b id="error-what"></b> <span id="error-next"></span></div>
+  <pre id="error-tail"></pre>
+  <button id="error-close">Dismiss</button>
+</div>
+
+<footer class="dock">
+  <div class="group live-only" role="group" aria-labelledby="net-label">
+    <span id="net-label" class="glabel">Network link</span>
+    <button class="scen" data-scen="none">none</button>
+    <button class="scen" data-scen="replay">replay</button>
+    <button class="scen" data-scen="modify">modify</button>
+    <button class="scen" data-scen="drop">drop</button>
+    <button class="scen" data-scen="oldpass">oldpass</button>
+  </div>
+  <div class="group live-only" role="group" aria-labelledby="rf-label">
+    <span id="rf-label" class="glabel">RF</span>
+    <select id="rf-file" aria-label="Recording on pib"><option value="">recording on pib</option></select>
+    <input id="rf-seconds" type="number" min="5" max="600" value="60" aria-label="Capture seconds"><span class="unit">s</span>
+    <select id="rf-norad" aria-label="Satellite for gr-satellites">
+      <option value="39444">39444 FUNCUBE-1</option><option value="25397">25397 TECHSAT 1B</option>
+    </select>
+    <button id="arm">ARM</button>
+    <button id="transmit" class="transmit" disabled>TRANSMIT</button>
+  </div>
+  <div class="group rec-only" role="group" aria-labelledby="rec-label">
+    <span id="rec-label" class="glabel">Recorded</span>
+    <select id="rec-file" aria-label="Recorded session"></select>
+    <button id="play1">Replay x1</button>
+    <button id="play4">Replay x4</button>
+  </div>
+  <p id="progress" class="progress" aria-live="polite"></p>
+  <button id="stop" class="stop" title="Esc">STOP <kbd>Esc</kbd></button>
+</footer>
+
+<dialog id="confirm" aria-labelledby="confirm-text">
+  <p id="confirm-text"></p>
+  <p class="muted">Conducted only, no antenna. tx_play caps the gain, reads it back and resets it at the end.</p>
+  <div class="row"><button id="confirm-cancel" autofocus>Cancel</button><button id="confirm-go" class="transmit">Transmit now</button></div>
+</dialog>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
