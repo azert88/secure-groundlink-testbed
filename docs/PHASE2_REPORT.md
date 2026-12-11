@@ -602,7 +602,7 @@ Interference is the weakest detector of the held-out run (Section V). The deploy
 
 ### B. Architecture of Version 5
 
-Figure 7 shows the model. The first branch is the gradient boosting of version 2, refitted. The second is *SRNet*, a fully convolutional network of 23 937 parameters. Its kernels are long in time, because an interferer lasts, and short in frequency, because it is narrow. It accepts any duration and any bandwidth. It gives one score per time–frequency cell, so an alert says when and at which frequency the interference is.
+Figure 7 shows the model. The first branch is the gradient boosting of version 2, refitted. The second is *SRNet* (Fig. 8), a fully convolutional network of 23 937 parameters. Its kernels are long in time, because an interferer lasts, and short in frequency, because it is narrow. It accepts any duration and any bandwidth. The dilation grows from 1 to 8, so each cell is judged on 50 s of signal with few parameters. The network gives one score per time–frequency cell, so an alert says when and at which frequency the interference is.
 
 The two window scores are put on the same scale and averaged:
 
@@ -611,8 +611,13 @@ $$s=\dfrac{1}{2}\left(\dfrac{g-m_g}{q_g-m_g}+\dfrac{n-m_n}{q_n-m_n}\right)$$ (3)
 where *g* and *n* are the scores of the boosting and of the network, and *m* and *q* are the median and the 99th percentile of each on clean and benign windows. The rest of the chain is unchanged: 3 of 5 windows, isotonic confidence, line screen and fusion rules. If PyTorch is absent, the station falls back to version 2 and says so.
 
 <div class="wide">
-<img src="figures/paper_v5_arch.svg" alt="Version 5: gradient boosting and a convolutional network read the same audio and their scores are averaged; the layers of the network are shown below.">
-<p class="fcap">Fig. 7. Interference version 5. Top: the two branches and their average. Bottom: the layers of SRNet. Shaded blocks do not exist in version 2.</p>
+<img src="figures/paper_v5_arch.svg" alt="Version 5: gradient boosting and a convolutional network read the same audio and their scores are averaged.">
+<p class="fcap">Fig. 7. Interference version 5: the two branches and their average. Shaded blocks do not exist in version 2.</p>
+</div>
+
+<div class="wide">
+<img src="figures/paper_srnet.svg" alt="SRNet: stem, five residual blocks with growing time dilation, head and window score; below, the content of a residual block.">
+<p class="fcap">Fig. 8. Architecture of SRNet. Top: the layers; each output cell sees 99 windows (50 s) and 23 frequency bins (about 540 Hz). Bottom: one residual block; its two shaded convolutions work along one axis each.</p>
 </div>
 
 ### C. Training
@@ -621,7 +626,7 @@ The network is trained only on clean and benign spectrograms, to which we add sy
 
 ### D. Results
 
-The criterion was written before the final models were scored. The data are 765 development recordings from 22 stations, in five folds that leave whole stations out. Table XVI compares the three models and Fig. 8 gives the detail by SIR.
+The criterion was written before the final models were scored. The data are 765 development recordings from 22 stations, in five folds that leave whole stations out. Table XVI compares the three models and Fig. 9 gives the detail by SIR.
 
 <div class="tab">
 <p class="tcap">TABLE XVI<br>Interference models on development data, stations left out.</p>
@@ -646,7 +651,7 @@ The criterion was written before the final models were scored. The data are 765 
 
 <div class="fig">
 <img src="figures/paper_v5.svg" alt="Interference recordings found by strength, gradient boosting alone and version 5.">
-<p class="fcap">Fig. 8. Interference recordings found at 5 % recording false alarms, by SIR. Development data only.</p>
+<p class="fcap">Fig. 9. Interference recordings found at 5 % recording false alarms, by SIR. Development data only.</p>
 </div>
 
 Version 5 passes the four conditions of its criterion. SRNet alone finds more, but exceeds the limit of 2 % false alarms at the worst station; the average stays below it. This is why we keep both models. Intermittent interference does not improve.

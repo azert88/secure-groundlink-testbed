@@ -1,27 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 372" width="900" height="372" font-family="Times New Roman, Times, serif" font-size="12.5" text-anchor="middle" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 20 900 170" width="900" height="170" font-family="Times New Roman, Times, serif" font-size="12.5" text-anchor="middle" role="img" aria-labelledby="t d">
   <title id="t">Interference version 5</title>
-  <desc id="d">Top: one spectrogram feeds gradient boosting and a convolutional network; their scores are rescaled, averaged, smoothed and sent to the existing fusion. Bottom: the layers of the network.</desc>
+  <desc id="d">The same audio feeds gradient boosting and a convolutional network; their scores are rescaled, averaged, smoothed and sent to the existing fusion.</desc>
   <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9L2.5 5z"/></marker></defs>
   <g fill="#fff" stroke="#000" stroke-width="1.1">
     <rect x="10" y="72" width="130" height="64" rx="3"/>
     <rect x="190" y="30" width="160" height="58" rx="3"/><rect x="400" y="30" width="150" height="58" rx="3"/>
     <rect x="190" y="122" width="160" height="58" rx="3" fill="#dcdcdc"/><rect x="400" y="122" width="150" height="58" rx="3" fill="#dcdcdc"/>
     <rect x="600" y="72" width="130" height="64" rx="3" fill="#dcdcdc"/><rect x="775" y="72" width="115" height="64" rx="3"/>
-    <rect x="10" y="262" width="110" height="62" rx="3"/><rect x="150" y="262" width="110" height="62" rx="3"/>
-    <rect x="290" y="240" width="300" height="106" rx="3"/>
-    <rect x="620" y="262" width="120" height="62" rx="3"/><rect x="770" y="262" width="120" height="62" rx="3"/>
   </g>
   <g fill="none" stroke="#000" stroke-width="1.1" marker-end="url(#a)">
     <path d="M140 104H165V59H189"/><path d="M140 104H165V151H189"/><path d="M350 59H399"/><path d="M350 151H399"/>
     <path d="M550 59H575V94H599"/><path d="M550 151H575V114H599"/><path d="M730 104H774"/>
-    <path d="M120 293H149"/><path d="M260 293H289"/><path d="M590 293H619"/><path d="M740 293H769"/>
   </g>
-  <path d="M190 180L10 222M550 180L890 222" stroke="#000" stroke-width="0.8" stroke-dasharray="4 3" fill="none"/>
-  <path d="M10 222H890V362H10Z" stroke="#000" stroke-width="0.8" stroke-dasharray="4 3" fill="none"/>
   <g font-weight="bold">
     <text x="75" y="93">Audio front-end</text><text x="270" y="50">12 window features</text><text x="475" y="50">Gradient boosting</text>
     <text x="270" y="142">Spectrogram</text><text x="475" y="142">SRNet</text><text x="665" y="93">Score average</text><text x="832" y="93">Fusion</text>
-    <text x="65" y="284">Input</text><text x="205" y="284">Stem</text><text x="440" y="259">5 residual blocks</text><text x="680" y="284">Cell head</text><text x="830" y="284">Window score</text>
   </g>
   <g font-size="11.5">
     <text x="75" y="110">1 s windows,</text><text x="75" y="125">hop 0.5 s, Welch</text>
@@ -31,11 +24,5 @@
     <text x="475" y="158">23 937 parameters,</text><text x="475" y="172">one score per cell</text>
     <text x="665" y="110">common scale, mean,</text><text x="665" y="125">3 of 5 windows</text>
     <text x="832" y="110">rules unchanged,</text><text x="832" y="125">with line screen</text>
-    <text x="65" y="300">time × frequency</text><text x="65" y="315">0.5 s × 23.4 Hz</text>
-    <text x="205" y="300">convolution 3 × 3</text><text x="205" y="315">32 channels</text>
-    <text x="440" y="277">time convolution, 7 windows, dilation 1, 2, 4, 8, 1</text><text x="440" y="294">frequency convolution, 5 bins</text>
-    <text x="440" y="311">1 × 1 mixing, 32 → 64 → 32 channels</text><text x="440" y="331" font-style="italic">context: 99 windows (50 s), 23 bins (about 540 Hz)</text>
-    <text x="680" y="300">1 × 1 convolution,</text><text x="680" y="315">one logit per cell</text>
-    <text x="830" y="300">mean of the 3</text><text x="830" y="315">highest cells</text>
   </g>
 </svg>
