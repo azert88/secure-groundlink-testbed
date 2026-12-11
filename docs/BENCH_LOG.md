@@ -180,6 +180,30 @@ Entry written afterwards from the log files, not during the session. No transmis
 - Not tested on the Pis: `stale` (jammed pass sent later), source signature.
 - Logs (git-ignored): `out/bench_link_hardening/`. Committed summary: `eval/out/radio_link/network_protected_2026-12-11.json`.
 
+### 2026-12-11 - Signed link over the network, driven from the mission control page (pib -> PC -> pia), no radio
+
+Entry written afterwards from the journals of the page, not during the session. No transmission, no Pluto opened.
+
+- Page: `demo/mission.py` (P2-62) on the PC; `~/gl_net` (network-only copy, no TX program) on both Pis. Freshness window 300 s, no source signature (`unsigned`).
+- Frames: 16 frames of pass 14932721, one per second.
+
+| Start (UTC) | Epoch | Scenario | Received / accepted | Missing | Rejected | Pass complete | Expected |
+|---|---|---|---|---|---|---|---|
+| 14:13 | 13 | none | 16 / 16 | 0 | - | yes | yes |
+| 14:20 | 14 | none | 1 / 1 | - | - | no summary | **no: one frame logged, then nothing** |
+| 14:24 | 15 | replay | 19 / 16 | 0 | replay 3 | yes | yes |
+| 14:25 | 16 | modify | 16 / 16 | 0 | - | yes | **no: the modified copy never reached the station log** |
+| 14:26 | 17 | drop (counters 6 and 7) | 14 / 14 | 2 | - | no | yes |
+| 14:27 | 18 | oldpass | 32 / 16 | 0 | rollback 16 | yes | yes |
+| 14:28 | 19 | oldpass | 32 / 16 | 0 | rollback 16 | yes | yes |
+
+- Epoch 14: pia still ran the receiver of the 14:13 pass, whose ssh connection had dropped at 14:16 [cause of the stop not established].
+- Epoch 16: the relay logged the modified copy of counter 8 as sent; pia has no line for it [cause not established]. This pass gives no evidence about forged frames. To repeat.
+- Receive time per accepted frame: median 273.1 us over 95 frames; first frame of each pass 5.3 to 13.1 ms.
+- Log chain checked after each pass: intact (142 lines at the end).
+- Not used: the radio controls of the page (ARM, TRANSMIT).
+- Journals (git-ignored): `out/mission/20261211T141115Z.jsonl`, `20261211T141919Z.jsonl`, `20261211T142232Z.jsonl`. Committed summary: `eval/out/radio_link/mission_control_2026-12-11.json`.
+
 ### 2026-12-09 - Unsigned recording by radio (pib -> SMA cable -> pia)
 
 Entry written on 2026-12-11 from `out/bench/sessions.jsonl` and the capture files, not during the session.
